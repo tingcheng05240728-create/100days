@@ -91,7 +91,7 @@ function enter(i) {
 /* ───────── 移動與自動播放 ───────── */
 const auto = { on: false, t: 0, y: 0 };
 let tween = null;
-function goTo(y, ms = 1700) {
+function goTo(y, ms = 1400) {
   y = clamp(y, 0, maxY());
   if (calm) { scrollTo(0, y); tween = null; return; }
   tween = { a: scrollY, b: y, t: 0, d: ms / 1000 };
@@ -102,7 +102,7 @@ function setAuto(on) {
   $('#auto').setAttribute('aria-pressed', on);
   $('#auto span').textContent = on ? '暫停' : '自動播放';
 }
-const dwell = c => c.type === 'letter' ? 95 : c.type === 'wall' ? 15 : 4.2 + (c.text || '').length / 9 + (c.pics?.length || 0) * .5;
+const dwell = c => c.type === 'letter' ? 78 : c.type === 'wall' ? 12 : 3.2 + (c.text || '').length / 12 + (c.pics?.length || 0) * .35;
 
 let sticky = 0;
 function autoStep(dt) {
