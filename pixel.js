@@ -57,8 +57,9 @@ const Pixel = (() => {
   const CW = 31, CH = 31;
   const couple = (f, look) => {
     const cv = make(CW, CH), c = cv.getContext('2d'), by = 5, gy = 7, gx = 15;
-    stamp(c, BOY, 1, by); stamp(c, BOY_LEGS[f], 1, by + 20);
-    stamp(c, GIRL, gx, gy); stamp(c, GIRL_LEGS[f], gx, gy + 20);
+    if (look !== 3) { stamp(c, BOY, 1, by); stamp(c, BOY_LEGS[f], 1, by + 20); }
+    if (look !== 4) { stamp(c, GIRL, gx, gy); stamp(c, GIRL_LEGS[f], gx, gy + 20); }
+    if (look > 2) return outline(cv);  // 3 只有她、4 只有他
     c.fillStyle = PAL.S;
     if (look === 2) {            // 兩個人都拿著麥克風
       for (const [x, y] of [[7, by + 13], [gx + 6, gy + 11]]) {
@@ -79,7 +80,7 @@ const Pixel = (() => {
     stamp(c, rows, 1, 1); stamp(c, [legs, legs], 1, 9);
     return outline(cv);
   };
-  const couples = [0, 1, 2].map(x => [0, 1, 2].map(f => couple(f, x)));
+  const couples = [0, 1, 2, 3, 4].map(x => [0, 1, 2].map(f => couple(f, x)));
   const tigers = PET_LEGS.t.map(l => pet(TIGER, l)), sheeps = PET_LEGS.s.map(l => pet(SHEEP, l));
 
   /* 以 (cx, 地面y) 為中心畫出：老虎 — 情侶 — 小羊 */
@@ -90,11 +91,18 @@ const Pixel = (() => {
     const hop = Math.round(o.jump || 0);
     c.save(); c.translate(Math.round(cx), gy);
     if (o.flip) c.scale(-1, 1);
-    c.fillStyle = 'rgba(40,24,40,.22)'; c.fillRect(-14, 0, 28, 1); c.fillRect(-31, 0, 13, 1); c.fillRect(18, 0, 12, 1);
+    c.fillStyle = 'rgba(40,24,40,.22)'; const he = o.look !== 3, she = o.look !== 4;
+    if (he) { c.fillRect(-14, 0, 14, 1); c.fillRect(-31, 0, 13, 1); } if (she) { c.fillRect(0, 0, 14, 1); c.fillRect(18, 0, 12, 1); }
     c.drawImage(couples[o.look || 0][step], -15, -CH + 1 - bob - hop);
-    c.drawImage(tigers[pf], -33, -11 - pf - Math.round(hop * .6));
-    c.drawImage(sheeps[pf], 17, -11 - (1 - pf) * (o.walking ? 1 : 0) - Math.round(hop * .8));
+    if (he) c.drawImage(tigers[pf], -33, -11 - pf - Math.round(hop * .6));
+    if (she) c.drawImage(sheeps[pf], 17, -11 - (1 - pf) * (o.walking ? 1 : 0) - Math.round(hop * .8));
     c.restore();
+  }
+  // 兩個人一起撐的傘，a 是撐開的程度
+  function umbrella(c, x, y, a) {
+    const w = Math.round(17 * a); if (w < 3) return;
+    c.fillStyle = '#33232f'; c.fillRect(x, y + 3, 1, 17); c.fillRect(x, y - 2, 1, 2);
+    [[.35, 0], [.62, 1], [.82, 2], [.94, 3], [1, 4]].forEach(([k, j]) => { const q = Math.round(w * k); c.fillStyle = '#33232f'; c.fillRect(x - q - 1, y + j, q * 2 + 3, 1); c.fillStyle = '#ec7f6c'; c.fillRect(x - q, y + j, q * 2 + 1, 1); c.fillStyle = '#ffd9c9'; for (const s of [-.5, .5]) c.fillRect(Math.round(x + q * s) - 1, y + j, 3, 1); });
   }
   // 蝴蝶：翅膀開合兩格
   function butterfly(c, x, y, col, open) {
@@ -127,16 +135,19 @@ const Pixel = (() => {
     dawn:   { s: ['#92aee0', '#f3c3c4', '#ffe7b6'], a: '#c5a8c4', n: '#9b86ad', g: '#a6be7e', k: '#7f9a5f', sun: .4, moon: 0, star: .15, city: .15, w: 'petal' },
     xmas:   { s: ['#131a3e', '#2b2f61', '#7a5179'], a: '#8e93bd', n: '#c4cce4', g: '#f2f5fb', k: '#c6d1e6', sun: 0, moon: .5, star: .8, city: 1, w: 'snow' },
   };
+  // 只在同一頁變化時使用的天空：高空、海上夕陽、雨過天晴
+  SKY.high = { s: ['#4f93d8', '#8cc4ee', '#dff1f6'], a: '#8fc0dc', n: '#74aace', g: '#6aa3cb', k: '#4c83ae', sun: .8, moon: 0, star: 0, city: 0 };
+  SKY.oversea = { ...SKY.sunset, a: '#8b6f9c', n: '#6b6a9a', g: '#5f7fae', k: '#46628f', city: 0 };
+  SKY.clearing = { s: ['#88a8c2', '#c2d5d8', '#f6e6c4'], a: '#93b3a6', n: '#739a85', g: '#89b27a', k: '#648d5e', sun: .42, moon: 0, star: 0, city: .2 };
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const mix = (a, b, t) => { const p = Array.isArray(a) ? a : rgb(a), q = Array.isArray(b) ? b : rgb(b); return p.map((v, i) => v + (q[i] - v) * t); };
   const css = (v, a = 1) => `rgba(${v.map(Math.round).join(',')},${a})`;
   const num = (a, b, t) => a + (b - a) * t;
   function blend(n1, n2, t) {
-    const A = SKY[n1], B = SKY[n2], o = { s: A.s.map((c, i) => mix(c, B.s[i], t)), w: {} };
+    const A = SKY[n1] || n1, B = SKY[n2] || n2, o = { s: A.s.map((c, i) => mix(c, B.s[i], t)), w: {} };
     for (const k of 'angk') o[k] = mix(A[k], B[k], t);
     for (const k of ['sun', 'moon', 'star', 'city']) o[k] = num(A[k], B[k], t);
-    if (A.w) o.w[A.w] = 1 - t;
-    if (B.w) o.w[B.w] = (o.w[B.w] || 0) + t;
+    for (const [q, m] of [[A, 1 - t], [B, t]]) for (const [k, v] of Object.entries(typeof q.w === 'string' ? { [q.w]: 1 } : q.w || {})) o.w[k] = (o.w[k] || 0) + v * m;
     return o;
   }
 
@@ -222,5 +233,5 @@ const Pixel = (() => {
     fall(pal.w.petal, 26, (x, y, p) => { c.fillStyle = p > .5 ? '#f3a3b5' : '#fff3f0'; c.fillRect(Math.floor((x * W + t * (4 + p * 5) + Math.sin(t + p * 9) * 4) % W), Math.floor((y * H + t * (5 + p * 5)) % H), 2, p > .5 ? 1 : 2); });
     fall(pal.w.fly, 14, (x, y, p) => { c.fillStyle = `rgba(255,226,130,${.5 + .5 * Math.sin(t * 2 + p * 20)})`; c.fillRect(Math.floor(x * W + Math.sin(t * .5 + p * 9) * 8), Math.floor(H * (.55 + y * .3) + Math.cos(t * .7 + p * 7) * 5), 1, 1); });
   }
-  return { party, heart, butterfly, note, sky, blend, css, mix };
+  return { party, umbrella, heart, butterfly, note, sky, blend, css, mix };
 })();

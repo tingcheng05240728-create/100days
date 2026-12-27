@@ -5,6 +5,10 @@ const DECO = {
   chat:    { sky: ['chat'], ground: 'flower@.04 flower@.2 tree@.32 flower@.47 flower@.63 tree@.8 flower@.95' },
   party:   { sky: ['bunting', 'balloons'], ground: 'gift@.04 gift2@.3 cake@.44 gift@.6 gift2@.78 gift@.96' },
   bday:    { sky: ['bunting', 'balloons', 'confetti'], ground: 'gift@.04 flower@.3 gift2@.36 gift@.88 gift2@.96' },
+  taiwan:  { sky: [], ground: 'signTW@.05 t101@.17 flower@.27 house@.56 tree@.68 tree@.8 flower@.9' },
+  flying:  { sky: ['clouds'], ground: 'wave@.06 wave@.2 wave@.34 wave@.48 wave@.62 wave@.78 wave@.93' },
+  malaysia:{ sky: ['hearts'], ground: 'palm@.04 twin@.17 flower@.26 cafe@.6 palm@.74 signMY@.87 palm@.97' },
+  sunny:   { sky: ['rainbow'], ground: 'hydrangea@.04 sunflower@.1 tree@.24 hydrangea@.36 sunflower@.66 tree@.8 hydrangea@.95' },
   street:  { sky: ['shoot'], ground: 'lamp@.05 bench@.3 lamp@.45 pine@.62 lamp@.75 bench@.93' },
   miss:    { sky: ['hearts'], ground: 'flower@.05 lamp@.3 flower@.42 bench@.55 lamp@.72 flower@.94' },
   sakura:  { sky: [], ground: 'sakura@.03 flower@.2 sakura@.36 flower@.5 sakura@.66 flower@.8 sakura@.97' },
@@ -80,6 +84,18 @@ const Deco = (() => {
       for (let i = 0; i < 9; i++) R(c, i % 2 ? '#fff6e6' : '#d95f50', x - 18 + i * 4, g - 22, 4, 5);
       R(c, '#7a4a38', x - 4, g - 13, 9, 13); R(c, '#ffe39a', x - 2, g - 11, 5, 6); for (const d of [-14, 8]) { R(c, '#7a4a38', x + d, g - 14, 7, 8); R(c, '#ffe39a', x + d + 1, g - 13, 5, 6); }
     },
+    // 台北 101
+    t101(c, x, g) {
+      R(c, '#33232f', x, g - 31, 1, 4); R(c, '#5f9c96', x - 1, g - 27, 3, 3); R(c, '#4d8781', x - 6, g - 5, 13, 5);
+      for (let k = 0; k < 6; k++) { const y = g - 24 + k * 3 + (k > 0 ? 1 : 0); R(c, '#7fbdb2', x - 3, y, 7, 3); R(c, '#4d8781', x - 4, y, 9, 1); R(c, '#ffe39a', x - 2 + k % 3 * 2, y + 1, 1, 1); }
+      R(c, '#ffe39a', x - 1, g - 3, 3, 3);
+    },
+    // 吉隆坡雙子星塔
+    twin(c, x, g) {
+      for (const d of [-6, 6]) { R(c, '#dfe5f2', x + d, g - 31, 1, 5); R(c, '#aeb9d3', x + d - 1, g - 26, 3, 4); R(c, '#c3cce0', x + d - 2, g - 22, 5, 7); R(c, '#aeb9d3', x + d - 3, g - 15, 7, 15); for (let j = 0; j < 7; j++) R(c, j % 2 ? '#ffe39a' : '#8f9cbd', x + d - 2, g - 20 + j * 3, 5, 1); }
+      R(c, '#dfe5f2', x - 3, g - 14, 7, 2); R(c, '#8f9cbd', x - 1, g - 12, 1, 2); R(c, '#8f9cbd', x + 2, g - 12, 1, 2);
+    },
+    wave(c, x, g, t) { const s = Math.round(Math.sin(t * 1.4) * 2); R(c, 'rgba(255,255,255,.75)', x - 7 + s, g - 1, 6, 1); R(c, 'rgba(255,255,255,.75)', x - 4 + s, g - 2, 3, 1); R(c, 'rgba(255,255,255,.5)', x + 4 - s, g + 2, 7, 1); },
     house(c, x, g) { R(c, '#f1dcc0', x - 9, g - 13, 19, 13); for (let j = 0; j < 8; j++) R(c, j === 7 ? '#8f3d38' : '#b9574d', x - 3 - j, g - 21 + j, 7 + j * 2, 1); R(c, '#8f3d38', x + 4, g - 24, 3, 5); R(c, '#7a4a38', x - 2, g - 8, 5, 8); for (const d of [-7, 5]) R(c, '#ffdf8a', x + d, g - 10, 3, 4); disc(c, x, g - 16, 1, '#ffdf8a'); },
     fence(c, x, g) { R(c, '#e8cfa4', x - 11, g - 7, 23, 2); R(c, '#e8cfa4', x - 11, g - 3, 23, 1); for (let i = -10; i < 12; i += 5) { R(c, '#fff0d2', x + i, g - 10, 2, 10); } },
     shiba(c, x, g, t) {
@@ -94,6 +110,7 @@ const Deco = (() => {
   /* 天空裡的東西：W×H 是低解析度畫布，hz 是地平線 */
   const garland = (W, H, y0, fn) => { const span = 56, n = Math.ceil(W / span) + 1; for (let s = 0; s < n; s++) for (let k = 0; k < 8; k++) { const u = k / 8; fn(Math.floor((s + u) * span), Math.floor(y0 + Math.sin(u * Math.PI) * 9), s * 8 + k); } };
   const SKYITEM = {
+    clouds(c, W, H, hz, t) { for (let i = 0; i < 9; i++) { const w = 26 + i * 13 % 30, sp = 16 + i * 7 % 22, x = Math.floor(W + 60 - (t * sp + i * 97) % (W + 130)), y = Math.floor((.06 + i * .37 % .82) * hz); R(c, 'rgba(255,252,246,.85)', x, y, w, 5); R(c, 'rgba(255,252,246,.85)', x + 5, y - 4, w * .42, 4); R(c, 'rgba(255,252,246,.85)', x + w * .45, y - 6, w * .3, 6); R(c, 'rgba(255,252,246,.55)', x + 4, y + 5, w - 9, 2); } },
     bunting(c, W, H) { garland(W, H, 3, (x, y, i) => { R(c, '#7a5a5a', x, y, 7, 1); for (let j = 0; j < 5; j++) R(c, COL[i % 5], x + 1 + Math.ceil(j / 2), y + 1 + j, 5 - Math.ceil(j / 2) * 2 || 1, 1); }); },
     bulbs(c, W, H, hz, t) { garland(W, H, 3, (x, y, i) => { R(c, '#2f5a48', x, y, 7, 1); const on = blink(t, i); if (on) disc(c, x + 3, y + 3, 3, 'rgba(255,220,140,.22)'); R(c, on ? COL[i % 4] : '#5a5478', x + 2, y + 1, 3, 4); }); },
     balloons(c, W, H, hz, t) { [[.04, .3], [.1, .5], [.5, .14], [.9, .46], [.96, .28]].forEach(([x, y, ], i) => { const X = Math.floor(x * W + Math.sin(t * .5 + i) * 3), Y = Math.floor(y * H + Math.sin(t * .8 + i * 2) * 5); for (let j = 0; j < 14; j++) R(c, 'rgba(90,60,70,.6)', X + Math.round(Math.sin(j / 3 + t) * 1), Y + 8 + j, 1, 1); disc(c, X, Y, 6, COL[i]); R(c, COL[i], X - 1, Y + 7, 3, 1); R(c, 'rgba(255,255,255,.7)', X - 3, Y - 4, 2, 2); }); },
@@ -146,15 +163,40 @@ const Deco = (() => {
     });
   }
 
+  /* 飛去找她的飛機：先畫在小畫布，再依爬升角度逐欄位移，保持像素感 */
+  const planeC = Object.assign(document.createElement('canvas'), { width: 54, height: 30 });
+  function plane(t) {
+    const c = planeC.getContext('2d'); c.clearRect(0, 0, 54, 30); const k = '#33232f';
+    R(c, k, 2, 2, 9, 12); R(c, '#ec7f6c', 3, 3, 6, 10); Pixel.heart(c, 4, 5, '#fff6e6', true);
+    R(c, k, 3, 10, 45, 13); R(c, k, 47, 12, 4, 10); R(c, '#fffaf0', 4, 11, 43, 11); R(c, '#fffaf0', 47, 13, 3, 8); R(c, '#ec7f6c', 4, 18, 45, 2); R(c, '#e6dccb', 4, 20, 43, 2);
+    R(c, '#5b7fb8', 44, 12, 4, 3);
+    for (const x of [13, 18, 36]) { R(c, '#8fb4ff', x, 13, 3, 3); R(c, '#fff', x, 13, 1, 1); }
+    R(c, k, 23, 11, 11, 7); R(c, '#bfe0f5', 24, 12, 9, 5);                                  // 大窗戶裡的他和小老虎
+    R(c, '#2c2230', 24, 12, 5, 2); R(c, '#fbdcc4', 25, 14, 4, 3); R(c, k, 26, 14, 1, 1); R(c, k, 28, 14, 1, 1);
+    R(c, '#f0a042', 30, 14, 3, 3); R(c, '#f0a042', 30, 13, 1, 1); R(c, '#f0a042', 32, 13, 1, 1); R(c, k, 30, 15, 1, 1); R(c, k, 32, 15, 1, 1);
+    R(c, k, 17, 20, 16, 3); R(c, k, 14, 23, 15, 3); R(c, k, 11, 26, 13, 3); R(c, '#ec7f6c', 18, 20, 14, 2); R(c, '#ec7f6c', 15, 22, 13, 3); R(c, '#d95f50', 12, 25, 11, 3);
+    R(c, Math.floor(t * 4) % 2 ? '#ffd15a' : '#fff6e6', 13, 26, 2, 1);
+    return planeC;
+  }
+  // u：0 起飛 → 1 降落。從左下起飛，越過畫面上方，在右側降落
+  function flight(c, W, H, g, u, t, from, to) {
+    c.clearRect(0, 0, W, H); if (u <= 0 || u >= 1) return;
+    const top = Math.min(H * .16, 70), at = v => { const s = Math.sin(Math.PI * v) ** .7; return [from + (to - from) * v, (g - 14) * (1 - s) + top * s]; };
+    const [x, y] = at(u), [x2, y2] = at(Math.min(1, u + .02)), slope = Math.max(-.36, Math.min(.36, (y2 - y) / Math.max(.5, x2 - x)));
+    for (let i = 1; i < 30; i++) { const v = u - i * .011 - .055; if (v < 0) break; const [a, b] = at(v); c.globalAlpha = 1 - i / 30; if (i % 5 === 0) Pixel.heart(c, Math.round(a) - 2, Math.round(b) - 2, '#ec7f6c', true); else R(c, '#fff6e6', a, b, 2, 1); }
+    c.globalAlpha = Math.min(1, u * 14, (1 - u) * 14);
+    const s = plane(t); for (let i = 0; i < 54; i += 2) c.drawImage(s, i, 0, 2, 30, Math.round(x) - 27 + i, Math.round(y - 15 + (i - 27) * slope + Math.sin(t * 2)), 2, 30);
+    c.globalAlpha = 1;
+  }
   const parsed = Object.fromEntries(Object.entries(DECO).map(([k, d]) => [k, d.ground.split(' ').map(s => { const [n, x] = s.split('@'); return [n, +x]; })]));
   function sky(cv, list, t, hz) { const c = cv.getContext('2d'); for (const [k, a] of list) if (DECO[k] && a > .02) { c.globalAlpha = a; DECO[k].sky.forEach(n => SKYITEM[n](c, cv.width, cv.height, hz, t)); c.globalAlpha = 1; } }
   function ground(c, W, g, list, t) {
     for (const [k, a] of list) if (parsed[k] && a > .02) {
       c.globalAlpha = a;
       // 窄螢幕放不下全部，每隔一個放一個
-      parsed[k].forEach(([n, x], i) => { if (W > 240 || i % 2 === 0 || /sign|cafe|shiba/.test(n)) ITEM[n](c, Math.round(x * W), g, t + i, n === 'flower' ? i : undefined); });
+      parsed[k].forEach(([n, x], i) => { if (W > 240 || i % 2 === 0 || /sign|cafe|shiba|t101|twin/.test(n)) ITEM[n](c, Math.round(x * W), g, t + i, n === 'flower' ? i : undefined); });
       c.globalAlpha = 1;
     }
   }
-  return { sky, ground, bigCake };
+  return { sky, ground, bigCake, flight };
 })();

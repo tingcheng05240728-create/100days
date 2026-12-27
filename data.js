@@ -2,6 +2,7 @@
    pics   ：photos 資料夾裡的編號，例如 42 就是 photos/p042.jpg
    bubble ：走到這一站時，像素情侶跳出來的對話
    deco   ：背景小物（聖誕樹、櫻花、咖啡廳…），名稱在 deco.js
+   shift  ：同一頁裡慢慢變化的場景 [天空, 背景小物]，shiftTime 是總秒數，arrive 是變完後的對話
    song   ：配樂（birthday / jingle / silent / lullaby / love），曲子在 music.js
    sky    ：背景天空（day / both / party / city / dusk / sakura / sunset / night / rain / dawn / xmas）
 */
@@ -44,9 +45,10 @@ const CHAPTERS = [
     text: '每天最期待的，就是跟妳一起唱歌。\n從妳最愛的周杰倫開始，一首接一首，唱到捨不得說晚安。',
     bubble: '今天想先唱哪一首？' },
 
-  { when: '還沒實現的約定', title: '等我飛去馬來西亞找妳', sky: 'day', deco: 'cafe', pics: [4], big: true, plane: true, route: true,
+  { when: '還沒實現的約定', title: '等我飛去馬來西亞找妳', sky: 'day', deco: 'taiwan', pics: [4], big: true, route: true,
+    flight: true, shift: [['day', 'taiwan'], ['high', 'flying'], ['oversea', 'flying'], ['dusk', 'malaysia']], shiftTime: 14, stay: 21, arrive: '終於見到妳了！',
     text: '第一站，就去咖啡廳吧。\n到時候隔著的不再是一片海，只剩一個小小的吧台。',
-    bubble: '等我，我一定會飛過去' },
+    bubble: '等我，我現在就飛過去！' },
 
   { when: '約會預約中', title: '預約一場夕陽', sky: 'sunset', deco: 'sea', pics: [18, 19, 21],
     text: '地點：有海的地方。\n人物：妳和我。時間：見面的那一天。',
@@ -65,6 +67,7 @@ const CHAPTERS = [
     bubble: '來，牽好我的手' },
 
   { when: '陪伴', title: '照亮著彼此', sky: 'rain', deco: 'rain', pics: [8, 5],
+    shift: [['rain', 'rain'], ['clearing', 'rain'], ['day', 'sunny']], shiftTime: 9, stay: 15, arrive: '看，天晴了！',
     text: '不需要永遠晴朗。\n下雨的時候，我們就是對方的光。',
     bubble: '我們都是對方的光' },
 

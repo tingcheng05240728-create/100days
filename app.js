@@ -18,7 +18,7 @@ function photo(n, alt, i = 0) {
 }
 
 const scenes = CHAPTERS.map((c, k) => {
-  const s = el('section', `scene ${c.type || ''}${c.cake ? 'cakey' : ''}`);
+  const s = el('section', `scene ${c.type || ''}${c.cake ? 'cakey' : c.flight ? 'flighty' : ''}`);
   if (c.type === 'end') {
     const p = el('p');
     c.lines.forEach((l, i) => { const t = el('span', '', l); t.style.setProperty('--i', i); p.append(t); });
@@ -186,6 +186,7 @@ function resize() {
   S = $('#couple').offsetHeight < 80 ? 2 : 3;
   walkC.width = Math.ceil(VW / S); walkC.height = Math.ceil(world.clientHeight / S);
   walkC.style.width = walkC.width * S + 'px'; walkC.style.height = walkC.height * S + 'px';
+  flightC.width = Math.ceil(VW / S); flightC.height = Math.ceil(innerHeight / S); flightC.style.width = flightC.width * S + 'px'; flightC.style.height = flightC.height * S + 'px';
   hero.width = 72; hero.height = 40;
   const hs = Math.floor(Math.min(innerWidth * .9 / 72, innerHeight * .3 / 40)); hero.style.width = 72 * hs + 'px';
   measure();
@@ -195,6 +196,24 @@ function burst(n) {
   for (let i = 0; i < n; i++) hearts.push({ x: xOf(walker.p) / S + (Math.random() - .5) * 34, y: walkC.height - groundPx / S - 12 - Math.random() * 10, v: 6 + Math.random() * 8, l: 1 + Math.random() * .8, c: ['#ec7f6c', '#f7b6b0', '#f3b04f'][i % 3] });
 }
 $('#couple').onclick = () => { walker.jump = 1; burst(7); say(POKES[Math.floor(Math.random() * POKES.length)], 2.6); };
+
+/* ───────── 同一頁裡慢慢變化的場景 ───────── */
+const flightC = $('#flight'), shiftU = {};
+function stepShift(dt) {
+  for (const [i, c] of CHAPTERS.entries()) {
+    if (!c.shift) continue;
+    if (i !== cur) { if (Math.abs(walker.p - i) > .95) shiftU[i] = undefined; continue; }   // 離開後重來
+    const before = shiftU[i] ?? -1.3 / c.shiftTime;                                          // 先停一下再開始變
+    const u = shiftU[i] = calm ? 1 : Math.min(1, before + dt / c.shiftTime);
+    if (u >= 1 && before < 1) { say(c.arrive); walker.jump = 1; burst(14); }
+  }
+}
+function sceneAt(i) {
+  const c = CHAPTERS[i]; if (!c.shift) return [Pixel.blend(c.sky, c.sky, 0), [[c.deco, 1]]];
+  const x = clamp(shiftU[i] ?? 0, 0, 1) * (c.shift.length - 1), k = Math.min(c.shift.length - 2, Math.floor(x)), f = clamp((x - k - .15) / .7, 0, 1), e = f * f * (3 - 2 * f);
+  return [Pixel.blend(c.shift[k][0], c.shift[k + 1][0], e), [[c.shift[k][1], 1 - e], [c.shift[k + 1][1], e]]];
+}
+const mergeDeco = list => { const m = {}; for (const [k, a] of list) m[k] = (m[k] || 0) + a; return Object.entries(m); };
 
 function drawWalk(t, pal, deco) {
   const c = walkC.getContext('2d'), W = walkC.width, H = walkC.height, gy = H - Math.round(groundPx / S);
@@ -223,7 +242,10 @@ function drawWalk(t, pal, deco) {
     c.globalAlpha = Math.sin(u * Math.PI); Pixel.note(c, Math.round(px - 42 + i * 12 + Math.sin(u * 7 + i) * 3), Math.round(gy - 9 - u * 26), ['#fff6e6', '#ffd58a', '#f7b6b0'][i % 3]);
   }
   c.globalAlpha = 1;
-  Pixel.party(c, px, gy + 1, { walking: walker.walking, flip: walker.flip, t, look: now.sing ? 2 : now.sky === 'xmas' ? 1 : 0, jump: walker.jump > 0 ? Math.abs(Math.sin(walker.jump * Math.PI * 2)) * 3 : 0 });
+  // 飛去找她：他先出發，海上沒有人，她在馬來西亞等，降落後才牽手
+  const fu = now.flight ? shiftU[cur] ?? 0 : 1, look = fu < .05 ? 4 : fu < .7 ? -1 : fu < 1 ? 3 : 0;
+  if ((pal.w.rain || 0) > .03) Pixel.umbrella(c, Math.round(px) + 1, gy - 31, clamp(pal.w.rain * 1.8, 0, 1));
+  if (look >= 0) Pixel.party(c, px, gy + 1, { walking: walker.walking, flip: walker.flip, t, look: look || (now.sing ? 2 : now.sky === 'xmas' ? 1 : 0), jump: walker.jump > 0 ? Math.abs(Math.sin(walker.jump * Math.PI * 2)) * 3 : 0 });
   if (!['rain', 'xmas'].includes(now.sky)) [['#8fb4ff', 24, 17, 0], ['#ffd58a', -30, 21, 2], ['#f3a3b5', 40, 12, 4]].forEach(([col, dx, dy, k]) =>
     Pixel.butterfly(c, Math.round(px + dx + Math.sin(t * .8 + k) * 7), Math.round(gy - dy + Math.sin(t * 1.7 + k) * 4), col, Math.floor(t * 6 + k) % 2));
   for (const h of hearts) { c.globalAlpha = clamp(h.l * 1.5, 0, 1); Pixel.heart(c, Math.round(h.x + Math.sin(h.y * .3) * 1.5), Math.round(h.y), h.c, true); }
@@ -231,7 +253,7 @@ function drawWalk(t, pal, deco) {
 }
 
 /* ───────── 主迴圈 ───────── */
-let last = 0, lastDraw = 0, T = 0;
+let shiftAt = 0, flying = false, last = 0, lastDraw = 0, T = 0;
 function frame(now) {
   const dt = Math.min(.3, (now - last) / 1000 || 0); last = now; T += dt;
   if (tween) {
@@ -266,11 +288,13 @@ function frame(now) {
     lastDraw = now;
     if (CHAPTERS[cur]?.cake || cake.classList.contains('drop')) Deco.bigCake(cake.getContext('2d'), calm ? 0 : T);
     const i = Math.floor(p), f = p - i, e = clamp((f - .25) * 2, 0, 1);
-    const pal = Pixel.blend(CHAPTERS[i].sky, CHAPTERS[Math.min(LAST, i + 1)].sky, e);
+    if (started) stepShift(Math.min(1.5, (now - shiftAt) / 1000 || 0)); shiftAt = now;
+    const [pa, da] = sceneAt(i), [pb, db] = sceneAt(Math.min(LAST, i + 1)), pal = Pixel.blend(pa, pb, e);
     pal.plane = (CHAPTERS[i].plane ? 1 - e : 0) + (CHAPTERS[Math.min(LAST, i + 1)].plane ? e : 0);
-    const da = CHAPTERS[i].deco, db = CHAPTERS[Math.min(LAST, i + 1)].deco;
-    const deco = da === db ? [[da, 1]] : [[da, 1 - e], [db, e]];
-    if (started || $('#count').hidden) Pixel.sky(skyC, pal, calm ? 3 : T, walker.p * 3, started && deco);
+    const deco = mergeDeco([...da.map(([k, a]) => [k, a * (1 - e)]), ...db.map(([k, a]) => [k, a * e])]);
+    const fly = CHAPTERS[cur]?.flight ? shiftU[cur] ?? 0 : 0;
+    if (started && (fly > 0 || flying)) { flying = fly > 0 && fly < 1; Deco.flight(flightC.getContext('2d'), flightC.width, flightC.height, flightC.height - Math.round(groundPx / S), fly, T, 30, xOf(walker.p) / S + (VW > 760 ? VW * .25 / S : 30)); }
+    if (started || $('#count').hidden) Pixel.sky(skyC, pal, calm ? 3 : T, walker.p * 3 + fly * 9, started && deco);
     if (started) drawWalk(calm ? 3 : T, pal, deco);
     else if (!$('#title').hidden) { const c = hero.getContext('2d'); c.clearRect(0, 0, 72, 40); Pixel.party(c, 36, 38, { walking: !calm, t: T }); Pixel.butterfly(c, 58, Math.round(17 + Math.sin(T * 2) * 3), '#5f86d8', Math.floor(T * 6) % 2); }
   }

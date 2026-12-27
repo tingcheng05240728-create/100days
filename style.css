@@ -172,6 +172,8 @@ h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 
   100% { transform: none; }
 }
 
+#flight { position: fixed; left: 0; top: 0; z-index: 11; pointer-events: none; }
+
 /* ── 右上角音量 ── */
 #sound { position: fixed; z-index: 30; top: calc(16px + env(safe-area-inset-top)); right: 18px; display: flex; flex-direction: row-reverse; align-items: center; gap: 10px; }
 #mute { padding: 8px 10px; } #mute svg { width: 22px; height: 18px; }
@@ -213,6 +215,7 @@ h1 { font-family: var(--pixel); font-weight: 400; font-size: clamp(44px, 10vw, 1
   #sound { top: calc(8px + env(safe-area-inset-top)); right: 10px; }
   #sound:not(.open) #volume { display: none; }
   .scene.cakey { --u: min(74vw, 34svh); }
+  .scene.flighty { --u: min(60vw, 27svh); padding-bottom: calc(var(--ground) + var(--people) + 76px); }
   #cake { width: 165px; height: 145px; left: auto; right: 12px; margin: 0; }
   body { font-size: 17px; line-height: 1.7; }
   .scene, .scene:nth-child(even) { flex-direction: column; gap: 22px; padding-top: 34px; }
