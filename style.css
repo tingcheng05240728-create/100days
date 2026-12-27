@@ -159,6 +159,28 @@ h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 
 #bubble::after { content: ""; position: absolute; left: var(--tail, 50%); top: 100%; width: 9px; height: 9px; margin-left: -5px; background: #fff; box-shadow: -3px 0 0 var(--ink), 3px 0 0 var(--ink), 0 3px 0 var(--ink); }
 @keyframes pop { from { transform: translateY(10px) scale(.7); } to { transform: none; } }
 
+/* ── 大蛋糕 ── */
+.scene.cakey { padding-bottom: calc(var(--ground) + var(--people) + 84px); --u: min(42vw, 49svh); }
+#cake { position: fixed; z-index: 9; left: 52%; bottom: calc(var(--ground) - 6px); width: 264px; height: 232px; margin-left: -132px; pointer-events: none; opacity: 0; transform-origin: 50% 100%; transition: opacity .35s; }
+#cake.drop { opacity: 1; animation: drop 1.9s both; }
+@keyframes drop {
+  0% { transform: translateY(-115vh) rotate(-7deg); animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+  58% { transform: translateY(0) scale(1); }
+  66% { transform: translateY(0) scale(1.17, .76); animation-timing-function: ease-out; }
+  78% { transform: translateY(-34px) scale(.95, 1.07); animation-timing-function: ease-in; }
+  89% { transform: translateY(0) scale(1.07, .91); }
+  100% { transform: none; }
+}
+
+/* ── 右上角音量 ── */
+#sound { position: fixed; z-index: 30; top: calc(16px + env(safe-area-inset-top)); right: 18px; display: flex; flex-direction: row-reverse; align-items: center; gap: 10px; }
+#mute { padding: 8px 10px; } #mute svg { width: 22px; height: 18px; }
+#sound .off, #sound.muted .waves { display: none; } #sound.muted .off { display: block; }
+#volume { appearance: none; -webkit-appearance: none; width: 116px; height: 40px; margin: 0; padding: 0 10px; cursor: pointer; background: linear-gradient(90deg, var(--coral) var(--v, 50%), #e6d3b8 var(--v, 50%)) 50% / calc(100% - 20px) 6px no-repeat, var(--paper);
+  box-shadow: 0 -3px 0 var(--ink), 0 3px 0 var(--ink), -3px 0 0 var(--ink), 3px 0 0 var(--ink); }
+#volume::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 22px; background: var(--ink); }
+#volume::-moz-range-thumb { width: 12px; height: 22px; border: 0; border-radius: 0; background: var(--ink); }
+
 /* ── 開場 ── */
 #intro { position: fixed; inset: 0; z-index: 20; transition: opacity .9s; }
 #intro.bye { opacity: 0; pointer-events: none; }
@@ -181,13 +203,17 @@ h1 { font-family: var(--pixel); font-weight: 400; font-size: clamp(44px, 10vw, 1
 #dayNum { font-size: clamp(62px, 13vw, 108px); line-height: 1.15; font-variant-numeric: tabular-nums; }
 #dayNote { font-size: 23px; line-height: 1.4; min-height: 1.4em; }
 #count.words #dayNum { font-size: clamp(36px, 7vw, 64px); line-height: 1.5; }
-#skip { position: absolute; z-index: 3; right: 22px; top: calc(20px + env(safe-area-inset-top)); }
+#skip { position: absolute; z-index: 3; left: 22px; top: calc(20px + env(safe-area-inset-top)); }
 
 #box { border: 0; padding: 0; background: none; margin: auto; max-width: none; max-height: none; text-align: center; }
 #box::backdrop { background: rgba(24, 18, 40, .82); }
 #box img { display: block; max-width: 94vw; max-height: calc(100svh - 100px); border: 10px solid #fffdf8; margin: 0 auto 16px; }
 
 @media (max-width: 760px) {
+  #sound { top: calc(8px + env(safe-area-inset-top)); right: 10px; }
+  #sound:not(.open) #volume { display: none; }
+  .scene.cakey { --u: min(74vw, 34svh); }
+  #cake { width: 165px; height: 145px; left: auto; right: 12px; margin: 0; }
   body { font-size: 17px; line-height: 1.7; }
   .scene, .scene:nth-child(even) { flex-direction: column; gap: 22px; padding-top: 34px; }
   .note { padding: 16px 20px 18px; }

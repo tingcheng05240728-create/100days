@@ -2,6 +2,7 @@
    pics   ：photos 資料夾裡的編號，例如 42 就是 photos/p042.jpg
    bubble ：走到這一站時，像素情侶跳出來的對話
    deco   ：背景小物（聖誕樹、櫻花、咖啡廳…），名稱在 deco.js
+   song   ：配樂（birthday / jingle / silent / lullaby / love），曲子在 music.js
    sky    ：背景天空（day / both / party / city / dusk / sakura / sunset / night / rain / dawn / xmas）
 */
 const START_DATE = [2026, 10, 14];
@@ -11,12 +12,12 @@ const CHAPTERS = [
     text: '一個在台灣，一個在馬來西亞，因為一個 app 認識了。\n那時候只是偶爾聊聊，聽妳說著妳的經歷，就知道妳是多懂事、多乖、多溫暖的女孩。',
     bubble: '我們剛認識的時候' },
 
-  { when: '5 月 24 日　妳的生日', title: '給真心又真誠的阿婷', sky: 'party', deco: 'party', pics: [42],
+  { when: '5 月 24 日　妳的生日', title: '給真心又真誠的阿婷', sky: 'party', deco: 'bday', song: 'birthday', cake: true, stay: 16, pics: [42],
     text: '為妳策劃、做圖、控場，還唱了生日快樂歌。\n想讓妳過一個開心又難忘的生日。',
-    bubble: '生日快樂！那天的歌還記得嗎？' },
+    bubble: '生日快樂，北鼻！' },
 
   { when: '後來', title: '以兄妹的身分', sky: 'city', deco: 'street', pics: [33],
-    text: '我們照顧著彼此，知道對方心中脆弱的那一塊。\n這麼特別的相處方式，也是沒誰了。',
+    text: '我們照顧著彼此，知道對方心中脆弱的那一塊。\n這麼特別的相處方式，很珍惜。',
     bubble: '那時候，我們還是兄妹呢' },
 
   { when: '慢慢地', title: '開始會想妳', sky: 'dusk', deco: 'miss', pics: [132, 133],
@@ -75,11 +76,11 @@ const CHAPTERS = [
     text: '妳那邊下雨了嗎？吃飯了沒？\n問的都是小事，其實每一句都是我想妳。',
     bubble: '好想現在就飛過去' },
 
-  { when: '遠距離', title: '晚安，電話不要掛', sky: 'night', deco: 'bedtime', pics: [9, 150],
+  { when: '遠距離', title: '晚安，電話不要掛', sky: 'night', deco: 'bedtime', song: 'lullaby', pics: [9, 150],
     text: '呼吸聲就在耳邊。\n隔著好遠，也像睡在妳身旁。',
     bubble: '睡吧，我一直都在' },
 
-  { when: '一直都是', title: '互相對方的無可取代', sky: 'night', deco: 'bedtime', pics: [3, 107],
+  { when: '一直都是', title: '互相對方的無可取代', sky: 'night', deco: 'bedtime', song: 'lullaby', pics: [3, 107],
     text: '妳是我的無可取代。\n而我也想成為，妳永遠捨不得丟的那個人。',
     bubble: '誰都換不走的那種' },
 
@@ -95,11 +96,11 @@ const CHAPTERS = [
     text: 'More days, more memories, more us.\n謝謝妳出現在每一天。',
     bubble: '相簿越來越厚了' },
 
-  { when: '2026.12.25', title: '第一個情侶身分的聖誕節', sky: 'xmas', deco: 'xmas', pics: [72, 71, 64, 79],
+  { when: '2026.12.25', title: '第一個情侶身分的聖誕節', sky: 'xmas', deco: 'xmas', song: 'jingle', stay: 15, pics: [72, 71, 64, 79],
     text: '今年隔著螢幕，用我們的方式一起過。\n以後的聖誕節，再一起逛市集、看聖誕樹，在雪地裡畫一顆愛心。',
     bubble: '聖誕快樂，北鼻！' },
 
-  { type: 'letter', when: '聖誕卡片', title: '給我親愛的', sky: 'xmas', deco: 'xmas', pics: [58],
+  { type: 'letter', when: '聖誕卡片', title: '給我親愛的', sky: 'xmas', deco: 'xmas', song: 'silent', pics: [58],
     bubble: '這張卡片，要慢慢看喔' },
 
   { when: '2027.01.21', title: '第 100 天', sky: 'dawn', deco: 'hundred', pics: [22, 16, 81, 27],

@@ -18,7 +18,7 @@ function photo(n, alt, i = 0) {
 }
 
 const scenes = CHAPTERS.map((c, k) => {
-  const s = el('section', `scene ${c.type || ''}`);
+  const s = el('section', `scene ${c.type || ''}${c.cake ? 'cakey' : ''}`);
   if (c.type === 'end') {
     const p = el('p');
     c.lines.forEach((l, i) => { const t = el('span', '', l); t.style.setProperty('--i', i); p.append(t); });
@@ -97,11 +97,34 @@ function enter(i) {
   cur = i; const c = CHAPTERS[i];
   [i - 1, i, i + 1, i + 2].forEach(loadScene);
   scenes[i].classList.add('on');
+  if (started) { Music.play(c.song || 'love'); dropCake(!!c.cake); }
   $('#where').textContent = c.title;
   track.setAttribute('aria-valuetext', c.title);
   $('#prev').disabled = i === 0; $('#next').disabled = i === LAST;
   if (started) { say(c.bubble); walker.jump = 1; burst(i === LAST || c.title === '第 100 天' || c.title === '我們在一起了' ? 14 : 4); }
 }
+
+/* ───────── 生日大蛋糕 ───────── */
+const cake = $('#cake');
+let cakeTimer = 0;
+function dropCake(on) {
+  clearTimeout(cakeTimer); cake.classList.toggle('drop', on);
+  // 落地的瞬間噴出愛心
+  if (on) cakeTimer = setTimeout(() => {
+    const r = cake.getBoundingClientRect();
+    for (let i = 0; i < 22; i++) hearts.push({ x: (r.left + r.width * Math.random()) / S, y: walkC.height - groundPx / S - Math.random() * 26, v: 8 + Math.random() * 16, l: 1 + Math.random(), c: ['#ec7f6c', '#fff6e6', '#ffd58a', '#8fb4ff'][i % 4] });
+  }, 1150);
+}
+
+/* ───────── 音量 ───────── */
+const sound = $('#sound'), volume = $('#volume'), narrow = matchMedia('(max-width: 760px)');
+let soundT = 0;
+function showVolume() { volume.value = Math.round(Music.volume * 100); volume.style.setProperty('--v', volume.value + '%'); sound.classList.toggle('muted', Music.volume === 0); $('#mute').setAttribute('aria-pressed', Music.volume === 0); }
+function keepOpen() { clearTimeout(soundT); sound.classList.add('open'); soundT = setTimeout(() => sound.classList.remove('open'), 4000); }
+volume.addEventListener('input', () => { Music.volume = volume.value / 100; showVolume(); keepOpen(); });
+// 手機先展開音量條，再按一次才是靜音；電腦直接靜音
+$('#mute').onclick = () => { if (!narrow.matches || sound.classList.contains('open')) { Music.toggle(); showVolume(); } keepOpen(); };
+showVolume();
 
 /* ───────── 移動與自動播放 ───────── */
 const auto = { on: false, t: 0, y: 0 };
@@ -117,7 +140,7 @@ function setAuto(on) {
   $('#auto').setAttribute('aria-pressed', on);
   $('#auto span').textContent = on ? '暫停' : '自動播放';
 }
-const dwell = c => c.type === 'letter' ? 78 : c.type === 'wall' ? 12 : c.type === 'film' ? 14 : 3.2 + (c.text || '').length / 12 + (c.pics?.length || 0) * .35;
+const dwell = c => c.stay || (c.type === 'letter' ? 78 : c.type === 'wall' ? 12 : c.type === 'film' ? 14 : 3.2 + (c.text || '').length / 12 + (c.pics?.length || 0) * .35);
 
 let sticky = 0;
 function autoStep(dt) {
@@ -141,9 +164,9 @@ $('#next').onclick = () => step(1);
 $('#auto').onclick = () => setAuto(!auto.on);
 const manual = () => { tween = null; if (auto.on) setAuto(false); };
 addEventListener('wheel', e => { if (started && !e.ctrlKey) manual(); }, { passive: true });
-addEventListener('touchmove', e => { if (started && !e.target.closest?.('#world')) manual(); }, { passive: true });
+addEventListener('touchmove', e => { if (started && !e.target.closest?.('#world, #sound')) manual(); }, { passive: true });
 addEventListener('keydown', e => {
-  if (!started || $('#box').open || e.target === track) return;
+  if (!started || $('#box').open || e.target.matches?.('input')) return;
   if (e.key === 'ArrowRight') step(1);
   else if (e.key === 'ArrowLeft') step(-1);
   else if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End'].includes(e.key)) manual();
@@ -241,6 +264,7 @@ function frame(now) {
   hearts = hearts.filter(h => (h.y -= h.v * dt, h.l -= dt) > 0);
   if (now - lastDraw > 48) {
     lastDraw = now;
+    if (CHAPTERS[cur]?.cake || cake.classList.contains('drop')) Deco.bigCake(cake.getContext('2d'), calm ? 0 : T);
     const i = Math.floor(p), f = p - i, e = clamp((f - .25) * 2, 0, 1);
     const pal = Pixel.blend(CHAPTERS[i].sky, CHAPTERS[Math.min(LAST, i + 1)].sky, e);
     pal.plane = (CHAPTERS[i].plane ? 1 - e : 0) + (CHAPTERS[Math.min(LAST, i + 1)].plane ? e : 0);
@@ -348,6 +372,7 @@ async function countUp() {
   }
 }
 async function begin(isAuto) {
+  Music.start(); Music.play('love');
   await countUp();
   scrollTo(0, 0); document.body.classList.remove('locked');
   story.inert = false; $('#world').inert = false; started = true;

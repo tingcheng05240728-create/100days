@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&text=%F0%9F%AB%82&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body class="locked">
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -31,6 +31,13 @@
       <button id="next" class="px" type="button" aria-label="下一段回憶"><svg viewBox="0 0 7 7"><path d="M2 0h1v1h1v1h1v1h1v1H5v1H4v1H3v1H2z"/></svg></button>
     </div>
   </nav>
+</div>
+
+<canvas id="cake" width="66" height="58" aria-hidden="true"></canvas>
+
+<div id="sound">
+  <button id="mute" class="px" type="button" aria-label="音樂靜音"><svg viewBox="0 0 11 9"><path d="M0 3h2V2h1V1h1V0h1v9H4V8H3V7H2V6H0z"/><path class="waves" d="M6 3h1v3H6zM8 1h1v1h1v5H9v1H8V7h1V2H8z"/><path class="off" d="M6 3h1v1h1v1H7v1H6V5h1V4H6zM9 3h1v1H9v1h1v1H9V5H8V4h1z"/></svg></button>
+  <input id="volume" type="range" min="0" max="100" step="1" aria-label="音量">
 </div>
 
 <div id="intro">
@@ -54,9 +61,10 @@
 <dialog id="box" aria-label="放大照片"><img alt=""><button class="px" type="button">關閉</button></dialog>
 
 <noscript>這個頁面需要開啟 JavaScript 才能播放回憶。</noscript>
-<script src="data.js?v=6"></script>
-<script src="pixel.js?v=6"></script>
-<script src="deco.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="data.js?v=7"></script>
+<script src="pixel.js?v=7"></script>
+<script src="deco.js?v=7"></script>
+<script src="music.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

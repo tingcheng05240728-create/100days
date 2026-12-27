@@ -4,6 +4,7 @@
 const DECO = {
   chat:    { sky: ['chat'], ground: 'flower@.04 flower@.2 tree@.32 flower@.47 flower@.63 tree@.8 flower@.95' },
   party:   { sky: ['bunting', 'balloons'], ground: 'gift@.04 gift2@.3 cake@.44 gift@.6 gift2@.78 gift@.96' },
+  bday:    { sky: ['bunting', 'balloons', 'confetti'], ground: 'gift@.04 flower@.3 gift2@.36 gift@.88 gift2@.96' },
   street:  { sky: ['shoot'], ground: 'lamp@.05 bench@.3 lamp@.45 pine@.62 lamp@.75 bench@.93' },
   miss:    { sky: ['hearts'], ground: 'flower@.05 lamp@.3 flower@.42 bench@.55 lamp@.72 flower@.94' },
   sakura:  { sky: [], ground: 'sakura@.03 flower@.2 sakura@.36 flower@.5 sakura@.66 flower@.8 sakura@.97' },
@@ -123,6 +124,28 @@ const Deco = (() => {
     },
   };
 
+  /* 從天而降的大蛋糕，畫在 66×58 的小畫布上 */
+  function bigCake(c, t) {
+    const cx = 33; c.clearRect(0, 0, 66, 58);
+    const tier = (w, y, h, body, ice, dot) => {
+      R(c, '#33232f', cx - w - 1, y, w * 2 + 3, h + 1); R(c, '#33232f', cx - w, y - 1, w * 2 + 1, h + 2);
+      R(c, body, cx - w, y, w * 2 + 1, h); R(c, 'rgba(120,60,60,.13)', cx + w - 4, y, 5, h); R(c, ice, cx - w, y, w * 2 + 1, 4);
+      for (let x = -w, i = 0; x <= w - 1; x += 4, i++) R(c, ice, cx + x, y + 4, 3, [2, 4, 1, 3][i % 4]);
+      for (let x = -w + 4, i = 0; x < w - 2; x += 9, i++) Pixel.heart(c, cx + x, y + h - 6, dot[i % dot.length], true);
+    };
+    R(c, '#33232f', 2, 53, 63, 4); R(c, '#fff', 3, 53, 61, 3); R(c, '#d8cfe0', 3, 55, 61, 1);
+    tier(26, 36, 17, '#fff3dc', '#f3a3b5', ['#ec7f6c', '#8fb4ff']);
+    tier(18, 23, 13, '#ffe2e6', '#fffaf0', ['#ec7f6c', '#f3b04f']);
+    tier(10, 13, 10, '#fff3dc', '#ec7f6c', ['#f3a3b5', '#f3a3b5']);
+    for (const [x, y] of [[-23, 33], [-20, 33], [20, 33], [23, 33], [-14, 20], [14, 20]]) { disc(c, cx + x, y + 1, 2, '#d8434a'); R(c, '#4f8a55', cx + x - 1, y - 1, 3, 1); R(c, '#ffd9c9', cx + x - 1, y + 1, 1, 1); }
+    [-7, 0, 7].forEach((x, i) => {
+      const f = Math.floor(t * 7 + i * 1.7) % 2;
+      disc(c, cx + x, 3, 3, 'rgba(255,220,120,.35)');
+      for (let j = 0; j < 7; j++) R(c, j % 3 ? '#fff' : COL[i * 2 % 5], cx + x, 6 + j, 2, 1);
+      R(c, '#ff9d3c', cx + x, 2 - f, 2, 4 + f); R(c, '#ffe27a', cx + x + f, 3, 1, 2);
+    });
+  }
+
   const parsed = Object.fromEntries(Object.entries(DECO).map(([k, d]) => [k, d.ground.split(' ').map(s => { const [n, x] = s.split('@'); return [n, +x]; })]));
   function sky(cv, list, t, hz) { const c = cv.getContext('2d'); for (const [k, a] of list) if (DECO[k] && a > .02) { c.globalAlpha = a; DECO[k].sky.forEach(n => SKYITEM[n](c, cv.width, cv.height, hz, t)); c.globalAlpha = 1; } }
   function ground(c, W, g, list, t) {
@@ -133,5 +156,5 @@ const Deco = (() => {
       c.globalAlpha = 1;
     }
   }
-  return { sky, ground };
+  return { sky, ground, bigCake };
 })();
