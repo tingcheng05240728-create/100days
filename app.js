@@ -81,6 +81,15 @@ const scenes = CHAPTERS.map((c, k) => {
 const loadScene = i => scenes[i]?.querySelectorAll('img[data-src]').forEach(m => { m.src = m.dataset.src; delete m.dataset.src; });
 
 /* ───────── 捲動位置 ⇄ 進度 ───────── */
+/* 照片依畫面高度自動縮小，讓每一頁的照片、文字和對話框都放得下 */
+let fitted = '';
+function fit(force) {
+  const base = getComputedStyle(scenes[0]).minHeight, key = innerWidth + base; if (!force && key === fitted) return; fitted = key;
+  const list = scenes.filter(s => s.querySelector('.pics'));
+  list.forEach(s => s.style.removeProperty('--u'));
+  const max = parseFloat(base) + 1, big = list.filter(s => s.offsetHeight > max).map(s => [s, getComputedStyle(s).getPropertyValue('--u')]);
+  for (const [s, u] of big) for (let f = .96; f > .4 && s.offsetHeight > max; f -= .04) s.style.setProperty('--u', `calc((${u}) * ${f.toFixed(2)})`);
+}
 let tops = [], vh = innerHeight;
 const measure = () => { vh = innerHeight; tops = scenes.map(s => s.offsetTop); };
 const maxY = () => document.documentElement.scrollHeight - innerHeight;
@@ -98,6 +107,13 @@ track.max = LAST;
 function say(text, sec = 5.5) {
   bubble.classList.remove('show'); void bubble.offsetWidth;
   bubble.firstElementChild.textContent = text; bubble.classList.add('show'); bubbleT = sec;
+}
+/* 對話框會碰到文字時先等一下（換頁滑動中、正在讀卡片），空出來才出現 */
+const TEXTS = scenes.map(s => [...s.querySelectorAll('.note, .sheet, .hint, .end p, .end .btns')]);
+function bubbleBlocked() {
+  if (tween) return true;
+  const b = bubble.getBoundingClientRect();
+  return [cur - 1, cur, cur + 1].some(i => TEXTS[i]?.some(n => { const r = n.getBoundingClientRect(); return r.width && r.left < b.right + 4 && r.right > b.left - 4 && r.top < b.bottom && r.bottom > b.top - 4; }));
 }
 function enter(i) {
   if (i === cur) return;
@@ -206,7 +222,7 @@ function resize() {
   flightC.width = Math.ceil(VW / S); flightC.height = Math.ceil(innerHeight / S); flightC.style.width = flightC.width * S + 'px'; flightC.style.height = flightC.height * S + 'px';
   hero.width = 72; hero.height = 40;
   const hs = Math.floor(Math.min(innerWidth * .9 / 72, innerHeight * .3 / 40)); hero.style.width = 72 * hs + 'px';
-  measure();
+  fit(); measure();
 }
 const xOf = p => pad + p / LAST * (VW - 2 * pad);
 function burst(n) {
@@ -296,7 +312,10 @@ function frame(now) {
     const x = xOf(walker.p), bw = bubble.offsetWidth, bx = clamp(x - bw / 2, 12, VW - bw - 12);
     $('#couple').style.transform = `translateX(${x}px)`;
     bubble.style.transform = `translateX(${bx}px)`; bubble.style.setProperty('--tail', clamp(x - bx, 14, bw - 14) + 'px');
-    if (bubbleT > 0 && (bubbleT -= dt) <= 0) bubble.classList.remove('show');
+    if (bubbleT > 0) {
+      bubble.classList.toggle('wait', bubbleBlocked());
+      if (!tween && (bubbleT -= dt) <= 0) bubble.classList.remove('show');
+    }
     if (cur === LAST && !calm && Math.random() < dt * 1.6) burst(1);
   }
   walker.jump = Math.max(0, walker.jump - dt * 1.6);
@@ -537,4 +556,5 @@ const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.
 document.querySelectorAll('.sheet p').forEach(p => io.observe(p));
 new ResizeObserver(measure).observe(story);
 addEventListener('resize', resize); resize();
+document.fonts?.ready.then(() => { fit(true); measure(); });
 requestAnimationFrame(frame);

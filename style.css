@@ -16,10 +16,11 @@
   --ground: 96px;       /* 下方草地高度 */
   --people: 96px;       /* 像素情侶高度 */
   --pad: 104px;         /* 進度條左右留白 */
-  --u: min(44vw, 60svh);/* 照片區的基準大小 */
+  --talk: 60px;         /* 對話框的位置，文字不能進來 */
+  --u: min(44vw, 54svh);/* 照片區的基準大小 */
 }
 @media (max-width: 760px) {
-  :root { --ground: calc(92px + env(safe-area-inset-bottom)); --people: 62px; --pad: 70px; --u: min(84vw, 42svh); }
+  :root { --ground: calc(92px + env(safe-area-inset-bottom)); --people: 62px; --pad: 70px; --u: min(84vw, 37svh); }
 }
 * { box-sizing: border-box; margin: 0; }
 html { overflow-x: clip; background: var(--night); -webkit-text-size-adjust: 100%; }
@@ -49,7 +50,7 @@ a.px { text-decoration: none; display: inline-flex; align-items: center; }
 /* ── 回憶章節 ── */
 .scene {
   overflow-x: clip; min-height: 100svh; display: flex; align-items: center; justify-content: center; gap: clamp(28px, 5vw, 80px);
-  padding: 36px clamp(18px, 5vw, 72px) calc(var(--ground) + var(--people) + 14px);
+  padding: 36px clamp(18px, 5vw, 72px) calc(var(--ground) + var(--people) + var(--talk));
 }
 .scene:nth-child(even) { flex-direction: row-reverse; }
 .note { width: min(380px, 100%); background: var(--paper); padding: 26px 28px 28px; position: relative;
@@ -133,7 +134,7 @@ h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 
 @keyframes leave { from { opacity: 1; } to { opacity: 0; transform: scale(1.12); } }
 
 /* ── 隨機照片牆 ── */
-.scene.wall { flex-direction: column; justify-content: flex-start; gap: 18px; padding: 28px 0 calc(var(--ground) + var(--people)); height: 100svh; min-height: 560px; }
+.scene.wall { flex-direction: column; justify-content: flex-start; gap: 18px; padding: 28px 0 calc(var(--ground) + var(--people) + var(--talk)); height: 100svh; min-height: 560px; }
 .wall .note { width: auto; max-width: calc(100% - 36px); padding: 16px 26px 22px; text-align: center; z-index: 2; }
 .board { position: relative; flex: 1; width: 100%; }
 .board .pic { position: absolute; width: var(--bw); aspect-ratio: .9; border-width: 7px 7px 20px; opacity: 1; animation: stick .4s both cubic-bezier(.2, .9, .3, 1.2); user-select: none; }
@@ -143,7 +144,7 @@ h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 
 .empty { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--pixel); font-size: 19px; color: var(--ink); text-align: center; }
 
 /* ── 底片輪播 ── */
-.scene.film { flex-direction: column; justify-content: flex-start; gap: 12px; padding: 22px 0 calc(var(--ground) + var(--people) + 6px); height: 100svh; min-height: 600px; }
+.scene.film { flex-direction: column; justify-content: flex-start; gap: 12px; padding: 22px 0 calc(var(--ground) + var(--people) + var(--talk)); height: 100svh; min-height: 600px; }
 .film .note { width: auto; padding: 12px 26px 14px; text-align: center; z-index: 2; }
 .film h2 { margin: 0; }
 .reel { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-rows: repeat(4, 1fr); gap: 9px; }
@@ -161,7 +162,7 @@ h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 
 
 /* ── 結尾 ── */
 .scene.end { flex-direction: column; text-align: center; color: #fff6e2; gap: 34px; }
-.end p { font-family: var(--pixel); font-size: clamp(21px, min(3.4vw, 4.4svh), 40px); line-height: 1.75; text-shadow: 0 3px 0 #141a3c; }
+.end p { font-family: var(--pixel); font-size: clamp(21px, min(3.4vw, 3.7svh), 40px); line-height: 1.65; text-shadow: 0 3px 0 #141a3c; }
 .end p span { display: block; opacity: 0; }
 .end.on p span { animation: rise 1.2s calc(.5s + var(--i) * 1.3s) both; }
 
@@ -184,10 +185,10 @@ h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 
 #where { position: absolute; left: 26px; bottom: 0; line-height: 40px; font-family: var(--pixel); font-size: 17px; background: var(--paper); padding: 0 12px; }
 @media (max-width: 900px) { #where { display: none; } }
 
-#bubble { position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 2; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; will-change: transform; }
-#bubble.show { opacity: 1; visibility: visible; }
+#bubble { position: absolute; left: 0; bottom: 100%; z-index: 2; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; will-change: transform; }
+#bubble.show:not(.wait) { opacity: 1; visibility: visible; }
 #bubble span { display: block; font-family: var(--pixel); font-size: 19px; line-height: 1.4; background: #fff; padding: 9px 15px; white-space: nowrap; box-shadow: 0 -3px 0 var(--ink), 0 3px 0 var(--ink), -3px 0 0 var(--ink), 3px 0 0 var(--ink); }
-#bubble.show span { animation: pop .35s steps(4) both; }
+#bubble.show:not(.wait) span { animation: pop .35s steps(4) both; }
 #bubble::after { content: ""; position: absolute; left: var(--tail, 50%); top: 100%; width: 9px; height: 9px; margin-left: -5px; background: #fff; box-shadow: -3px 0 0 var(--ink), 3px 0 0 var(--ink), 0 3px 0 var(--ink); }
 @keyframes pop { from { transform: translateY(10px) scale(.7); } to { transform: none; } }
 
