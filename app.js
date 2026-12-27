@@ -29,6 +29,21 @@ const scenes = CHAPTERS.map((c, k) => {
     const sheet = el('div', 'sheet'), inner = el('div');
     inner.append(el('h2', '', c.title), ...LETTER.map(t => el('p', '', t)));
     sheet.append(inner); s.append(sheet);
+  } else if (c.type === 'film') {
+    const head = el('div', 'note'); head.append(el('p', 'when', c.when), el('h2', '', c.title));
+    const reel = el('div', 'reel'), pool = [...new Set([...WALL_PICS.filter(n => n < 43 || n > 57), ...INTRO_PICS])].sort(() => Math.random() - .5);
+    for (let r = 0; r < 4; r++) {
+      const strip = el('div', 'strip'), run = el('div', 'run'), part = pool.slice(r * 18, r * 18 + 18);
+      run.style.setProperty('--d', [100, 130, 112, 145][r] + 's');
+      [0, 1, 2, 3].forEach(copy => part.forEach(n => {      // 重複四次：夠長填滿寬螢幕，也能無縫循環
+        const f = el('button', 'frame'); f.type = 'button'; f.dataset.n = n;
+        const im = el('img'); im.src = src(n); im.alt = copy ? '' : '底片裡的回憶照片'; im.decoding = 'async'; im.draggable = false;
+        if (copy) { f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); }
+        f.append(im); run.append(f);
+      }));
+      strip.append(run); reel.append(strip);
+    }
+    s.append(head, reel);
   } else {
     const note = el('div', 'note');
     note.append(el('p', 'when', c.when), el('h2', '', c.title));
@@ -102,7 +117,7 @@ function setAuto(on) {
   $('#auto').setAttribute('aria-pressed', on);
   $('#auto span').textContent = on ? '暫停' : '自動播放';
 }
-const dwell = c => c.type === 'letter' ? 78 : c.type === 'wall' ? 12 : 3.2 + (c.text || '').length / 12 + (c.pics?.length || 0) * .35;
+const dwell = c => c.type === 'letter' ? 78 : c.type === 'wall' ? 12 : c.type === 'film' ? 14 : 3.2 + (c.text || '').length / 12 + (c.pics?.length || 0) * .35;
 
 let sticky = 0;
 function autoStep(dt) {
@@ -158,13 +173,14 @@ function burst(n) {
 }
 $('#couple').onclick = () => { walker.jump = 1; burst(7); say(POKES[Math.floor(Math.random() * POKES.length)], 2.6); };
 
-function drawWalk(t, pal) {
+function drawWalk(t, pal, deco) {
   const c = walkC.getContext('2d'), W = walkC.width, H = walkC.height, gy = H - Math.round(groundPx / S);
   c.clearRect(0, 0, W, H);
   c.fillStyle = Pixel.css(pal.g); c.fillRect(0, gy, W, H - gy);
   for (let x = 0; x < W; x += 5) c.fillRect(x + (x * 7 % 3), gy - 1, 2, 1);
   c.fillStyle = Pixel.css(pal.k); c.fillRect(0, gy + 13, W, H - gy);
   for (let x = 0; x < W; x += 4) c.fillRect(x, gy + 12, 2, 1);
+  Deco.ground(c, W, gy, deco, t);
   // 小路與每一站的愛心
   const a = Math.round(pad / S), b = Math.round((VW - pad) / S), py = gy + 6;
   c.fillStyle = Pixel.css(Pixel.mix(pal.k, [60, 40, 56], .25)); for (let x = a; x < b; x += 4) c.fillRect(x, py, 2, 1);
@@ -179,9 +195,9 @@ function drawWalk(t, pal) {
     else Pixel.heart(c, x - 2, py - 2, done ? '#d95f50' : todo, true);
   }
   const now = CHAPTERS[Math.max(0, cur)];
-  if (now.sing) for (let i = 0; i < 4; i++) {
-    const u = (t * .35 + i / 4) % 1;
-    c.globalAlpha = Math.sin(u * Math.PI); Pixel.note(c, Math.round(px - 20 + i * 12 + Math.sin(u * 7 + i) * 3), Math.round(gy - 12 - u * 22), ['#fff6e6', '#ffd58a', '#f7b6b0'][i % 3]);
+  if (now.sing) for (let i = 0; i < 8; i++) {
+    const u = (t * .3 + i * .377) % 1;
+    c.globalAlpha = Math.sin(u * Math.PI); Pixel.note(c, Math.round(px - 42 + i * 12 + Math.sin(u * 7 + i) * 3), Math.round(gy - 9 - u * 26), ['#fff6e6', '#ffd58a', '#f7b6b0'][i % 3]);
   }
   c.globalAlpha = 1;
   Pixel.party(c, px, gy + 1, { walking: walker.walking, flip: walker.flip, t, look: now.sing ? 2 : now.sky === 'xmas' ? 1 : 0, jump: walker.jump > 0 ? Math.abs(Math.sin(walker.jump * Math.PI * 2)) * 3 : 0 });
@@ -228,8 +244,10 @@ function frame(now) {
     const i = Math.floor(p), f = p - i, e = clamp((f - .25) * 2, 0, 1);
     const pal = Pixel.blend(CHAPTERS[i].sky, CHAPTERS[Math.min(LAST, i + 1)].sky, e);
     pal.plane = (CHAPTERS[i].plane ? 1 - e : 0) + (CHAPTERS[Math.min(LAST, i + 1)].plane ? e : 0);
-    if (started || $('#count').hidden) Pixel.sky(skyC, pal, calm ? 3 : T, walker.p * 3);
-    if (started) drawWalk(T, pal);
+    const da = CHAPTERS[i].deco, db = CHAPTERS[Math.min(LAST, i + 1)].deco;
+    const deco = da === db ? [[da, 1]] : [[da, 1 - e], [db, e]];
+    if (started || $('#count').hidden) Pixel.sky(skyC, pal, calm ? 3 : T, walker.p * 3, started && deco);
+    if (started) drawWalk(calm ? 3 : T, pal, deco);
     else if (!$('#title').hidden) { const c = hero.getContext('2d'); c.clearRect(0, 0, 72, 40); Pixel.party(c, 36, 38, { walking: !calm, t: T }); Pixel.butterfly(c, 58, Math.round(17 + Math.sin(T * 2) * 3), '#5f86d8', Math.floor(T * 6) % 2); }
   }
   requestAnimationFrame(frame);
@@ -279,7 +297,7 @@ addEventListener('pointerup', () => { drag?.b.classList.remove('drag'); drag = n
 /* ───────── 放大照片 ───────── */
 const box = $('#box');
 story.addEventListener('click', e => {
-  const b = e.target.closest('.pic'); if (!b || dragged) { dragged = false; return; }
+  const b = e.target.closest('.pic, .frame'); if (!b || dragged) { dragged = false; return; }
   const im = b.querySelector('img'); box.querySelector('img').src = src(b.dataset.n); box.querySelector('img').alt = im.alt; box.showModal();
 });
 box.addEventListener('click', () => box.close());
@@ -288,9 +306,24 @@ box.addEventListener('click', () => box.close());
 const intro = $('#intro');
 let skipIntro = null;
 const dayDate = d => { const t = new Date(START_DATE[0], START_DATE[1] - 1, START_DATE[2] + d - 1); return `${t.getFullYear()}.${String(t.getMonth() + 1).padStart(2, '0')}.${String(t.getDate()).padStart(2, '0')}`; };
+const tossed = [];
 const toss = n => {
-  const im = el('img'); im.src = src(n); im.alt = ''; im.style.rotate = (Math.random() * 14 - 7).toFixed(1) + 'deg';
-  const pile = $('#pile'); pile.append(im); if (pile.children.length > 7) pile.firstChild.remove();
+  const im = el('img'), pile = $('#pile'), W = pile.clientWidth, H = pile.clientHeight, deg = Math.random() * 20 - 10;
+  const w = clamp(Math.sqrt(W * H) * .215, 104, 250), h = w * 1.1;
+  // 照片可以貼滿整個畫面，但旋轉後的範圍不能碰到中間的天數
+  const k = $('#counter').getBoundingClientRect(), a = Math.abs(deg) * Math.PI / 180, bw = w * Math.cos(a) + h * Math.sin(a), bh = h * Math.cos(a) + w * Math.sin(a);
+  let best = null, score = -1;
+  for (let i = 0; i < 60; i++) {
+    const x = -w * .12 + Math.random() * (W + w * .24), y = -h * .08 + Math.random() * (H + h * .16);
+    if (x + bw / 2 > k.left - 6 && x - bw / 2 < k.right + 6 && y + bh / 2 > k.top - 6 && y - bh / 2 < k.bottom + 6) continue;
+    const s = Math.min(1e6, ...tossed.map(([p, q], j) => Math.hypot(p - x, q - y) * (1 + (tossed.length - j) * .035)));
+    if (s > score) { score = s; best = [x, y]; }
+  }
+  if (!best) return;
+  tossed.push(best);
+  im.src = src(n); im.alt = '';
+  im.style.cssText = `width:${w}px;height:${h}px;left:${best[0] - w / 2}px;top:${best[1] - h / 2}px;rotate:${deg.toFixed(1)}deg`;
+  pile.append(im); if (pile.children.length > 46) pile.firstChild.remove();
 };
 const preload = Promise.all([...INTRO_PICS, 23, 29].map(n => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = src(n); })));
 
@@ -310,7 +343,7 @@ async function countUp() {
     const m = marks[d];
     if (calm && !m) continue;
     set(dayDate(d), `第 ${d} 天`, m?.[0]);
-    if (m) toss(m[1]); else if (d <= 4 || d % 3 === 0) toss(pool[k++ % pool.length]);
+    if (m) toss(m[1]); else if (d <= 4 || d % 3 === 0) { if (k < pool.length) toss(pool[k++]); }
     await hold(d === 100 ? 2600 : d === 1 ? 1200 : m ? 950 : d <= 4 ? 700 : d <= 12 ? 230 : d >= 95 ? 130 + (d - 94) * 60 : 95);
   }
 }

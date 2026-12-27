@@ -110,6 +110,23 @@ h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 
 .board .pic::before { width: 50px; height: 17px; margin-left: -25px; top: -15px; }
 .empty { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--pixel); font-size: 19px; color: var(--ink); text-align: center; }
 
+/* ── 底片輪播 ── */
+.scene.film { flex-direction: column; justify-content: flex-start; gap: 12px; padding: 22px 0 calc(var(--ground) + var(--people) + 6px); height: 100svh; min-height: 600px; }
+.film .note { width: auto; padding: 12px 26px 14px; text-align: center; z-index: 2; }
+.film h2 { margin: 0; }
+.reel { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-rows: repeat(4, 1fr); gap: 9px; }
+.strip { --hole: clamp(7px, 1.1svh, 11px); min-height: 0; overflow: hidden; width: 104%; margin-left: -2%; background: #1c141c; padding: calc(var(--hole) * 2) 0; position: relative; box-shadow: 0 8px 18px -8px #0009; }
+.strip:nth-child(odd) { rotate: -.7deg; } .strip:nth-child(even) { rotate: .6deg; }
+.strip::before, .strip::after { content: ""; position: absolute; left: 0; right: 0; height: var(--hole); background: repeating-linear-gradient(90deg, transparent 0 var(--hole), #f8ead2 var(--hole) calc(var(--hole) * 2)); opacity: .85; }
+.strip::before { top: calc(var(--hole) / 2); } .strip::after { bottom: calc(var(--hole) / 2); }
+.run { display: flex; width: max-content; height: 100%; animation: reel var(--d) linear infinite paused; }
+.film.on .run { animation-play-state: running; }
+.strip:nth-child(even) .run { animation-direction: reverse; }
+.strip:hover .run, .strip:focus-within .run { animation-play-state: paused; }
+@keyframes reel { to { transform: translateX(-50%); } }
+.frame { height: 100%; aspect-ratio: 1.12; flex: none; padding: 0; margin-right: 8px; border: 0; background: #3a2c38; cursor: zoom-in; }
+.frame img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+
 /* ── 結尾 ── */
 .scene.end { flex-direction: column; text-align: center; color: #fff6e2; gap: 34px; }
 .end p { font-family: var(--pixel); font-size: clamp(21px, 3.4vw, 40px); line-height: 1.75; text-shadow: 0 3px 0 #141a3c; }
@@ -156,15 +173,15 @@ h1 { font-family: var(--pixel); font-weight: 400; font-size: clamp(44px, 10vw, 1
 #title .px { font-size: 20px; min-height: 50px; padding: 10px 20px; }
 
 #count { background: var(--night); color: #fff6e2; overflow: hidden; }
-#pile { position: relative; width: min(76vw, 50svh); height: min(76vw, 50svh); }
-#pile img { position: absolute; inset: 0; margin: auto; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; border: solid #fffdf8; border-width: 9px 9px 26px; box-shadow: 0 12px 30px -8px #0008; animation: toss .22s both ease-out; }
+#pile { position: absolute; inset: 0; overflow: hidden; }
+#pile img { position: absolute; object-fit: cover; object-position: 50% 20%; border: solid #fffdf8; border-width: 6px 6px 18px; box-shadow: 0 10px 22px -8px #000a; animation: toss .26s both ease-out; }
 @keyframes toss { from { opacity: 0; scale: 1.18; } }
-#counter { font-family: var(--pixel); margin-top: 26px; min-height: 172px; }
+#counter { font-family: var(--pixel); position: relative; z-index: 2; width: min(520px, 90vw); min-height: 196px; }
 #dayDate { font-size: 21px; color: #ffd58a; line-height: 1.4; }
 #dayNum { font-size: clamp(62px, 13vw, 108px); line-height: 1.15; font-variant-numeric: tabular-nums; }
 #dayNote { font-size: 23px; line-height: 1.4; min-height: 1.4em; }
 #count.words #dayNum { font-size: clamp(36px, 7vw, 64px); line-height: 1.5; }
-#skip { position: absolute; right: 22px; top: calc(20px + env(safe-area-inset-top)); }
+#skip { position: absolute; z-index: 3; right: 22px; top: calc(20px + env(safe-area-inset-top)); }
 
 #box { border: 0; padding: 0; background: none; margin: auto; max-width: none; max-height: none; text-align: center; }
 #box::backdrop { background: rgba(24, 18, 40, .82); }
@@ -186,5 +203,6 @@ h1 { font-family: var(--pixel); font-weight: 400; font-size: clamp(44px, 10vw, 1
 @media (max-height: 620px) and (min-width: 761px) { :root { --people: 62px; --pad: 80px; } }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before { animation-duration: .01s !important; animation-delay: 0s !important; transition-duration: .01s !important; }
+  *, *::before { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }
+  .run { animation: none !important; } .strip { overflow-x: auto; }
 }

@@ -29,7 +29,6 @@ const Pixel = (() => {
     ['....SSSS......', '....SSS.......', '....FFFF......'],
   ];
   const HAT = ['....XXXXX.....', '..XXXXXXXX....', '.wXXXXXXXXXX..', 'wwXXXXXXXXXXX.', '.wwwwwwwwwwww.'];
-  const GUITAR = ['............nn', '.yyy..yynnnnnn', 'yyyyyyynnnnn..', 'yyyooyyy......', 'yyyyyyyy......', '.yyyy.yy......'];
   const TIGER = [
     '........O..O..', 'O......OOKOOO.', 'KO.....OOKOOO.', '.O.....OEOOEO.', '.OOKOOKOwGGwO.',
     '.OOKOOKObwwbO.', '.OOOOOOOOOOO..', '.wwOOOOOww....',
@@ -61,10 +60,12 @@ const Pixel = (() => {
     stamp(c, BOY, 1, by); stamp(c, BOY_LEGS[f], 1, by + 20);
     stamp(c, GIRL, gx, gy); stamp(c, GIRL_LEGS[f], gx, gy + 20);
     c.fillStyle = PAL.S;
-    if (look === 2) {            // 他彈吉他，她拿麥克風
-      stamp(c, GUITAR, 2, by + 14);
-      c.fillStyle = PAL.S; c.fillRect(6, by + 16 + f % 2, 2, 2); c.fillRect(12, by + 15, 2, 2);
-      c.fillRect(gx + 9, gy + 14, 2, 2); c.fillStyle = PAL.G; c.fillRect(gx + 9, gy + 12, 2, 2); c.fillStyle = PAL.L; c.fillRect(gx + 8, gy + 10, 3, 2);
+    if (look === 2) {            // 兩個人都拿著麥克風
+      for (const [x, y] of [[7, by + 13], [gx + 6, gy + 11]]) {
+        c.fillStyle = PAL.G; c.fillRect(x - 1, y, 5, 3); c.fillRect(x, y + 3, 3, 4);
+        c.fillStyle = '#c9cde6'; c.fillRect(x, y, 3, 3); c.fillStyle = '#fff'; c.fillRect(x, y, 1, 1);
+        c.fillStyle = PAL.S; c.fillRect(x - 1, y + 4, 4, 2);
+      }
     } else { c.fillRect(13, by + 18, 3, 1); c.fillRect(14, by + 19, 3, 1); }
     if (look === 1) {
       stamp(c, ['XxXXxXXxXX', '.XXxXXxXX.', '.Xx.......', '.XX.......'], 3, by + 14);
@@ -149,7 +150,7 @@ const Pixel = (() => {
     c.fillStyle = col;
     for (let j = -r; j <= r; j++) { const w = Math.floor(Math.sqrt(r * r - j * j + r * .6)); c.fillRect(x - w, y + j, w * 2 + 1, 1); }
   }
-  function sky(cv, pal, t, scroll) {
+  function sky(cv, pal, t, scroll, deco) {
     const c = cv.getContext('2d'), W = cv.width, H = cv.height, N = 15, hz = Math.floor(H * .8), up = H > W * 1.3 ? 1.22 : 1; // 直式螢幕把日月抬高，避開標題
     const col = i => { const v = i / (N - 1) * 2; return v < 1 ? mix(pal.s[0], pal.s[1], v) : mix(pal.s[1], pal.s[2], v - 1); };
     const bh = hz / N;
@@ -214,6 +215,7 @@ const Pixel = (() => {
     };
     hill(pal.a, hz + 12, H * .11, .021, 14);
     hill(pal.n, hz + 20, H * .08, .034, 30);
+    if (deco) Deco.sky(cv, deco, t, hz);
     const fall = (al, n, fn) => { if (al > .03) { c.globalAlpha = al; for (let i = 0; i < n; i++) fn(...DROPS[i], i); c.globalAlpha = 1; } };
     fall(pal.w.snow, 70, (x, y, p) => { c.fillStyle = '#fff'; const s = p > .7 ? 2 : 1; c.fillRect(Math.floor((x * W + Math.sin(t * .6 + p * 9) * 5) % W), Math.floor((y * H + t * (7 + p * 8)) % H), s, s); });
     fall(pal.w.rain, 70, (x, y, p) => { c.fillStyle = 'rgba(225,238,245,.5)'; c.fillRect(Math.floor(x * W), Math.floor((y * H + t * (95 + p * 50)) % H), 1, 4); });
