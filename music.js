@@ -62,7 +62,7 @@ const Music = (() => {
     score[k] = { ev: ev.sort((a, b) => a[0] - b[0]), len, spb: 60 / s.bpm };
   }
 
-  let ctx = null, master, noise, now = null, vol = .5, muted = false;
+  let ctx = null, master, noise, now = null, vol = .2, muted = false;
   try { const v = parseFloat(localStorage.getItem('vol')); if (v >= 0 && v <= 1) vol = v; } catch { /* 無痕模式 */ }
   const level = () => muted ? 0 : vol * vol * 2.6;
 
@@ -124,7 +124,7 @@ const Music = (() => {
     start, play, rewind, chime, clap,
     get volume() { return muted ? 0 : vol; },
     set volume(v) { vol = v; muted = false; apply(); try { localStorage.setItem('vol', v); } catch { /* 無痕模式 */ } },
-    toggle() { if (!muted && vol === 0) vol = .5; else muted = !muted; apply(); },
+    toggle() { if (!muted && vol === 0) vol = .2; else muted = !muted; apply(); },
     debug: () => ({ state: ctx?.state, song: now?.name, i: now?.i, ctx, master, score }),
   };
 })();
