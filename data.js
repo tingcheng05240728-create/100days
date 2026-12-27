@@ -47,9 +47,9 @@ const CHAPTERS = [
     text: '第一站，就去咖啡廳吧。\n到時候隔著的不再是一片海，只剩一個小小的吧台。',
     bubble: '等我，我一定會飛過去' },
 
-  { when: '約會', title: '一起看夕陽', sky: 'sunset', deco: 'sea', pics: [18, 19, 21],
-    text: '太陽慢慢下山，我們慢慢靠近。\n有妳在旁邊，風景都變得不一樣。',
-    bubble: '夕陽好美，妳更美' },
+  { when: '約會預約中', title: '預約一場夕陽', sky: 'sunset', deco: 'sea', pics: [18, 19, 21],
+    text: '地點：有海的地方。\n人物：妳和我。時間：見面的那一天。',
+    bubble: '預約成功！不能取消喔' },
 
   { when: '2026.11.14', title: '交往一個月', sky: 'party', deco: 'party', pics: [32], big: true,
     text: '一個蛋糕、一根蠟燭，\n還有笑得好開心的妳。',
@@ -95,8 +95,8 @@ const CHAPTERS = [
     text: 'More days, more memories, more us.\n謝謝妳出現在每一天。',
     bubble: '相簿越來越厚了' },
 
-  { when: '2026.12.25', title: '第一個一起過的聖誕節', sky: 'xmas', deco: 'xmas', pics: [72, 71, 64, 79],
-    text: '逛市集、看聖誕樹、靠在長椅上，\n在雪地裡一人畫一半愛心。',
+  { when: '2026.12.25', title: '第一個情侶身分的聖誕節', sky: 'xmas', deco: 'xmas', pics: [72, 71, 64, 79],
+    text: '今年隔著螢幕，用我們的方式一起過。\n以後的聖誕節，再一起逛市集、看聖誕樹，在雪地裡畫一顆愛心。',
     bubble: '聖誕快樂，北鼻！' },
 
   { type: 'letter', when: '聖誕卡片', title: '給我親愛的', sky: 'xmas', deco: 'xmas', pics: [58],
