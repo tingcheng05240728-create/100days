@@ -8,8 +8,8 @@ const Pixel = (() => {
   };
   const BOY = [
     '..............', '....hhhhhh....', '..hhhhqqhhhh..', '.hhhhqhhhhhhh.', '.hhhqhhhhhhhh.',
-    '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhShhhSShhh.', '.hhSSSSSSSSSh.', '.hGGGGGGGGGSh.',
-    '.SGLGGSGLGGSS.', '..SGGSSSGGSS..', '..bbSSmSSbbS..', '...SSSSSSSS...',
+    '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhShhhSShhh.', '.hhSSSSSSSSSh.', '.hSSESSSESSSh.',
+    '.SSSESSSESSSS.', '..SSSSSSSSSS..', '..bbSSmSSbbS..', '...SSSSSSSS...',
     '...JJWWWWJJ...', '..JJJWWWWJJJ..', '..JjJWWWWJjJ..', '..JjJWWWWJjJ..', '..SJJWWWWJJS..', '...JJJJJJJJ...',
   ];
   const BOY_LEGS = [
@@ -19,7 +19,7 @@ const Pixel = (() => {
   ];
   const GIRL = [
     '...RRRRRRRR...', '.RRRRrrRRRRRR.', 'RRRRrRRRRRRRRR', 'RRRRRRRRRRRRRR', 'RRRRRRRRRRRRRR',
-    'RRRRRSRRRSRRRR', 'RRRRSSSSSSRRRR', 'RRgggSSgggSSRR', 'RRgEggggEgSSRR', 'RRgggSSgggSSRR',
+    'RRRRRSRRRSRRRR', 'RRRRSSSSSSRRRR', 'RRSSSSSSSSSSRR', 'RRSSESSSESSSRR', 'RRSSESSSESSSRR',
     'RRbbSSmSSbbSRR', 'RRRSSSSSSSSRRR', 'RRRRSSSSSSRRRR', 'RRRCCCCCCCCRRR', 'RRCCCCCCCCCCRR',
     'RRCcCCCCCCcCRR', '.RCcCCCCCCcCR.', '..SCCCCCCCCS..', '...DDDDDDDD...', '..DDDDDDDDDD..',
   ];
