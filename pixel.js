@@ -83,6 +83,15 @@ const Pixel = (() => {
   const couples = [0, 1, 2, 3, 4].map(x => [0, 1, 2].map(f => couple(f, x)));
   const tigers = PET_LEGS.t.map(l => pet(TIGER, l)), sheeps = PET_LEGS.s.map(l => pet(SHEEP, l));
 
+  /* 歌房裡輪流唱：singer 0 是他、1 是她，沒唱的人跟著搖 */
+  const solos = [0, 1].map(who => [0, 1].map(mic => {
+    const cv = make(CW, CH), c = cv.getContext('2d'), x = who ? 21 : 7, y = who ? 18 : 18;
+    if (who) { stamp(c, GIRL, 15, 7); stamp(c, GIRL_LEGS[0], 15, 27); } else { stamp(c, BOY, 1, 5); stamp(c, BOY_LEGS[0], 1, 25); }
+    if (mic) { c.fillStyle = PAL.G; c.fillRect(x - 1, y, 5, 3); c.fillRect(x, y + 3, 3, 4); c.fillStyle = '#c9cde6'; c.fillRect(x, y, 3, 3); c.fillStyle = '#fff'; c.fillRect(x, y, 1, 1); c.fillStyle = PAL.S; c.fillRect(x - 1, y + 4, 4, 2); }
+    return outline(cv);
+  }));
+  function duo(c, x, y, singer, t) { for (const who of [1 - singer, singer]) { const on = who === singer; c.drawImage(solos[who][+on], x + (on ? 0 : Math.round(Math.sin(t * 2.4))), y - (on && Math.sin(t * 4.8) > .2 ? 1 : 0)); } }
+
   /* 以 (cx, 地面y) 為中心畫出：老虎 — 情侶 — 小羊 */
   function party(c, cx, gy, o) {
     const step = o.walking ? [1, 2][Math.floor(o.t * 5) % 2] : 0;
@@ -233,5 +242,5 @@ const Pixel = (() => {
     fall(pal.w.petal, 26, (x, y, p) => { c.fillStyle = p > .5 ? '#f3a3b5' : '#fff3f0'; c.fillRect(Math.floor((x * W + t * (4 + p * 5) + Math.sin(t + p * 9) * 4) % W), Math.floor((y * H + t * (5 + p * 5)) % H), 2, p > .5 ? 1 : 2); });
     fall(pal.w.fly, 14, (x, y, p) => { c.fillStyle = `rgba(255,226,130,${.5 + .5 * Math.sin(t * 2 + p * 20)})`; c.fillRect(Math.floor(x * W + Math.sin(t * .5 + p * 9) * 8), Math.floor(H * (.55 + y * .3) + Math.cos(t * .7 + p * 7) * 5), 1, 1); });
   }
-  return { party, umbrella, heart, butterfly, note, sky, blend, css, mix };
+  return { stamp, duo, party, umbrella, heart, butterfly, note, sky, blend, css, mix };
 })();

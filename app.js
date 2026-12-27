@@ -70,6 +70,8 @@ const scenes = CHAPTERS.map((c, k) => {
       }
       const pics = el('div', `pics n${c.pics.length}${c.big ? ' big' : ''}`);
       pics.append(...c.pics.map((n, i) => photo(n, `${c.title}，照片 ${i + 1}`, i)));
+      if (c.logo) note.append(Room.icon());
+      if (c.room) { s.classList.add('singing'); pics.firstChild.after(Room.build()); }
       s.append(pics, note);
     }
   }
@@ -323,6 +325,7 @@ function frame(now) {
   if (now - lastDraw > 48) {
     lastDraw = now;
     if (CHAPTERS[cur]?.cake || cake.classList.contains('drop')) Deco.bigCake(cake.getContext('2d'), calm ? 0 : T);
+    for (const k of [cur, cur + 1]) if (CHAPTERS[k]?.room) scenes[k].querySelector('.room').tick(calm ? 3 : T);
     const i = Math.floor(p), f = p - i, e = clamp((f - .25) * 2, 0, 1);
     if (started) stepShift(Math.min(1.5, (now - shiftAt) / 1000 || 0)); shiftAt = now;
     const [pa, da] = sceneAt(i), [pb, db] = sceneAt(Math.min(LAST, i + 1)), pal = Pixel.blend(pa, pb, e);

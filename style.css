@@ -84,6 +84,20 @@ h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 
 .route svg { position: absolute; top: -2px; width: 32px; height: 20px; margin-left: -4px; shape-rendering: crispEdges; animation: fly 7s linear infinite; }
 @keyframes fly { from { left: 0; } to { left: calc(100% - 26px); } }
 
+/* 全民party 小圖示、像素歌房 */
+.note .app { position: absolute; right: 20px; top: -34px; width: 72px; height: 72px; rotate: 5deg; filter: drop-shadow(0 5px 6px rgba(40, 20, 40, .35)); }
+.singing .pics { flex-wrap: nowrap; }
+.room { position: relative; z-index: 3; flex: none; width: 144px; width: max(108px, round(down, calc(var(--u) * var(--big, .56)), 36px)); container-type: inline-size; filter: drop-shadow(0 14px 16px rgba(30, 12, 45, .45)); }
+.room canvas { width: 100%; height: auto; }
+.room b { position: absolute; left: 0; right: 0; top: 6.5%; text-align: center; font: 400 max(11px, 7.4cqw)/1.2 var(--pixel); color: #fff3ee; white-space: nowrap; }
+.chat { position: absolute; left: -9%; right: -9%; bottom: 19%; display: flex; flex-direction: column; gap: 6px; font: 400 max(13px, 7.4cqw)/1.25 var(--pixel); }
+.chat p { width: max-content; padding: 4px 9px 5px; color: var(--ink); background: #d3e0ff; box-shadow: 0 -2px 0 var(--ink), 0 2px 0 var(--ink), -2px 0 0 var(--ink), 2px 0 0 var(--ink); animation: pop .35s steps(4) both; }
+.chat .she { align-self: flex-end; background: #ffd3de; }
+@container (max-width: 130px) { .chat p:first-child:nth-last-child(2) { display: none; } }
+.scene.singing .pics .pic { flex: none; width: calc(var(--u) * .42); margin: 0 calc(var(--u) * var(--tuck, -.03)); }
+.scene.singing .pics .pic:first-child { translate: 10% -34%; } .scene.singing .pics .pic:last-child { translate: -10% 30%; }
+.scene.singing:not(.on) .room { opacity: 0; } .scene.singing.on .room { animation: rise .7s .15s both cubic-bezier(.2, .8, .3, 1); }
+
 /* 進場：照片一張張貼上 */
 .scene .pic, .scene .note { opacity: 0; }
 .scene.on .note { animation: rise .7s .1s both cubic-bezier(.2, .8, .3, 1); }
@@ -296,6 +310,8 @@ h1 { font-family: var(--pixel); font-weight: 400; font-size: clamp(44px, 10vw, 1
   .pics.n2 .pic:first-child { translate: 3% -5%; } .pics.n2 .pic:last-child { translate: -4% 5%; }
   .wall .note { padding: 12px 16px 16px; }
   .wall .px { padding: 8px 11px; }
+  .singing { --big: .5; --tuck: -.065; }
+  .note .app { width: 48px; height: 48px; top: -20px; right: 14px; }
 }
 @media (max-height: 620px) and (min-width: 761px) { :root { --people: 62px; --pad: 80px; } }
 

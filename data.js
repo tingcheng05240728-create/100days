@@ -3,13 +3,14 @@
    bubble ：走到這一站時，像素情侶跳出來的對話
    deco   ：背景小物（聖誕樹、櫻花、咖啡廳…），名稱在 deco.js
    shift  ：同一頁裡慢慢變化的場景 [天空, 背景小物]，shiftTime 是總秒數，arrive 是變完後的對話
+   logo / room ：全民party 小圖示／像素歌房，畫在 room.js
    song   ：配樂（birthday / jingle / silent / lullaby / sweet / love，沒寫就是 love 卡農），曲子在 music.js
    sky    ：背景天空（day / both / party / city / dusk / sakura / sunset / night / rain / dawn / xmas）
 */
 const START_DATE = [2026, 10, 14];
 
 const CHAPTERS = [
-  { when: '2026 年 5 月', title: '在全民party 遇見妳', sky: 'both', deco: 'chat', pics: [23, 29],
+  { when: '2026 年 5 月', title: '在全民party 遇見妳', logo: true, sky: 'both', deco: 'chat', pics: [23, 29],
     text: '一個在台灣，一個在馬來西亞，因為一個 app 認識了。\n那時候只是偶爾聊聊，聽妳說著妳的經歷，就知道妳是多懂事、多乖、多溫暖的女孩。',
     bubble: '我們剛認識的時候' },
 
@@ -41,7 +42,7 @@ const CHAPTERS = [
     text: '獅子座的老虎，遇見雙子座的小羊。\n愛情匹配指數：100 分。',
     bubble: '我是老虎，妳是小羊！' },
 
-  { when: '每一天', title: '一起唱歌的日常', sky: 'dusk', deco: 'sing', pics: [103, 108], sing: true,
+  { when: '每一天', title: '一起唱歌的日常', sky: 'dusk', deco: 'sing', pics: [103, 108], sing: true, room: true,
     text: '每天最期待的，就是跟妳一起唱歌。\n從妳最愛的周杰倫開始，一首接一首，唱到捨不得說晚安。',
     bubble: '今天想先唱哪一首？' },
 
