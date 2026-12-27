@@ -97,7 +97,7 @@ function enter(i) {
   cur = i; const c = CHAPTERS[i];
   [i - 1, i, i + 1, i + 2].forEach(loadScene);
   scenes[i].classList.add('on');
-  if (started) { Music.play(c.song || 'love'); dropCake(!!c.cake); }
+  if (started) { Music.play(c.song || 'sweet'); dropCake(!!c.cake); }
   $('#where').textContent = c.title;
   track.setAttribute('aria-valuetext', c.title);
   $('#prev').disabled = i === 0; $('#next').disabled = i === LAST;
@@ -396,7 +396,7 @@ async function countUp() {
   }
 }
 async function begin(isAuto) {
-  Music.start(); Music.play('love');
+  Music.start(); Music.play('sweet');
   await countUp();
   scrollTo(0, 0); document.body.classList.remove('locked');
   story.inert = false; $('#world').inert = false; started = true;

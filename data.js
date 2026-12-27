@@ -3,7 +3,7 @@
    bubble ：走到這一站時，像素情侶跳出來的對話
    deco   ：背景小物（聖誕樹、櫻花、咖啡廳…），名稱在 deco.js
    shift  ：同一頁裡慢慢變化的場景 [天空, 背景小物]，shiftTime 是總秒數，arrive 是變完後的對話
-   song   ：配樂（birthday / jingle / silent / lullaby / love），曲子在 music.js
+   song   ：配樂（birthday / jingle / silent / lullaby / love，沒寫就是 sweet），曲子在 music.js
    sky    ：背景天空（day / both / party / city / dusk / sakura / sunset / night / rain / dawn / xmas）
 */
 const START_DATE = [2026, 10, 14];

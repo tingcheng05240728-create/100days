@@ -1,7 +1,14 @@
-/* 音樂盒：沒有音檔，全部由瀏覽器即時演奏。曲子都是公有領域的老歌。
-   data.js 的章節用 song: '名稱' 指定曲子，沒寫就是 love。
+/* 音樂盒：沒有音檔，全部由瀏覽器即時演奏。sweet 是為這個網頁寫的原創小曲，其他都是公有領域的老歌。
+   data.js 的章節用 song: '名稱' 指定曲子，沒寫就是 sweet。
    寫法：音名+八度:拍數，R 是休止；chords 是伴奏和弦:拍數。 */
 const SONGS = {
+  // 平常的 BGM：慢慢的、甜甜的（原創）
+  sweet: { bpm: 76, meter: 4, arp: true,
+    tune: 'E5:1.5 G5:.5 E5:1 C5:1 B4:1.5 D5:.5 B4:1 G4:1 A4:1 C5:1 F5:1 E5:1 D5:3 R:1 E5:1.5 G5:.5 C6:1 G5:1 A5:1 G5:.5 E5:.5 C5:2 D5:1 F5:1 E5:.5 D5:.5 A4:1 B4:1 D5:1 G4:2 '
+        + 'E5:1.5 G5:.5 E5:1 C5:1 B4:1.5 D5:.5 B4:1 G4:1 A4:1 C5:1 F5:1 E5:1 D5:3 R:1 E5:1.5 G5:.5 C6:1 G5:1 A5:1 G5:.5 E5:.5 C5:2 D5:1 F5:1 B4:1 D5:1 C5:3 R:1 '
+        + 'A4:.5 C5:.5 F5:1 A5:2 G5:1.5 F5:.5 D5:2 G4:.5 B4:.5 E5:1 G5:2 E5:1.5 D5:.5 C5:2 F5:1 E5:1 D5:1 C5:1 E5:2 G4:2 A4:1 D5:1 F5:1 A5:1 G5:3 R:1 '
+        + 'E5:1.5 G5:.5 E5:1 C5:1 B4:1.5 D5:.5 B4:1 G4:1 A4:1 C5:1 F5:1 E5:1 D5:3 R:1 E5:1.5 G5:.5 C6:1 G5:1 A5:1 G5:.5 E5:.5 C5:2 D5:1 F5:1 B4:1 D5:1 C5:3 R:1',
+    chords: 'C:4 Em:4 F:4 G:4 C:4 Am:4 Dm:4 G:4 C:4 Em:4 F:4 G:4 C:4 Am:4 Dm:2 G:2 C:4 F:4 G:4 Em:4 Am:4 F:4 C:4 Dm:4 G:4 C:4 Em:4 F:4 G:4 C:4 Am:4 Dm:2 G:2 C:4' },
   // 生日快樂歌
   birthday: { bpm: 112, meter: 3,
     tune: 'G4:.75 G4:.25 A4:1 G4:1 C5:1 B4:2 G4:.75 G4:.25 A4:1 G4:1 D5:1 C5:2 G4:.75 G4:.25 G5:1 E5:1 C5:1 B4:1 A4:1 F5:.75 F5:.25 E5:1 C5:1 D5:1 C5:2',
@@ -32,7 +39,7 @@ const SONGS = {
 };
 
 const Music = (() => {
-  const CH = { C: ['C3', 'E4', 'G4'], G: ['G2', 'D4', 'G4'], F: ['F2', 'C4', 'A4'], Am: ['A2', 'C4', 'E4'], Em: ['E2', 'B3', 'G4'] };
+  const CH = { Dm: ['D3', 'F4', 'A4'], C: ['C3', 'E4', 'G4'], G: ['G2', 'D4', 'G4'], F: ['F2', 'C4', 'A4'], Am: ['A2', 'C4', 'E4'], Em: ['E2', 'B3', 'G4'] };
   const SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
   const hz = n => 440 * 2 ** ((SEMI[n[0]] + (+n[1] + 1) * 12 - 69) / 12);
   const read = s => { let at = 0; const out = s.trim().split(/\s+/).map(x => { const [n, b] = x.split(':'); const e = [n, at, +b]; at += +b; return e; }); return [out, at]; };
@@ -42,6 +49,11 @@ const Music = (() => {
     if (Math.abs(len - clen) > .001) console.error(`樂譜長度不合：${k} ${len} / ${clen}`);
     for (const [n, at, b] of tune) if (n !== 'R') ev.push([at, hz(n), .3, Math.max(1.1, b * 1.3)]);
     for (const [c, at, b] of ch) if (CH[c]) for (let i = 0; i < b; i++) {
+      if (s.arp) {                                         // 輕輕的分解和弦
+        if (i % 2 === 0) ev.push([at + i, hz(CH[c][0]), i % 4 ? .09 : .15, 2]);
+        else ev.push([at + i, hz(CH[c][2]), .05, 1.2]);
+        ev.push([at + i + .5, hz(CH[c][1]), .045, 1.2]); continue;
+      }
       const j = i % s.meter;                              // 第一拍低音，其他拍輕輕和弦
       if (j === 0) ev.push([at + i, hz(CH[c][0]), .17, 1.8]);
       else ev.push([at + i, hz(CH[c][1]), .06, .9], [at + i, hz(CH[c][2]), .05, .9]);
