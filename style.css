@@ -129,7 +129,7 @@ h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 
 
 /* ── 結尾 ── */
 .scene.end { flex-direction: column; text-align: center; color: #fff6e2; gap: 34px; }
-.end p { font-family: var(--pixel); font-size: clamp(21px, 3.4vw, 40px); line-height: 1.75; text-shadow: 0 3px 0 #141a3c; }
+.end p { font-family: var(--pixel); font-size: clamp(21px, min(3.4vw, 4.4svh), 40px); line-height: 1.75; text-shadow: 0 3px 0 #141a3c; }
 .end p span { display: block; opacity: 0; }
 .end.on p span { animation: rise 1.2s calc(.5s + var(--i) * 1.3s) both; }
 
