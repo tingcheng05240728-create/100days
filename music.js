@@ -108,10 +108,20 @@ const Music = (() => {
   }
   // 信寄出去的叮叮聲
   function chime() { if (!ctx) return; ['C5', 'E5', 'G5', 'C6', 'E5', 'G5', 'C6'].forEach((n, i) => pluck(hz(n) * (i > 3 ? 2 : 1), ctx.currentTime + i * .1, .2, 1.4, master)); }
+  /* 謝幕的掌聲：很多下很短的拍手聲疊在一起 */
+  function clap(sec) {
+    if (!ctx) return;
+    for (let i = 0, n = sec * 26; i < n; i++) {
+      const at = Math.random() * sec, t = ctx.currentTime + at, s = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+      bp.type = 'bandpass'; bp.frequency.value = 900 + Math.random() * 1500; bp.Q.value = 1.4; s.buffer = noise;
+      g.gain.setValueAtTime(.16 * Math.sin(Math.PI * Math.min(1, at / sec * .9 + .1)) * (.4 + Math.random() * .6), t); g.gain.exponentialRampToValueAtTime(.0005, t + .05);
+      s.connect(bp); bp.connect(g); g.connect(master); s.start(t); s.stop(t + .07);
+    }
+  }
   function apply() { if (ctx) master.gain.setTargetAtTime(level(), ctx.currentTime, .04); }
   document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
   return {
-    start, play, rewind, chime,
+    start, play, rewind, chime, clap,
     get volume() { return muted ? 0 : vol; },
     set volume(v) { vol = v; muted = false; apply(); try { localStorage.setItem('vol', v); } catch { /* 無痕模式 */ } },
     toggle() { if (!muted && vol === 0) vol = .5; else muted = !muted; apply(); },

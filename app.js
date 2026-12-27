@@ -121,13 +121,41 @@ function enter(i) {
   if (i === cur) return;
   cur = i; const c = CHAPTERS[i];
   [i - 1, i, i + 1, i + 2].forEach(loadScene);
-  scenes[i].classList.add('on');
+  // 走到結尾：先謝幕，演完才出現最後的文字
+  if (i === LAST && started && !called) curtainCall();
+  const quiet = i === LAST && show;
+  if (!quiet) scenes[i].classList.add('on');
   if (started) { Music.play(c.song || 'love'); dropCake(!!c.cake); }
   $('#where').textContent = c.title;
   track.setAttribute('aria-valuetext', c.title);
   $('#prev').disabled = i === 0; $('#next').disabled = i === LAST;
-  if (started) { say(c.bubble); walker.jump = 1; burst(i === LAST || c.title === '第 100 天' || c.title === '我們在一起了' ? 14 : 4); }
+  if (started && !quiet) { say(c.bubble); walker.jump = 1; burst(i === LAST || c.title === '第 100 天' || c.title === '我們在一起了' ? 14 : 4); }
 }
+
+/* ───────── 謝幕 ───────── */
+let show = null, called = false;
+const stage = $('#stage'), stageC = stage.querySelector('canvas'), credit = $('#credit');
+function sizeStage() { const q = innerWidth < 760 ? 3 : innerHeight < 520 ? 2 : 4; stageC.width = Math.ceil(innerWidth / q); stageC.height = Math.ceil(innerHeight / q); stageC.style.width = stageC.width * q + 'px'; stageC.style.height = stageC.height * q + 'px'; }
+function curtainCall() {
+  if (called) return; called = true;
+  if (calm) return;                                            // 使用者關閉動畫時直接看文字
+  show = { t: 0, line: null }; story.inert = true; $('#world').inert = true; bubble.classList.remove('show'); bubbleT = 0;
+  credit.className = ''; credit.hidden = true; $('#skipStage').hidden = false; stage.hidden = false; sizeStage(); Stage.draw(stageC, 0);
+}
+function stepShow(dt) {
+  const { AT } = Stage, was = show.t, t = show.t = was + dt, past = k => was < k && t >= k;
+  if (t >= AT.shut) { tween = null; if (Math.abs(scrollY - tops[LAST]) > 1) scrollTo(0, tops[LAST]); }   // 布幕後面偷偷換場
+  if (past(AT.bows[0])) Music.clap(4.8);
+  const line = Stage.credit(t);
+  if (line !== show.line) { show.line = line; credit.hidden = !line; if (line) { credit.children[0].textContent = line[1]; credit.children[1].textContent = line[2]; credit.className = ''; void credit.offsetWidth; credit.className = 'in'; } }
+  if (t >= AT.close) $('#skipStage').hidden = true;
+  Stage.draw(stageC, t);
+  if (past(AT.reveal + .5)) { scenes[LAST].classList.add('on'); Music.chime(); }
+  if (t >= AT.end) { show = null; stage.hidden = true; story.inert = false; $('#world').inert = false; say(CHAPTERS[LAST].bubble); walker.jump = 1; burst(14); }
+}
+$('#skipStage').onclick = () => { if (show) show.t = Math.max(show.t, Stage.AT.close); };
+for (const n of ['wheel', 'touchmove']) stage.addEventListener(n, e => { e.preventDefault(); e.stopPropagation(); }, { passive: false });
+addEventListener('keydown', e => { if (show && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(e.key) && e.target.id !== 'skipStage') e.preventDefault(); });
 
 /* ───────── 聖誕卡片的信封 ───────── */
 let envTimer = 0;
@@ -178,7 +206,7 @@ const dwell = c => c.stay || (c.type === 'letter' ? 83 : c.type === 'wall' ? 12 
 
 let sticky = 0;
 function autoStep(dt) {
-  if (!auto.on || tween) return;
+  if (!auto.on || tween || show) return;
   if (cur === LAST) { setAuto(false); return; }
   if ($('#box').open) return;
   const c = CHAPTERS[cur], total = dwell(c); auto.t += dt;
@@ -191,9 +219,10 @@ function autoStep(dt) {
     if (y > scrollY) scrollTo(0, y);
   }
   if (c.type === 'wall' && auto.t > 1 && (sticky += dt) > .9 && auto.t < total - 2) { sticky = 0; stick(); }
+  if (auto.t > total && c.type === 'film' && !called && !calm) { curtainCall(); return; }
   if (auto.t > total) { auto.t = 0; goTo(tops[cur + 1]); }
 }
-const step = d => { setAuto(false); goTo(tops[clamp(cur + d, 0, LAST)], 1200); };
+const step = d => { setAuto(false); if (d > 0 && cur === LAST - 1 && !called && !calm) { curtainCall(); return; } goTo(tops[clamp(cur + d, 0, LAST)], 1200); };
 $('#prev').onclick = () => step(-1);
 $('#next').onclick = () => step(1);
 $('#auto').onclick = () => setAuto(!auto.on);
@@ -201,7 +230,7 @@ const manual = () => { tween = null; if (auto.on) setAuto(false); };
 addEventListener('wheel', e => { if (started && !e.ctrlKey) manual(); }, { passive: true });
 addEventListener('touchmove', e => { if (started && !e.target.closest?.('#world, #sound')) manual(); }, { passive: true });
 addEventListener('keydown', e => {
-  if (!started || $('dialog[open]') || e.target.matches?.('input')) return;
+  if (!started || show || $('dialog[open]') || e.target.matches?.('input')) return;
   if (e.key === 'ArrowRight') step(1);
   else if (e.key === 'ArrowLeft') step(-1);
   else if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End'].includes(e.key)) manual();
@@ -224,6 +253,7 @@ function resize() {
   flightC.width = Math.ceil(VW / S); flightC.height = Math.ceil(innerHeight / S); flightC.style.width = flightC.width * S + 'px'; flightC.style.height = flightC.height * S + 'px';
   hero.width = 72; hero.height = 40;
   const hs = Math.floor(Math.min(innerWidth * .9 / 72, innerHeight * .3 / 40)); hero.style.width = 72 * hs + 'px';
+  if (show) sizeStage();
   fit(); measure();
 }
 const xOf = p => pad + p / LAST * (VW - 2 * pad);
@@ -297,6 +327,7 @@ function frame(now) {
     scrollTo(0, tween.a + (tween.b - tween.a) * e);
     if (tween.t >= 1) { tween = null; auto.t = 0; }
   }
+  if (show) stepShow(dt);
   const y = scrollY, p = started ? progress(y) : 0;
   if (started) {
     let i = 0; while (i < LAST && tops[i + 1] <= y + vh * .45) i++;
@@ -540,7 +571,7 @@ $('#again').onclick = async () => {
   intro.hidden = false; void intro.offsetWidth; intro.classList.remove('bye');
   await wait(calm ? 0 : 500);
   // 畫面被蓋住之後，把整個故事恢復成還沒看過的樣子
-  started = false; cur = -1; tween = null; hearts = []; bubble.classList.remove('show'); dropCake(false);
+  started = false; cur = -1; tween = null; called = false; hearts = []; bubble.classList.remove('show'); dropCake(false);
   story.inert = true; $('#world').inert = true; document.body.classList.add('locked'); scrollTo(0, 0);
   for (const k in shiftU) delete shiftU[k];
   flying = false; flightC.getContext('2d').clearRect(0, 0, flightC.width, flightC.height);
