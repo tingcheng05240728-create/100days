@@ -92,6 +92,10 @@ const Pixel = (() => {
   }));
   function duo(c, x, y, singer, t) { for (const who of [1 - singer, singer]) { const on = who === singer; c.drawImage(solos[who][+on], x + (on ? 0 : Math.round(Math.sin(t * 2.4))), y - (on && Math.sin(t * 4.8) > .2 ? 1 : 0)); } }
 
+  /* 謝幕用：who 0 是他、1 是她；bow 是上半身往下彎幾格 */
+  function actor(c, who, f, x, y, bow) { const s = couples[who ? 3 : 4][f]; c.drawImage(s, 0, 25, CW, 6, x, y + 25, CW, 6); c.drawImage(s, 0, 0, CW, 25, x, y + bow, CW, 25); }
+  const petAt = (c, who, f, x, y) => c.drawImage((who ? sheeps : tigers)[f], Math.round(x), y);
+
   /* 以 (cx, 地面y) 為中心畫出：老虎 — 情侶 — 小羊 */
   function party(c, cx, gy, o) {
     const step = o.walking ? [1, 2][Math.floor(o.t * 5) % 2] : 0;
@@ -242,5 +246,5 @@ const Pixel = (() => {
     fall(pal.w.petal, 26, (x, y, p) => { c.fillStyle = p > .5 ? '#f3a3b5' : '#fff3f0'; c.fillRect(Math.floor((x * W + t * (4 + p * 5) + Math.sin(t + p * 9) * 4) % W), Math.floor((y * H + t * (5 + p * 5)) % H), 2, p > .5 ? 1 : 2); });
     fall(pal.w.fly, 14, (x, y, p) => { c.fillStyle = `rgba(255,226,130,${.5 + .5 * Math.sin(t * 2 + p * 20)})`; c.fillRect(Math.floor(x * W + Math.sin(t * .5 + p * 9) * 8), Math.floor(H * (.55 + y * .3) + Math.cos(t * .7 + p * 7) * 5), 1, 1); });
   }
-  return { stamp, duo, party, umbrella, heart, butterfly, note, sky, blend, css, mix };
+  return { actor, pet: petAt, stamp, duo, party, umbrella, heart, butterfly, note, sky, blend, css, mix };
 })();

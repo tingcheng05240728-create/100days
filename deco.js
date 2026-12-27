@@ -219,5 +219,5 @@ const Deco = (() => {
       c.globalAlpha = 1;
     }
   }
-  return { sky, ground, bigCake, flight };
+  return { sky, ground, bigCake, flight, shiba: ITEM.shiba };
 })();
