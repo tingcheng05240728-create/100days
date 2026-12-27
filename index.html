@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&text=%F0%9F%AB%82&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body class="locked">
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -60,13 +60,38 @@
   </section>
 </div>
 
+<dialog id="mail" aria-labelledby="mailTitle">
+  <form id="mailWrite" class="letterpaper">
+    <h2 id="mailTitle">想對誠說的話</h2>
+    <label for="mailText">寫什麼都可以，長長短短都好</label>
+    <textarea id="mailText" rows="8" maxlength="3000" required placeholder="今天想跟你說…"></textarea>
+    <label for="mailName">署名</label>
+    <input id="mailName" type="text" maxlength="30" value="婷" required autocomplete="off">
+    <input id="mailTrap" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="btns"><button class="px" type="button" data-close>先不寫</button><button class="px main" type="submit">預覽信件</button></div>
+  </form>
+  <div id="mailView" hidden>
+    <article class="letterpaper">
+      <i class="stamp" aria-hidden="true"><b class="heart"></b></i>
+      <p class="mdate"></p><p class="mto">給 誠：</p><p class="mbody"></p><p class="mfrom"></p>
+    </article>
+    <p class="merr" role="alert" hidden></p>
+    <div class="btns"><button id="mailEdit" class="px" type="button">再改一下</button><button id="mailSend" class="px main" type="button">寄出去</button></div>
+  </div>
+  <div id="mailFly" hidden>
+    <div class="env post"><span class="back"></span><span class="card"><i class="heart"></i></span><span class="front"></span><span class="flap"></span><span class="to">給 誠</span><span class="seal"><i class="heart"></i></span></div>
+    <p class="mstate" role="status"></p>
+    <div class="btns" hidden><button class="px main" type="button" data-close>回到我們的 100 天</button></div>
+  </div>
+</dialog>
+
 <dialog id="box" aria-label="放大照片"><img alt=""><button class="px" type="button">關閉</button></dialog>
 
 <noscript>這個頁面需要開啟 JavaScript 才能播放回憶。</noscript>
-<script src="data.js?v=11"></script>
-<script src="pixel.js?v=11"></script>
-<script src="deco.js?v=11"></script>
-<script src="music.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<script src="data.js?v=13"></script>
+<script src="pixel.js?v=13"></script>
+<script src="deco.js?v=13"></script>
+<script src="music.js?v=13"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

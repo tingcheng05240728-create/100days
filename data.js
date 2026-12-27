@@ -117,9 +117,12 @@ const CHAPTERS = [
     bubble: '像一部只有我們的電影' },
 
   { type: 'end', title: '未完待續', sky: 'night', deco: 'last',
-    lines: ['謝謝妳一直都在', '謝謝我們一直都在', '每天一起聊天　一起分享生活', '不管喜怒哀樂都在陪伴著', '很珍惜這樣的我們', '為了不管幾百天都陪在彼此身邊', '開開心心走下去'],
+    lines: ['謝謝妳一直都在', '謝謝我們一直都在', '每天一起聊天　一起分享生活', '不管喜怒哀樂都在陪伴著', '很珍惜這樣的我們', '未來不管幾百天都陪在彼此身邊', '開開心心走下去'],
     bubble: '走吧，下一個 100 天' },
 ];
+
+/* 結尾留言板的寄送網址；空白時不顯示留言按鈕 */
+const MAIL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxV2WHXH4a2vIj-Hw3lUTJy4TYZA2-jAwCwpr0lteNe1ddkrPzNr25JBk8AAmV6w__V/exec';
 
 /* 聖誕卡片的全文，一段一個字串 */
 const LETTER = [

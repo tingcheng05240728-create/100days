@@ -91,17 +91,27 @@ const Music = (() => {
       if (++now.i >= s.ev.length) { now.i = 0; now.t0 += s.len * s.spb; }
     }
   }
-  function play(name) {
-    if (!ctx || now?.name === name) return;
+  function play(name, again) {
+    if (!ctx || (now?.name === name && !again)) return;
     const t = ctx.currentTime;
     if (now) { const o = now.out; o.gain.cancelScheduledValues(t); o.gain.setValueAtTime(o.gain.value, t); o.gain.linearRampToValueAtTime(0, t + .9); setTimeout(() => o.disconnect(), 1600); }
     const out = ctx.createGain(); out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(1, t + (now ? 1 : .3)); out.connect(master);
     now = { name, i: 0, t0: t + (now ? .7 : .15), out };
   }
+  // 倒帶：一串越來越快的往下滑音，最後輕輕一聲叮
+  function rewind() {
+    if (!ctx) return;
+    const t = ctx.currentTime, sc = [0, 2, 4, 7, 9], out = ctx.createGain(); out.connect(master);
+    if (now) { now.out.gain.cancelScheduledValues(t); now.out.gain.setTargetAtTime(0, t, .15); }
+    for (let i = 0; i < 44; i++) { const u = i / 43, n = 43 - i, at = u < .5 ? Math.cbrt(u / 4) : 1 - Math.cbrt((1 - u) * 2) / 2; pluck(196 * 2 ** ((Math.floor(n / 5) * 12 * .34 + sc[n % 5]) / 12), t + at * 3, .1, .3, out); }
+    pluck(hz('C6'), t + 3.05, .22, 2, out); pluck(hz('G5'), t + 3.05, .14, 2, out);
+  }
+  // 信寄出去的叮叮聲
+  function chime() { if (!ctx) return; ['C5', 'E5', 'G5', 'C6', 'E5', 'G5', 'C6'].forEach((n, i) => pluck(hz(n) * (i > 3 ? 2 : 1), ctx.currentTime + i * .1, .2, 1.4, master)); }
   function apply() { if (ctx) master.gain.setTargetAtTime(level(), ctx.currentTime, .04); }
   document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
   return {
-    start, play,
+    start, play, rewind, chime,
     get volume() { return muted ? 0 : vol; },
     set volume(v) { vol = v; muted = false; apply(); try { localStorage.setItem('vol', v); } catch { /* 無痕模式 */ } },
     toggle() { if (!muted && vol === 0) vol = .5; else muted = !muted; apply(); },

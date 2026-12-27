@@ -23,9 +23,16 @@ const scenes = CHAPTERS.map((c, k) => {
     const p = el('p');
     c.lines.forEach((l, i) => { const t = el('span', '', l); t.style.setProperty('--i', i); p.append(t); });
     const again = el('button', 'px main', '再回憶一次'); again.type = 'button'; again.id = 'again';
-    s.append(p, again);
+    const dl = el('a', 'px', '下載影片'); dl.id = 'dl';
+    const row = el('div', 'btns'); row.append(again, dl);
+    if (MAIL_ENDPOINT) { const w = el('button', 'px', '留言給誠'); w.type = 'button'; w.id = 'write'; row.append(w); }
+    s.append(p, row);
   } else if (c.type === 'letter') {
-    s.append(photo(c.pics[0], '最重要的聖誕卡片'));
+    // 卡片先收在信封裡，點愛心封蠟才打開（自動播放會自己開）
+    const env = el('div', 'envbox');
+    env.innerHTML = '<button class="env" type="button" aria-label="打開聖誕卡片"><span class="back"></span><span class="card"><i class="heart"></i>Merry Christmas</span><span class="front"></span><span class="flap"></span><span class="to">給 婷</span><span class="seal"><i class="heart"></i></span></button><p class="hint">點一下愛心，打開卡片</p>';
+    env.firstElementChild.onclick = () => openEnvelope(s);
+    s.append(env, photo(c.pics[0], '最重要的聖誕卡片'));
     const sheet = el('div', 'sheet'), inner = el('div');
     inner.append(el('h2', '', c.title), ...LETTER.map(t => el('p', '', t)));
     sheet.append(inner); s.append(sheet);
@@ -58,7 +65,7 @@ const scenes = CHAPTERS.map((c, k) => {
       note.append(el('p', '', c.text));
       if (c.route) {
         const r = el('div', 'route');
-        r.innerHTML = '<span>台灣</span><i><svg viewBox="0 0 16 10" aria-hidden="true"><path fill="#d95f50" d="M0 0h3v3H0zM5 6h5v2H5zM4 8h4v2H4z"/><path fill="#3b2838" d="M0 3h14v1h2v2h-2v1H0z"/></svg></i><span>馬來西亞</span>';
+        r.innerHTML = '<i><svg viewBox="0 0 16 10" aria-hidden="true"><path fill="#d95f50" d="M0 0h3v3H0zM5 6h5v2H5zM4 8h4v2H4z"/><path fill="#3b2838" d="M0 3h14v1h2v2h-2v1H0z"/></svg></i><b class="heart"></b>';
         note.append(r);
       }
       const pics = el('div', `pics n${c.pics.length}${c.big ? ' big' : ''}`);
@@ -104,6 +111,15 @@ function enter(i) {
   if (started) { say(c.bubble); walker.jump = 1; burst(i === LAST || c.title === '第 100 天' || c.title === '我們在一起了' ? 14 : 4); }
 }
 
+/* ───────── 聖誕卡片的信封 ───────── */
+let envTimer = 0;
+function openEnvelope(s) {
+  if (s.classList.contains('open')) return;
+  s.classList.add('open'); burst(10);
+  envTimer = setTimeout(() => { s.classList.add('opened'); measure(); burst(12); }, calm ? 0 : 2300);
+}
+function sealEnvelope() { clearTimeout(envTimer); $('.scene.letter').classList.remove('open', 'opened'); measure(); }
+
 /* ───────── 生日大蛋糕 ───────── */
 const cake = $('#cake');
 let cakeTimer = 0;
@@ -140,7 +156,7 @@ function setAuto(on) {
   $('#auto').setAttribute('aria-pressed', on);
   $('#auto span').textContent = on ? '暫停' : '自動播放';
 }
-const dwell = c => c.stay || (c.type === 'letter' ? 78 : c.type === 'wall' ? 12 : c.type === 'film' ? 14 : 3.2 + (c.text || '').length / 12 + (c.pics?.length || 0) * .35);
+const dwell = c => c.stay || (c.type === 'letter' ? 83 : c.type === 'wall' ? 12 : c.type === 'film' ? 14 : 3.2 + (c.text || '').length / 12 + (c.pics?.length || 0) * .35);
 
 let sticky = 0;
 function autoStep(dt) {
@@ -148,10 +164,11 @@ function autoStep(dt) {
   if (cur === LAST) { setAuto(false); return; }
   if ($('#box').open) return;
   const c = CHAPTERS[cur], total = dwell(c); auto.t += dt;
+  if (c.type === 'letter' && auto.t > 2.2) openEnvelope(scenes[cur]);
   // 比螢幕長的章節（聖誕卡片）會慢慢往下捲
   const extra = tops[cur + 1] - tops[cur] - vh;
   if (extra > 24) {
-    const lead = c.type === 'letter' ? 5 : 1.5, tail = c.type === 'letter' ? 5 : 2;
+    const lead = c.type === 'letter' ? 10 : 1.5, tail = c.type === 'letter' ? 5 : 2;
     const y = tops[cur] + extra * clamp((auto.t - lead) / (total - lead - tail), 0, 1);
     if (y > scrollY) scrollTo(0, y);
   }
@@ -166,7 +183,7 @@ const manual = () => { tween = null; if (auto.on) setAuto(false); };
 addEventListener('wheel', e => { if (started && !e.ctrlKey) manual(); }, { passive: true });
 addEventListener('touchmove', e => { if (started && !e.target.closest?.('#world, #sound')) manual(); }, { passive: true });
 addEventListener('keydown', e => {
-  if (!started || $('#box').open || e.target.matches?.('input')) return;
+  if (!started || $('dialog[open]') || e.target.matches?.('input')) return;
   if (e.key === 'ArrowRight') step(1);
   else if (e.key === 'ArrowLeft') step(-1);
   else if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End'].includes(e.key)) manual();
@@ -242,7 +259,7 @@ function drawWalk(t, pal, deco) {
     c.globalAlpha = Math.sin(u * Math.PI); Pixel.note(c, Math.round(px - 42 + i * 12 + Math.sin(u * 7 + i) * 3), Math.round(gy - 9 - u * 26), ['#fff6e6', '#ffd58a', '#f7b6b0'][i % 3]);
   }
   c.globalAlpha = 1;
-  // 飛去找她：他先出發，海上沒有人，她在馬來西亞等，降落後才牽手
+  // 飛去找她：他先出發，海上沒有人，她在古晉等，降落後才牽手
   const fu = now.flight ? shiftU[cur] ?? 0 : 1, look = fu < .05 ? 4 : fu < .7 ? -1 : fu < 1 ? 3 : 0;
   if ((pal.w.rain || 0) > .03) Pixel.umbrella(c, Math.round(px) + 1, gy - 31, clamp(pal.w.rain * 1.8, 0, 1));
   if (look >= 0) Pixel.party(c, px, gy + 1, { walking: walker.walking, flip: walker.flip, t, look: look || (now.sing ? 2 : now.sky === 'xmas' ? 1 : 0), jump: walker.jump > 0 ? Math.abs(Math.sin(walker.jump * Math.PI * 2)) * 3 : 0 });
@@ -350,6 +367,63 @@ story.addEventListener('click', e => {
 });
 box.addEventListener('click', () => box.close());
 
+/* ───────── 留言板：寫信 → 預覽 → 寄出 ───────── */
+const mail = $('#mail'), mailText = $('#mailText'), mailName = $('#mailName');
+const mailStep = id => ['mailWrite', 'mailView', 'mailFly'].forEach(k => { $('#' + k).hidden = k !== id; });
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch { /* 無痕模式 */ } } };
+function openMail() { mailText.value = store.get('letter') || ''; mailStep('mailWrite'); mail.className = ''; mail.showModal(); mailText.focus(); }
+$('#write')?.addEventListener('click', openMail);
+mailText.addEventListener('input', () => store.set('letter', mailText.value));          // 寫到一半關掉也不會不見
+mail.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => mail.close(); });
+mail.addEventListener('cancel', e => { if (mail.classList.contains('busy')) e.preventDefault(); });
+$('#mailWrite').onsubmit = e => {
+  e.preventDefault(); if (!mailText.value.trim()) { mailText.value = ''; mailText.reportValidity(); return; }
+  const d = new Date();
+  $('.mdate').textContent = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+  $('.mbody').textContent = mailText.value.trim(); $('.mfrom').textContent = mailName.value.trim();
+  $('.merr').hidden = true; mailStep('mailView'); mail.scrollTop = 0; $('#mailSend').focus();
+};
+$('#mailEdit').onclick = () => { mailStep('mailWrite'); mailText.focus(); };
+async function deliver() {
+  if ($('#mailTrap').value) return;                                                     // 機器人才會填這一格
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 25000);
+  try {
+    // text/plain 才不會觸發跨網域預檢，Google Apps Script 不支援預檢
+    const r = await fetch(MAIL_ENDPOINT, { method: 'POST', signal: stop.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ name: mailName.value.trim(), text: mailText.value.trim() }) });
+    const j = await r.json().catch(() => ({}));
+    if (j.ok !== true) throw new Error(j.error || r.status);
+  } finally { clearTimeout(t); }
+}
+/* 一群愛心從信封噴出來 */
+function heartRain(n, from, far) {
+  if (calm) return;
+  const r = from.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  for (let i = 0; i < n; i++) {
+    const h = el('i', 'heart spark'), a = Math.random() * Math.PI * 2, d = far * (.35 + Math.random() * .65), s = .7 + Math.random() * 1.5;
+    h.style.cssText = `left:${x}px;top:${y}px;background:${['#ec7f6c', '#f7b6b0', '#ffd58a', '#fff6e6', '#8fb4ff'][i % 5]}`; mail.append(h);
+    h.animate([{ transform: 'translate(-50%,-50%) scale(0)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d}px)) scale(${s})`, opacity: 1, offset: .45, easing: 'ease-in' }, { transform: `translate(calc(-50% + ${Math.cos(a) * d * 1.15}px), calc(-50% + ${Math.sin(a) * d + 220}px)) scale(${s * .8}) rotate(${Math.random() * 90 - 45}deg)`, opacity: 0 }], { duration: 1900 + Math.random() * 1300, easing: 'cubic-bezier(.1,.8,.3,1)' }).onfinish = () => h.remove();
+  }
+}
+// 等信封的動畫真的做完，慢的手機也不會搶拍
+const settled = n => Promise.race([wait(7000), Promise.all(n.getAnimations({ subtree: true }).filter(a => a.effect.getComputedTiming().endTime < 1e5).map(a => a.finished.catch(() => {})))]);
+$('#mailSend').onclick = async () => {
+  if (mail.classList.contains('busy')) return;
+  mail.className = 'busy'; mailStep('mailFly'); $('#mailFly .btns').hidden = true; $('.mstate').textContent = '把信摺好，放進信封…';
+  void mail.offsetWidth; mail.classList.add('pack');
+  const post = $('.post'), sent = deliver().then(() => null, e => e);
+  await settled(post); $('.mstate').textContent = '寄送中…'; mail.classList.add('hold');
+  const bad = await sent;
+  if (bad) {
+    console.error('留言寄送失敗', bad); mail.className = ''; mailStep('mailView');
+    $('.merr').textContent = '這次沒有寄出去，信還在，沒有不見。檢查一下網路，再按一次「寄出去」。'; $('.merr').hidden = false; return;
+  }
+  mail.classList.add('fly'); Music.chime(); heartRain(26, post, 230); $('.mstate').textContent = '飛過去囉！';
+  for (let i = 0; i < 9 && !calm; i++) { await wait(130); heartRain(3, post, 60); }                 // 飛行時一路掉愛心
+  await settled(post);
+  store.set('letter', ''); mail.className = 'done'; $('.mstate').textContent = '寄出去了！誠會收到妳的信 ♥';
+  heartRain(60, $('.mstate'), Math.min(innerWidth, 900) * .55); $('#mailFly .btns').hidden = false; $('#mailFly .btns button').focus();
+};
+
 /* ───────── 開場：認識 → 在一起 → 1…100 ───────── */
 const intro = $('#intro');
 let skipIntro = null;
@@ -375,14 +449,41 @@ const toss = n => {
 };
 const preload = Promise.all([...INTRO_PICS, 23, 29].map(n => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = src(n); })));
 
-async function countUp() {
+const setDay = (a, b, c = '') => { $('#dayDate').textContent = a; $('#dayNum').textContent = b; $('#dayNote').textContent = c; };
+
+/* 再回憶一次：從第 100 天超快倒數回第 1 天，照片一張張被吸回去 */
+async function rewind() {
+  const box = $('#count'), pile = $('#pile'); let stop = false;
+  const skipped = new Promise(r => { skipIntro = () => { stop = true; r(); }; });
+  const hold = ms => Promise.race([wait(ms), skipped]);
+  INTRO_PICS.slice(0, 36).forEach(toss);
+  await hold(calm ? 500 : 900);
+  box.classList.add('rewind'); Music.rewind();
+  const pics = [...pile.children], all = pics.length, t0 = performance.now(), total = calm ? 1 : 3000;
+  for (let shown = 100; !stop;) {
+    const v = Math.min(1, (performance.now() - t0) / total), e = v < .5 ? 4 * v ** 3 : 1 - (-2 * v + 2) ** 3 / 2, d = Math.round(100 - 99 * e);
+    if (d !== shown) {
+      shown = d; setDay(dayDate(d), `第 ${d} 天`, '時光倒流中…');
+      while (pics.length > all * (d - 1) / 99) { const m = pics.pop(); m.style.setProperty('--dx', pile.clientWidth / 2 - m.offsetLeft - m.offsetWidth / 2 + 'px'); m.style.setProperty('--dy', pile.clientHeight / 2 - m.offsetTop - m.offsetHeight / 2 + 'px'); m.classList.add('fly'); }
+    }
+    if (v >= 1) break;
+    await hold(16);
+  }
+  box.classList.remove('rewind'); setDay(dayDate(1), '第 1 天', '回到最初的那一天');
+  await hold(900); pile.replaceChildren(); tossed.length = 0;
+  return !stop;
+}
+
+async function countUp(again) {
   const box = $('#count'); let stop = false;
   const skipped = new Promise(r => { skipIntro = () => { stop = true; r(); }; });
   const hold = ms => Promise.race([wait(ms), skipped]);
-  const set = (a, b, c = '') => { $('#dayDate').textContent = a; $('#dayNum').textContent = b; $('#dayNote').textContent = c; };
+  const set = setDay;
   $('#title').hidden = true; box.hidden = false;
-  box.classList.add('words'); set('2026 年 5 月', '我們剛認識', '在全民party'); toss(23); await hold(900); if (stop) return; toss(29); await hold(1500); if (stop) return;
-  set('後來…', '我們在一起了'); toss(20); await hold(2000); if (stop) return;
+  if (!again) {
+    box.classList.add('words'); set('2026 年 5 月', '我們剛認識', '在全民party'); toss(23); await hold(900); if (stop) return; toss(29); await hold(1500); if (stop) return;
+    set('後來…', '我們在一起了'); toss(20); await hold(2000); if (stop) return;
+  }
   await Promise.race([preload, hold(6000)]); if (stop) return;
   box.classList.remove('words');
   const marks = { 1: ['在一起的第一天', 20], 32: ['一個月', 32], 62: ['兩個月', 63], 73: ['聖誕快樂', 72], 100: ['我們的第 100 天', 27] };
@@ -397,17 +498,38 @@ async function countUp() {
 }
 async function begin(isAuto) {
   Music.start(); Music.play('love');
-  await countUp();
+  await countUp(); openStory(isAuto);
+}
+function openStory(isAuto) {
   scrollTo(0, 0); document.body.classList.remove('locked');
   story.inert = false; $('#world').inert = false; started = true;
   resize(); cur = -1; walker.p = 0;
-  intro.classList.add('bye'); setTimeout(() => intro.remove(), 950);
+  intro.classList.add('bye'); setTimeout(() => { intro.hidden = true; $('#pile').replaceChildren(); tossed.length = 0; }, 950);
   setAuto(isAuto);
 }
 $('#startAuto').onclick = () => begin(true);
 $('#startSelf').onclick = () => begin(false);
 $('#skip').onclick = () => skipIntro?.();
-$('#again').onclick = () => { setAuto(true); };
+let replaying = false;
+$('#again').onclick = async () => {
+  if (replaying || !started) return;
+  replaying = true; manual();
+  $('#count').hidden = false; $('#count').classList.remove('words'); setDay(dayDate(100), '第 100 天', '再回憶一次');
+  intro.hidden = false; void intro.offsetWidth; intro.classList.remove('bye');
+  await wait(calm ? 0 : 500);
+  // 畫面被蓋住之後，把整個故事恢復成還沒看過的樣子
+  started = false; cur = -1; tween = null; hearts = []; bubble.classList.remove('show'); dropCake(false);
+  story.inert = true; $('#world').inert = true; document.body.classList.add('locked'); scrollTo(0, 0);
+  for (const k in shiftU) delete shiftU[k];
+  flying = false; flightC.getContext('2d').clearRect(0, 0, flightC.width, flightC.height);
+  scenes.forEach(s => s.classList.remove('on')); document.querySelectorAll('.sheet p.seen').forEach(p => p.classList.remove('seen')); $('#unstick').onclick(); sealEnvelope();
+  const whole = await rewind(); Music.play('love', true);
+  if (whole) await countUp(true);
+  openStory(true); replaying = false;
+};
+// 手機給直式、電腦給橫式
+const pickVideo = () => { const v = narrow.matches ? 'portrait' : 'landscape'; $('#dl').href = `video/100days-${v}.mp4`; $('#dl').download = '我們的100天.mp4'; };
+narrow.addEventListener('change', pickVideo); pickVideo();
 
 /* ───────── 啟動 ───────── */
 history.scrollRestoration = 'manual'; scrollTo(0, 0);

@@ -5,9 +5,9 @@ const DECO = {
   chat:    { sky: ['chat'], ground: 'flower@.04 flower@.2 tree@.32 flower@.47 flower@.63 tree@.8 flower@.95' },
   party:   { sky: ['bunting', 'balloons'], ground: 'gift@.04 gift2@.3 cake@.44 gift@.6 gift2@.78 gift@.96' },
   bday:    { sky: ['bunting', 'balloons', 'confetti'], ground: 'gift@.04 flower@.3 gift2@.36 gift@.88 gift2@.96' },
-  taiwan:  { sky: [], ground: 'signTW@.05 t101@.17 flower@.27 house@.56 tree@.68 tree@.8 flower@.9' },
+  taiwan:  { sky: [], ground: 'turbine@.05 pavilion@.18 flower@.29 turbine@.56 tree@.67 tree@.76 turbine@.88 flower@.95' },
   flying:  { sky: ['clouds'], ground: 'wave@.06 wave@.2 wave@.34 wave@.48 wave@.62 wave@.78 wave@.93' },
-  malaysia:{ sky: ['hearts'], ground: 'palm@.04 twin@.17 flower@.26 cafe@.6 palm@.74 signMY@.87 palm@.97' },
+  malaysia:{ sky: ['hearts'], ground: 'palm@.03 dun@.17 flower@.27 cafe@.59 cat@.77 palm@.88 flower@.95' },
   sunny:   { sky: ['rainbow'], ground: 'hydrangea@.04 sunflower@.1 tree@.24 hydrangea@.36 sunflower@.66 tree@.8 hydrangea@.95' },
   street:  { sky: ['shoot'], ground: 'lamp@.05 bench@.3 lamp@.45 pine@.62 lamp@.75 bench@.93' },
   miss:    { sky: ['hearts'], ground: 'flower@.05 lamp@.3 flower@.42 bench@.55 lamp@.72 flower@.94' },
@@ -84,16 +84,37 @@ const Deco = (() => {
       for (let i = 0; i < 9; i++) R(c, i % 2 ? '#fff6e6' : '#d95f50', x - 18 + i * 4, g - 22, 4, 5);
       R(c, '#7a4a38', x - 4, g - 13, 9, 13); R(c, '#ffe39a', x - 2, g - 11, 5, 6); for (const d of [-14, 8]) { R(c, '#7a4a38', x + d, g - 14, 7, 8); R(c, '#ffe39a', x + d + 1, g - 13, 5, 6); }
     },
-    // 台北 101
-    t101(c, x, g) {
-      R(c, '#33232f', x, g - 31, 1, 4); R(c, '#5f9c96', x - 1, g - 27, 3, 3); R(c, '#4d8781', x - 6, g - 5, 13, 5);
-      for (let k = 0; k < 6; k++) { const y = g - 24 + k * 3 + (k > 0 ? 1 : 0); R(c, '#7fbdb2', x - 3, y, 7, 3); R(c, '#4d8781', x - 4, y, 9, 1); R(c, '#ffe39a', x - 2 + k % 3 * 2, y + 1, 1, 1); }
-      R(c, '#ffe39a', x - 1, g - 3, 3, 3);
+    // 台中公園湖心亭
+    pavilion(c, x, g) {
+      R(c, '#5f97c4', x - 15, g - 2, 31, 3); R(c, 'rgba(255,255,255,.6)', x - 12, g - 1, 5, 1); R(c, 'rgba(255,255,255,.6)', x + 6, g, 6, 1);
+      for (const d of [-6, 6]) {
+        R(c, '#fff6e6', x + d - 5, g - 4, 11, 2); for (const p of [-5, -1, 1, 5]) R(c, '#f1dcc0', x + d + p, g - 11, 1, 7); R(c, '#7a4a38', x + d - 4, g - 6, 9, 1);
+        for (let j = 0; j < 5; j++) R(c, j === 4 ? '#8f3d38' : '#c8604a', x + d - 2 - j, g - 16 + j, 5 + j * 2, 1);
+        R(c, '#f1dcc0', x + d - 2, g - 18, 5, 2); for (let j = 0; j < 4; j++) R(c, j === 3 ? '#8f3d38' : '#d97358', x + d - j, g - 22 + j, 1 + j * 2, 1); R(c, '#ffd76a', x + d, g - 24, 1, 2);
+      }
     },
-    // 吉隆坡雙子星塔
-    twin(c, x, g) {
-      for (const d of [-6, 6]) { R(c, '#dfe5f2', x + d, g - 31, 1, 5); R(c, '#aeb9d3', x + d - 1, g - 26, 3, 4); R(c, '#c3cce0', x + d - 2, g - 22, 5, 7); R(c, '#aeb9d3', x + d - 3, g - 15, 7, 15); for (let j = 0; j < 7; j++) R(c, j % 2 ? '#ffe39a' : '#8f9cbd', x + d - 2, g - 20 + j * 3, 5, 1); }
-      R(c, '#dfe5f2', x - 3, g - 14, 7, 2); R(c, '#8f9cbd', x - 1, g - 12, 1, 2); R(c, '#8f9cbd', x + 2, g - 12, 1, 2);
+    // 高美濕地的風車
+    turbine(c, x, g, t) {
+      R(c, '#eef2f6', x, g - 30, 2, 30); R(c, '#c5d0da', x + 1, g - 30, 1, 30);
+      for (let k = 0; k < 3; k++) { const a = t * 1.1 + k * Math.PI * 2 / 3; for (let r = 1; r < 13; r++) R(c, r > 10 ? '#ec7f6c' : '#fff', x + Math.cos(a) * r, g - 31 + Math.sin(a) * r, r < 5 ? 2 : 1, r < 5 ? 2 : 1); }
+      R(c, '#9fb0bf', x, g - 32, 2, 2);
+    },
+    // 古晉的砂拉越州議會大廈：金色傘形屋頂
+    dun(c, x, g) {
+      R(c, '#fff0d2', x - 13, g - 5, 27, 5); R(c, '#e6cfa4', x - 13, g - 5, 27, 1); for (let i = -11; i < 13; i += 4) R(c, '#b98a4a', x + i, g - 3, 2, 3);
+      R(c, '#fff6e6', x - 9, g - 11, 19, 6); for (let i = -7; i < 9; i += 3) R(c, '#ffe39a', x + i, g - 10, 1, 4);
+      for (let j = 0; j < 13; j++) { const w = Math.round(11 * (j / 12) ** 1.35); R(c, j % 4 === 3 ? '#c98a2c' : '#f0b941', x - w, g - 24 + j, w * 2 + 1, 1); }
+      R(c, '#fff0b8', x - 1, g - 21, 1, 4); R(c, '#c98a2c', x, g - 30, 1, 6); R(c, '#ffe39a', x, g - 31, 1, 1);
+    },
+    // 貓城古晉的招財貓雕像，會揮手
+    cat(c, x, g, t) {
+      const k = '#33232f', w = '#fffaf0', up = Math.floor(t * 2.4) % 2;
+      R(c, '#b98a4a', x - 8, g - 4, 17, 4); R(c, '#d9ae6a', x - 8, g - 4, 17, 1);
+      R(c, w, x - 5, g - 13, 11, 9); R(c, '#e6d8c8', x + 4, g - 12, 2, 8); R(c, w, x - 6, g - 7, 13, 3);
+      R(c, w, x - 6, g - 23, 13, 10); R(c, w, x - 6, g - 26, 3, 3); R(c, w, x + 4, g - 26, 3, 3); R(c, '#f7b6b0', x - 5, g - 24, 1, 2); R(c, '#f7b6b0', x + 5, g - 24, 1, 2);
+      R(c, k, x - 3, g - 19, 2, 2); R(c, k, x + 3, g - 19, 2, 2); R(c, '#ec7f6c', x, g - 17, 2, 1); R(c, k, x - 1, g - 15, 4, 1); for (const s of [-8, 6]) { R(c, k, x + s, g - 18, 3, 1); R(c, k, x + s, g - 16, 3, 1); }
+      R(c, '#c8393f', x - 5, g - 13, 11, 2); R(c, '#ffd76a', x, g - 12, 2, 2);
+      R(c, w, x + 7, g - 19 - up * 2, 3, 7 + up * 2); R(c, '#f7b6b0', x + 8, g - 18 - up * 2, 1, 1);
     },
     wave(c, x, g, t) { const s = Math.round(Math.sin(t * 1.4) * 2); R(c, 'rgba(255,255,255,.75)', x - 7 + s, g - 1, 6, 1); R(c, 'rgba(255,255,255,.75)', x - 4 + s, g - 2, 3, 1); R(c, 'rgba(255,255,255,.5)', x + 4 - s, g + 2, 7, 1); },
     house(c, x, g) { R(c, '#f1dcc0', x - 9, g - 13, 19, 13); for (let j = 0; j < 8; j++) R(c, j === 7 ? '#8f3d38' : '#b9574d', x - 3 - j, g - 21 + j, 7 + j * 2, 1); R(c, '#8f3d38', x + 4, g - 24, 3, 5); R(c, '#7a4a38', x - 2, g - 8, 5, 8); for (const d of [-7, 5]) R(c, '#ffdf8a', x + d, g - 10, 3, 4); disc(c, x, g - 16, 1, '#ffdf8a'); },
@@ -194,7 +215,7 @@ const Deco = (() => {
     for (const [k, a] of list) if (parsed[k] && a > .02) {
       c.globalAlpha = a;
       // 窄螢幕放不下全部，每隔一個放一個
-      parsed[k].forEach(([n, x], i) => { if (W > 240 || i % 2 === 0 || /sign|cafe|shiba|t101|twin/.test(n)) ITEM[n](c, Math.round(x * W), g, t + i, n === 'flower' ? i : undefined); });
+      parsed[k].forEach(([n, x], i) => { if (W > 240 || i % 2 === 0 || /sign|cafe|shiba|pavilion|dun|cat/.test(n)) ITEM[n](c, Math.round(x * W), g, t + i, n === 'flower' ? i : undefined); });
       c.globalAlpha = 1;
     }
   }
