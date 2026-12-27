@@ -1,0 +1,336 @@
+const $ = s => document.querySelector(s);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const src = n => `photos/p${String(n).padStart(3, '0')}.jpg`;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const LAST = CHAPTERS.length - 1;
+
+/* ───────── 產生章節 ───────── */
+const story = $('#story');
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+
+function photo(n, alt, i = 0) {
+  const b = el('button', 'pic'); b.type = 'button'; b.dataset.n = n;
+  const ra = RATIO[n] || 1;
+  b.style.cssText = `--ra:${ra};--rw:${Math.min(1, ra)};--i:${i};--r:${[-2.6, 2.2, 1.6, -1.8][i % 4]}deg`;
+  const img = el('img'); img.alt = alt; img.decoding = 'async'; img.src = src(n); img.draggable = false;
+  b.append(img); return b;
+}
+
+const scenes = CHAPTERS.map((c, k) => {
+  const s = el('section', `scene ${c.type || ''}`);
+  if (c.type === 'end') {
+    const p = el('p');
+    c.lines.forEach((l, i) => { const t = el('span', '', l); t.style.setProperty('--i', i); p.append(t); });
+    const again = el('button', 'px main', '再回憶一次'); again.type = 'button'; again.id = 'again';
+    s.append(p, again);
+  } else if (c.type === 'letter') {
+    s.append(photo(c.pics[0], '最重要的聖誕卡片'));
+    const sheet = el('div', 'sheet'), inner = el('div');
+    inner.append(el('h2', '', c.title), ...LETTER.map(t => el('p', '', t)));
+    sheet.append(inner); s.append(sheet);
+  } else {
+    const note = el('div', 'note');
+    note.append(el('p', 'when', c.when), el('h2', '', c.title));
+    if (c.type === 'wall') {
+      const row = el('div', 'btns');
+      row.innerHTML = '<button id="stick1" class="px main" type="button">貼一張</button><button id="stick8" class="px" type="button">一次貼 8 張</button><button id="unstick" class="px" type="button" disabled>收起來</button>';
+      note.append(row);
+      const board = el('div', 'board'); board.id = 'board';
+      board.append(el('p', 'empty', '按「貼一張」，看看會翻到哪一天'));
+      s.append(note, board);
+    } else {
+      note.append(el('p', '', c.text));
+      if (c.route) {
+        const r = el('div', 'route');
+        r.innerHTML = '<span>台灣</span><i><svg viewBox="0 0 16 10" aria-hidden="true"><path fill="#d95f50" d="M0 0h3v3H0zM5 6h5v2H5zM4 8h4v2H4z"/><path fill="#3b2838" d="M0 3h14v1h2v2h-2v1H0z"/></svg></i><span>馬來西亞</span>';
+        note.append(r);
+      }
+      const pics = el('div', `pics n${c.pics.length}${c.big ? ' big' : ''}`);
+      pics.append(...c.pics.map((n, i) => photo(n, `${c.title}，照片 ${i + 1}`, i)));
+      s.append(pics, note);
+    }
+  }
+  s.setAttribute('aria-label', c.title);
+  // 前兩章先載入，其他接近時才載入
+  if (k > 1) s.querySelectorAll('img').forEach(i => { i.dataset.src = i.getAttribute('src'); i.removeAttribute('src'); });
+  story.append(s); return s;
+});
+const loadScene = i => scenes[i]?.querySelectorAll('img[data-src]').forEach(m => { m.src = m.dataset.src; delete m.dataset.src; });
+
+/* ───────── 捲動位置 ⇄ 進度 ───────── */
+let tops = [], vh = innerHeight;
+const measure = () => { vh = innerHeight; tops = scenes.map(s => s.offsetTop); };
+const maxY = () => document.documentElement.scrollHeight - innerHeight;
+function progress(y) {
+  if (y >= maxY() - 2) return LAST;
+  let i = 0; while (i < LAST && tops[i + 1] <= y + 1) i++;
+  return i === LAST ? LAST : i + clamp((y - tops[i]) / (tops[i + 1] - tops[i]), 0, 1);
+}
+const yOf = p => { const i = Math.floor(p); return i >= LAST ? tops[LAST] : tops[i] + (p - i) * (tops[i + 1] - tops[i]); };
+
+let cur = -1, started = false, bubbleT = 0;
+const track = $('#track'), bubble = $('#bubble');
+track.max = LAST;
+
+function say(text, sec = 5.5) {
+  bubble.classList.remove('show'); void bubble.offsetWidth;
+  bubble.firstElementChild.textContent = text; bubble.classList.add('show'); bubbleT = sec;
+}
+function enter(i) {
+  if (i === cur) return;
+  cur = i; const c = CHAPTERS[i];
+  [i - 1, i, i + 1, i + 2].forEach(loadScene);
+  scenes[i].classList.add('on');
+  $('#where').textContent = c.title;
+  track.setAttribute('aria-valuetext', c.title);
+  $('#prev').disabled = i === 0; $('#next').disabled = i === LAST;
+  if (started) { say(c.bubble); walker.jump = 1; burst(i === LAST || c.title === '第 100 天' || c.title === '我們在一起了' ? 14 : 4); }
+}
+
+/* ───────── 移動與自動播放 ───────── */
+const auto = { on: false, t: 0, y: 0 };
+let tween = null;
+function goTo(y, ms = 1700) {
+  y = clamp(y, 0, maxY());
+  if (calm) { scrollTo(0, y); tween = null; return; }
+  tween = { a: scrollY, b: y, t: 0, d: ms / 1000 };
+}
+function setAuto(on) {
+  if (on && cur === LAST) goTo(0, 2400);
+  auto.on = on; auto.t = 0; auto.y = scrollY;
+  $('#auto').setAttribute('aria-pressed', on);
+  $('#auto span').textContent = on ? '暫停' : '自動播放';
+}
+const dwell = c => c.type === 'letter' ? 95 : c.type === 'wall' ? 15 : 4.2 + (c.text || '').length / 9 + (c.pics?.length || 0) * .5;
+
+let sticky = 0;
+function autoStep(dt) {
+  if (!auto.on || tween) return;
+  if (cur === LAST) { setAuto(false); return; }
+  if ($('#box').open) return;
+  const c = CHAPTERS[cur], total = dwell(c); auto.t += dt;
+  // 比螢幕長的章節（聖誕卡片）會慢慢往下捲
+  const extra = tops[cur + 1] - tops[cur] - vh;
+  if (extra > 24) {
+    const lead = c.type === 'letter' ? 5 : 1.5, tail = c.type === 'letter' ? 5 : 2;
+    const y = tops[cur] + extra * clamp((auto.t - lead) / (total - lead - tail), 0, 1);
+    if (y > scrollY) scrollTo(0, y);
+  }
+  if (c.type === 'wall' && auto.t > 1 && (sticky += dt) > .9 && auto.t < total - 2) { sticky = 0; stick(); }
+  if (auto.t > total) { auto.t = 0; goTo(tops[cur + 1]); }
+}
+const step = d => { setAuto(false); goTo(tops[clamp(cur + d, 0, LAST)], 1200); };
+$('#prev').onclick = () => step(-1);
+$('#next').onclick = () => step(1);
+$('#auto').onclick = () => setAuto(!auto.on);
+const manual = () => { tween = null; if (auto.on) setAuto(false); };
+addEventListener('wheel', e => { if (started && !e.ctrlKey) manual(); }, { passive: true });
+addEventListener('touchmove', e => { if (started && !e.target.closest?.('#world')) manual(); }, { passive: true });
+addEventListener('keydown', e => {
+  if (!started || $('#box').open || e.target === track) return;
+  if (e.key === 'ArrowRight') step(1);
+  else if (e.key === 'ArrowLeft') step(-1);
+  else if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End'].includes(e.key)) manual();
+});
+track.addEventListener('input', () => { manual(); scrollTo(0, yOf(+track.value)); });
+
+/* ───────── 像素情侶 ───────── */
+const skyC = $('#sky'), walkC = $('#walk'), hero = $('#hero');
+const walker = { p: 0, flip: false, walking: false, jump: 0 };
+let VW = innerWidth, S = 3, pad = 104, groundPx = 96, hearts = [];
+function resize() {
+  const q = innerWidth < 760 ? 3 : 4;
+  skyC.width = Math.ceil(innerWidth / q); skyC.height = Math.ceil(skyC.clientHeight / q);
+  VW = document.documentElement.clientWidth;
+  const world = $('#world');
+  pad = track.offsetLeft + 14; groundPx = world.clientHeight - $('#couple').offsetTop - $('#couple').offsetHeight + 4;
+  S = $('#couple').offsetHeight < 80 ? 2 : 3;
+  walkC.width = Math.ceil(VW / S); walkC.height = Math.ceil(world.clientHeight / S);
+  walkC.style.width = walkC.width * S + 'px'; walkC.style.height = walkC.height * S + 'px';
+  hero.width = 72; hero.height = 40;
+  const hs = Math.floor(Math.min(innerWidth * .9 / 72, innerHeight * .3 / 40)); hero.style.width = 72 * hs + 'px';
+  measure();
+}
+const xOf = p => pad + p / LAST * (VW - 2 * pad);
+function burst(n) {
+  for (let i = 0; i < n; i++) hearts.push({ x: xOf(walker.p) / S + (Math.random() - .5) * 34, y: walkC.height - groundPx / S - 12 - Math.random() * 10, v: 6 + Math.random() * 8, l: 1 + Math.random() * .8, c: ['#ec7f6c', '#f7b6b0', '#f3b04f'][i % 3] });
+}
+$('#couple').onclick = () => { walker.jump = 1; burst(7); say(POKES[Math.floor(Math.random() * POKES.length)], 2.6); };
+
+function drawWalk(t, pal) {
+  const c = walkC.getContext('2d'), W = walkC.width, H = walkC.height, gy = H - Math.round(groundPx / S);
+  c.clearRect(0, 0, W, H);
+  c.fillStyle = Pixel.css(pal.g); c.fillRect(0, gy, W, H - gy);
+  for (let x = 0; x < W; x += 5) c.fillRect(x + (x * 7 % 3), gy - 1, 2, 1);
+  c.fillStyle = Pixel.css(pal.k); c.fillRect(0, gy + 13, W, H - gy);
+  for (let x = 0; x < W; x += 4) c.fillRect(x, gy + 12, 2, 1);
+  // 小路與每一站的愛心
+  const a = Math.round(pad / S), b = Math.round((VW - pad) / S), py = gy + 6;
+  c.fillStyle = Pixel.css(Pixel.mix(pal.k, [60, 40, 56], .25)); for (let x = a; x < b; x += 4) c.fillRect(x, py, 2, 1);
+  const px = xOf(walker.p) / S;
+  c.fillStyle = '#d95f50'; if (px > a) c.fillRect(a, py, Math.round(px - a), 1);
+  const todo = CHAPTERS[Math.max(0, cur)].sky === 'xmas' ? '#a3a9cc' : '#fff6e6';
+  const small = (b - a) / LAST < 11;
+  for (let i = 0; i <= LAST; i++) {
+    const x = Math.round(xOf(i) / S), done = i <= walker.p + .05, key = ['我們在一起了', '第 100 天'].includes(CHAPTERS[i].title) || CHAPTERS[i].type === 'letter';
+    if (small && !key) { c.fillStyle = done ? '#d95f50' : todo; c.fillRect(x - 1, py - 1, 3, 3); continue; }
+    if (key && !small) { for (const [q, w] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) Pixel.heart(c, x - 3 + q, py - 3 + w, '#33232f'); Pixel.heart(c, x - 3, py - 3, done ? '#d95f50' : '#ffd58a'); }
+    else Pixel.heart(c, x - 2, py - 2, done ? '#d95f50' : todo, true);
+  }
+  const now = CHAPTERS[Math.max(0, cur)];
+  if (now.sing) for (let i = 0; i < 4; i++) {
+    const u = (t * .35 + i / 4) % 1;
+    c.globalAlpha = Math.sin(u * Math.PI); Pixel.note(c, Math.round(px - 20 + i * 12 + Math.sin(u * 7 + i) * 3), Math.round(gy - 12 - u * 22), ['#fff6e6', '#ffd58a', '#f7b6b0'][i % 3]);
+  }
+  c.globalAlpha = 1;
+  Pixel.party(c, px, gy + 1, { walking: walker.walking, flip: walker.flip, t, look: now.sing ? 2 : now.sky === 'xmas' ? 1 : 0, jump: walker.jump > 0 ? Math.abs(Math.sin(walker.jump * Math.PI * 2)) * 3 : 0 });
+  if (!['rain', 'xmas'].includes(now.sky)) [['#8fb4ff', 24, 17, 0], ['#ffd58a', -30, 21, 2], ['#f3a3b5', 40, 12, 4]].forEach(([col, dx, dy, k]) =>
+    Pixel.butterfly(c, Math.round(px + dx + Math.sin(t * .8 + k) * 7), Math.round(gy - dy + Math.sin(t * 1.7 + k) * 4), col, Math.floor(t * 6 + k) % 2));
+  for (const h of hearts) { c.globalAlpha = clamp(h.l * 1.5, 0, 1); Pixel.heart(c, Math.round(h.x + Math.sin(h.y * .3) * 1.5), Math.round(h.y), h.c, true); }
+  c.globalAlpha = 1;
+}
+
+/* ───────── 主迴圈 ───────── */
+let last = 0, lastDraw = 0, T = 0;
+function frame(now) {
+  const dt = Math.min(.3, (now - last) / 1000 || 0); last = now; T += dt;
+  if (tween) {
+    tween.t = Math.min(1, tween.t + dt / tween.d);
+    const e = tween.t < .5 ? 2 * tween.t ** 2 : 1 - (-2 * tween.t + 2) ** 2 / 2;
+    scrollTo(0, tween.a + (tween.b - tween.a) * e);
+    if (tween.t >= 1) { tween = null; auto.t = 0; }
+  }
+  const y = scrollY, p = started ? progress(y) : 0;
+  if (started) {
+    let i = 0; while (i < LAST && tops[i + 1] <= y + vh * .45) i++;
+    if (y >= maxY() - 2) i = LAST;
+    enter(i); autoStep(dt);
+    // 自動播放停留時，兩人仍繼續慢慢往下一站走
+    let goal = p;
+    if (auto.on && !tween && cur < LAST) goal = Math.max(p, Math.min(cur + .8, cur + auto.t / dwell(CHAPTERS[cur]) * .8));
+    else if (auto.on && tween && tween.b > tween.a) goal = Math.max(p, walker.p);
+    const d = goal - walker.p, v = d * Math.min(1, dt * 5);
+    walker.p = Math.abs(d) < .002 ? goal : walker.p + v;
+    walker.walking = auto.on || Math.abs(d) > .012;
+    if (Math.abs(d) > .03) walker.flip = d < 0; else if (auto.on || Math.abs(d) < .005) walker.flip = false;
+    if (document.activeElement !== track || auto.on || tween) track.value = p;
+    const x = xOf(walker.p), bw = bubble.offsetWidth, bx = clamp(x - bw / 2, 12, VW - bw - 12);
+    $('#couple').style.transform = `translateX(${x}px)`;
+    bubble.style.transform = `translateX(${bx}px)`; bubble.style.setProperty('--tail', clamp(x - bx, 14, bw - 14) + 'px');
+    if (bubbleT > 0 && (bubbleT -= dt) <= 0) bubble.classList.remove('show');
+    if (cur === LAST && !calm && Math.random() < dt * 1.6) burst(1);
+  }
+  walker.jump = Math.max(0, walker.jump - dt * 1.6);
+  hearts = hearts.filter(h => (h.y -= h.v * dt, h.l -= dt) > 0);
+  if (now - lastDraw > 48) {
+    lastDraw = now;
+    const i = Math.floor(p), f = p - i, e = clamp((f - .25) * 2, 0, 1);
+    const pal = Pixel.blend(CHAPTERS[i].sky, CHAPTERS[Math.min(LAST, i + 1)].sky, e);
+    pal.plane = (CHAPTERS[i].plane ? 1 - e : 0) + (CHAPTERS[Math.min(LAST, i + 1)].plane ? e : 0);
+    if (started || $('#count').hidden) Pixel.sky(skyC, pal, calm ? 3 : T, walker.p * 3);
+    if (started) drawWalk(T, pal);
+    else if (!$('#title').hidden) { const c = hero.getContext('2d'); c.clearRect(0, 0, 72, 40); Pixel.party(c, 36, 38, { walking: !calm, t: T }); Pixel.butterfly(c, 58, Math.round(17 + Math.sin(T * 2) * 3), '#5f86d8', Math.floor(T * 6) % 2); }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ───────── 照片牆 ───────── */
+let bag = [], zTop = 1;
+const board = $('#board');
+function stick() {
+  if (!bag.length) bag = [...new Set(WALL_PICS)].sort(() => Math.random() - .5);
+  const n = bag.pop(), b = photo(n, '隨機貼上的回憶照片');
+  board.querySelector('.empty')?.setAttribute('hidden', '');
+  const w = board.clientWidth, h = board.clientHeight, bw = clamp(Math.min(w * .3, h * .5), 104, 210);
+  b.style.setProperty('--bw', bw + 'px'); b.style.setProperty('--r', (Math.random() * 22 - 11).toFixed(1) + 'deg');
+  // 試幾個位置，挑離其他照片最遠的，才不會全部疊在一起
+  const others = [...board.querySelectorAll('.pic')].slice(-14).map(o => [o.offsetLeft, o.offsetTop]);
+  let best = null, score = -1;
+  for (let i = 0; i < 9; i++) {
+    const x = 14 + Math.random() * (w - bw - 28), y = 10 + Math.random() * Math.max(0, h - bw * 1.11 - 10);
+    const s = Math.min(1e9, ...others.map(o => Math.hypot(o[0] - x, o[1] - y)));
+    if (s > score) { score = s; best = [x, y]; }
+  }
+  b.style.left = best[0] + 'px'; b.style.top = best[1] + 'px'; b.style.zIndex = zTop++;
+  board.append(b);
+  const all = board.querySelectorAll('.pic'); if (all.length > 36) all[0].remove();
+  $('#unstick').disabled = false;
+}
+$('#stick1').onclick = stick;
+$('#stick8').onclick = async () => { for (let i = 0; i < 8; i++) { stick(); await wait(calm ? 0 : 120); } };
+$('#unstick').onclick = () => { board.querySelectorAll('.pic').forEach(p => p.remove()); board.querySelector('.empty').removeAttribute('hidden'); $('#unstick').disabled = true; };
+let drag = null, dragged = false;
+board.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.pic'); dragged = false;
+  if (!b) return; b.style.zIndex = zTop++;
+  if (e.pointerType !== 'mouse') return;
+  drag = { b, x: e.clientX - b.offsetLeft, y: e.clientY - b.offsetTop, sx: e.clientX, sy: e.clientY };
+});
+addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (!dragged && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 5) return;
+  dragged = true; drag.b.classList.add('drag');
+  drag.b.style.left = clamp(e.clientX - drag.x, 0, board.clientWidth - drag.b.offsetWidth) + 'px';
+  drag.b.style.top = clamp(e.clientY - drag.y, 0, board.clientHeight - drag.b.offsetHeight) + 'px';
+});
+addEventListener('pointerup', () => { drag?.b.classList.remove('drag'); drag = null; });
+
+/* ───────── 放大照片 ───────── */
+const box = $('#box');
+story.addEventListener('click', e => {
+  const b = e.target.closest('.pic'); if (!b || dragged) { dragged = false; return; }
+  const im = b.querySelector('img'); box.querySelector('img').src = src(b.dataset.n); box.querySelector('img').alt = im.alt; box.showModal();
+});
+box.addEventListener('click', () => box.close());
+
+/* ───────── 開場：認識 → 在一起 → 1…100 ───────── */
+const intro = $('#intro');
+let skipIntro = null;
+const dayDate = d => { const t = new Date(START_DATE[0], START_DATE[1] - 1, START_DATE[2] + d - 1); return `${t.getFullYear()}.${String(t.getMonth() + 1).padStart(2, '0')}.${String(t.getDate()).padStart(2, '0')}`; };
+const toss = n => {
+  const im = el('img'); im.src = src(n); im.alt = ''; im.style.rotate = (Math.random() * 14 - 7).toFixed(1) + 'deg';
+  const pile = $('#pile'); pile.append(im); if (pile.children.length > 7) pile.firstChild.remove();
+};
+const preload = Promise.all([...INTRO_PICS, 23, 29].map(n => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = src(n); })));
+
+async function countUp() {
+  const box = $('#count'); let stop = false;
+  const skipped = new Promise(r => { skipIntro = () => { stop = true; r(); }; });
+  const hold = ms => Promise.race([wait(ms), skipped]);
+  const set = (a, b, c = '') => { $('#dayDate').textContent = a; $('#dayNum').textContent = b; $('#dayNote').textContent = c; };
+  $('#title').hidden = true; box.hidden = false;
+  box.classList.add('words'); set('2026 年 5 月', '我們剛認識', '在全民party'); toss(23); await hold(900); if (stop) return; toss(29); await hold(1500); if (stop) return;
+  set('後來…', '我們在一起了'); toss(20); await hold(2000); if (stop) return;
+  await Promise.race([preload, hold(6000)]); if (stop) return;
+  box.classList.remove('words');
+  const marks = { 1: ['在一起的第一天', 20], 32: ['一個月', 32], 62: ['兩個月', 63], 73: ['聖誕快樂', 72], 100: ['我們的第 100 天', 27] };
+  const pool = INTRO_PICS.filter(n => ![20, 32, 63, 72, 27].includes(n)); let k = 0;
+  for (let d = 1; d <= 100 && !stop; d++) {
+    const m = marks[d];
+    if (calm && !m) continue;
+    set(dayDate(d), `第 ${d} 天`, m?.[0]);
+    if (m) toss(m[1]); else if (d <= 4 || d % 3 === 0) toss(pool[k++ % pool.length]);
+    await hold(d === 100 ? 2600 : d === 1 ? 1200 : m ? 950 : d <= 4 ? 700 : d <= 12 ? 230 : d >= 95 ? 130 + (d - 94) * 60 : 95);
+  }
+}
+async function begin(isAuto) {
+  await countUp();
+  scrollTo(0, 0); document.body.classList.remove('locked');
+  story.inert = false; $('#world').inert = false; started = true;
+  resize(); cur = -1; walker.p = 0;
+  intro.classList.add('bye'); setTimeout(() => intro.remove(), 950);
+  setAuto(isAuto);
+}
+$('#startAuto').onclick = () => begin(true);
+$('#startSelf').onclick = () => begin(false);
+$('#skip').onclick = () => skipIntro?.();
+$('#again').onclick = () => { setAuto(true); };
+
+/* ───────── 啟動 ───────── */
+history.scrollRestoration = 'manual'; scrollTo(0, 0);
+const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('seen')), { rootMargin: '0px 0px -28% 0px' });
+document.querySelectorAll('.sheet p').forEach(p => io.observe(p));
+new ResizeObserver(measure).observe(story);
+addEventListener('resize', resize); resize();
+requestAnimationFrame(frame);

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noimageindex">
+<meta name="theme-color" content="#1f2a52">
+<title>我們的 100 天</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 8' shape-rendering='crispEdges'%3E%3Cpath fill='%23ec7f6c' d='M1 0h2v1h1v1h1V1h1V0h2v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&text=%F0%9F%AB%82&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="locked">
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<main id="story" inert></main>
+
+<div id="world" inert>
+  <canvas id="walk" aria-hidden="true"></canvas>
+  <button id="couple" type="button" aria-label="摸摸我們"></button>
+  <div id="bubble" role="status" aria-live="polite"><span></span></div>
+  <input id="track" type="range" min="0" value="0" step="0.01" aria-label="回憶進度">
+  <nav id="controls" aria-label="回憶控制">
+    <p id="where"></p>
+    <div class="btns">
+      <button id="prev" class="px" type="button" aria-label="上一段回憶"><svg viewBox="0 0 7 7"><path d="M4 0h1v7H4V6H3V5H2V4H1V3h1V2h1V1h1z"/></svg></button>
+      <button id="auto" class="px main" type="button" aria-pressed="false"><svg viewBox="0 0 7 7"><path class="play" d="M1 0h2v1h1v1h1v1h1v1H5v1H4v1H3v1H1z"/><path class="pause" d="M1 0h2v7H1zM4 0h2v7H4z"/></svg><span>自動播放</span></button>
+      <button id="next" class="px" type="button" aria-label="下一段回憶"><svg viewBox="0 0 7 7"><path d="M2 0h1v1h1v1h1v1h1v1H5v1H4v1H3v1H2z"/></svg></button>
+    </div>
+  </nav>
+</div>
+
+<div id="intro">
+  <section id="title">
+    <p class="names">誠 <i class="heart" aria-hidden="true"></i> 婷</p>
+    <h1>我們的 100 天</h1>
+    <canvas id="hero" aria-hidden="true"></canvas>
+    <p class="range">2026.10.14 – 2027.01.21</p>
+    <div class="btns">
+      <button id="startAuto" class="px main" type="button">自動播放回憶</button>
+      <button id="startSelf" class="px" type="button">自己慢慢看</button>
+    </div>
+  </section>
+  <section id="count" hidden>
+    <div id="pile" aria-hidden="true"></div>
+    <div id="counter"><p id="dayDate"></p><p id="dayNum"></p><p id="dayNote"></p></div>
+    <button id="skip" class="px" type="button">跳過</button>
+  </section>
+</div>
+
+<dialog id="box" aria-label="放大照片"><img alt=""><button class="px" type="button">關閉</button></dialog>
+
+<noscript>這個頁面需要開啟 JavaScript 才能播放回憶。</noscript>
+<script src="data.js"></script>
+<script src="pixel.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
