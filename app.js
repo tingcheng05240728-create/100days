@@ -690,7 +690,7 @@ $('#again').onclick = async () => {
   openStory(true); replaying = false;
 };
 // 手機給直式、電腦給橫式
-const pickVideo = () => { const v = narrow.matches ? 'portrait' : 'landscape'; $('#dl').href = `video/100days-${v}.mp4`; $('#dl').download = '我們的100天.mp4'; };
+const pickVideo = () => { const v = narrow.matches ? 'portrait' : 'landscape'; $('#dl').href = `video/100days-${v}.mp4?v=28`; $('#dl').download = '我們的100天.mp4'; };
 narrow.addEventListener('change', pickVideo); pickVideo();
 
 /* ───────── 啟動 ───────── */

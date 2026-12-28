@@ -77,6 +77,7 @@ const Home = (() => {
     logs: art(22, 10, R => { slab(R, 0, 3, 22, 6, '#8f5636', '#b9794a'); slab(R, 5, 0, 12, 6, '#a3663f', '#c98855'); R('#8f8a94', 0, 8, 3, 2); R('#8f8a94', 9, 8, 4, 2); R('#8f8a94', 19, 8, 3, 2); }),
     stump: art(16, 10, R => { slab(R, 0, 2, 16, 8, '#8f5636', 0, '#6b3f2b'); oval(R, INK, 8, 3, 7, 3); oval(R, '#e3b683', 8, 3, 6, 2); }),
   };
+  Object.assign(A, HomeProps(art, slab, oval, INK));
   const F = [
     ['bed', 34, 124, [34, 56, 90, 122]], ['lamp', 94, 74, [94, 56, 108, 74]], ['closet', 122, 76, [122, 56, 154, 76]], ['desk', 28, 180, [24, 164, 60, 180]],
     ['guitar', 174, 80, [170, 56, 188, 80]], ['tv', 222, 78, [222, 56, 274, 78]], ['sofa', 218, 148, [218, 128, 278, 148]], ['xtree', 293, 96, [296, 84, 318, 96]], ['plant', 302, 188, [302, 180, 320, 192]],
@@ -138,25 +139,29 @@ const Home = (() => {
     const o = { d: [front, step(front, true), front, step(front, false)], u: [back, step(back, true), back, step(back, false)], r: [S[1 + 1], S[1], S[2], S[3]], skin: px(x, 50), sleeve: px(x - 7, 66), bare, thigh: clothes(76), shin: who ? px(x, 50) : clothes(78), shoe: clothes(88) };
     if (!Sprites.loading) made.set(id, o); return o;
   }
-  const wearOf = who => Closet.by?.[who] || (clock >= 20.5 || clock < 6.5 ? 'pajama' : 'home');
+  const wearOf = who => Closet.by?.[who] || (clock >= (fest.wear ? 22.5 : 20.5) || clock < 6.5 ? 'pajama' : fest.wear || 'home');
 
   /* ───────── 狀態 ───────── */
   const P = [0, 1].map(who => ({ who, x: who ? 262 : 234, y: 170, dir: 'd', path: null, t: rand(0, 9), hold: 0, rest: who ? 3 : 2, z: 0 }));
   const PETS = [['tiger', 300, 300], ['lamb', 80, 330], ['shiba', 250, 226]].map(([k, x, y], i) => ({ k, i, x, y, tx: x, ty: y, rest: rand(1, 5), flip: false, t: rand(0, 9), happy: 0 }));
-  let on = false, me = 1, together = false, T = 0, last = 0, drawn = 0, raf = 0, VW = 200, VH = 300, Z = 2, camX = 240, camY = 140, fx = [], duoIn = 9, clock = 8, lampOn = true, dish = 0, tv = 0, fire = false, talkP = null, talkT = 0, seq = 0, hintT = 0, back = null, hover = null, darkness = 0;
+  let on = false, me = 1, together = false, T = 0, last = 0, drawn = 0, raf = 0, VW = 200, VH = 300, Z = 2, camX = 240, camY = 140, fx = [], duoIn = 9, clock = 8, date = HomeDate.today(), fest = HomeDate.of(date), festNews = '', lampOn = true, dish = 0, tv = 0, fire = false, talkP = null, talkT = 0, seq = 0, hintT = 0, back = null, hover = null, darkness = 0;
   /* 很快的時鐘：1 秒 = 6 分鐘，4 分鐘過完一天；晚上一起睡著時更快 */
   const HOUR_PER_SEC = .1, hour = () => clock >= 6 && clock < 17 ? 'day' : clock >= 17 && clock < 19 || clock >= 5 && clock < 6 ? 'dusk' : 'night';
   const nightAt = h => h < 5 ? 1 : h < 7 ? 1 - (h - 5) / 2 : h < 16.5 ? 0 : h < 19.5 ? (h - 16.5) / 3 : 1;
+  function firework() { const x = rand(40, 440), y = rand(216, 330), q = pick(['#ffd76a', '#ec7f6c', '#8fb4ff', '#c4f0a0', '#f3a3b5']), n = 22; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, v = i % 2 ? 34 : 20; fx.push({ k: 'fire', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1.3, c: i % 2 ? q : '#fff6d8' }); } }
   /* 天氣：每種停留一陣子就換，畫面上的雨、雪、雲慢慢增減 */
   const SKIES = { sun: '晴', cloud: '陰', rain: '雨', snow: '雪', wind: '風', bow: '彩虹' }, wx = { rain: 0, snow: 0, cloud: 0, wind: 0, bow: 0, frost: 0 };
-  let sky = 'sun', skyLeft = 35, news = null;
+  let shown = '', sky = 'sun', skyLeft = 35, news = null;
   function setSky(k) { if (k === sky) return; sky = k; skyLeft = k === 'bow' ? rand(18, 24) : rand(32, 55); news = HOME_TALK[k] ? k : null; }
   function changeSky() {
     if (sky === 'rain' && hour() === 'day' && Math.random() < .65) return setSky('bow');
     const list = ['sun', 'sun', 'sun', 'cloud', 'rain', 'rain', 'snow', 'wind'].filter(k => k !== sky && !(k === 'snow' && sky === 'rain')); setSky(pick(list));
   }
+  function setDate(d) { const was = fest.key; date = d; fest = HomeDate.of(d); shown = ''; if (fest.key && fest.key !== was) { festNews = HOME_TALK['f_' + fest.key] ? fest.key : ''; if (fest.sky) { setSky(fest.sky); skyLeft = 90; news = null; } } }
+  const corner = () => fest.corner || (date.getMonth() === 11 ? 'xtree' : 'vase');
   function stepSky(dt) {
-    const asleep = P[0].bed && P[1].bed && hour() === 'night'; clock = (clock + dt * HOUR_PER_SEC * (asleep ? 6 : 1)) % 24; darkness = nightAt(clock);
+    if (fest.fire && hour() === 'night' && wx.rain < .3 && Math.random() < dt * 1.1) firework();
+    const asleep = P[0].bed && P[1].bed && hour() === 'night'; clock += dt * HOUR_PER_SEC * (asleep ? 6 : 1); if (clock >= 24) { clock -= 24; const d = HomeDate.add(date, 1); if (d <= HomeDate.today()) setDate(d); } darkness = nightAt(clock);
     if ((skyLeft -= dt) < 0) changeSky();
     const goal = { rain: +(sky === 'rain'), snow: +(sky === 'snow'), cloud: { sun: 0, cloud: .8, rain: 1, snow: .55, wind: .15, bow: 0 }[sky], wind: +(sky === 'wind'), bow: +(sky === 'bow') };
     for (const k in goal) wx[k] += (goal[k] - wx[k]) * Math.min(1, dt * .9);
@@ -222,6 +227,11 @@ const Home = (() => {
       else yield* goBoth(he, 238, 262, 'r', she, 260, 262, 'l');
       yield* talk(next(k), .3); heart((he.x + she.x) / 2, he.y - 40, 5); yield* wait(k === 'bow' ? 2 : .8); if (k === 'snow') yield* DUO.hug(a, b);
     },
+    /* 節日到了：一起到客廳看擺設，說幾句話 */
+    *fest(a, b, k) {
+      const [he, she] = P; yield* goBoth(he, 288, 112, 'r', she, 308, 112, 'l'); Music.chime(); for (let i = 0; i < 10; i++) puff('star', rand(270, 326), rand(60, 100), pick(['#ffd76a', '#f7b6b0', '#8fb4ff']));
+      yield* talk(next('f_' + k), .35); heart(298, 72, 8); yield* wait(.8); if (fest.cake) yield* SPOTS.table.duo(); else yield* DUO[Math.random() < .5 ? 'hug' : 'kiss'](a, b);
+    },
     *dance(a, b) {
       const inside = a.y < 200, x = inside ? 122 : 249, y = inside ? 144 : 270; yield* goBoth(P[0], x - 12, y, 'r', P[1], x + 12, y, 'l'); yield* talk(next('dance'));
       for (let i = 0; i < 16; i++) { const s = i % 8 < 4 ? 1 : -1; P[0].x = x - 11 * s + Math.sin(i) * 3; P[1].x = x + 11 * s + Math.sin(i) * 3; P[0].dir = s > 0 ? 'r' : 'l'; P[1].dir = i % 8 === 3 ? 'd' : s > 0 ? 'l' : 'r'; P[i % 2].hop = 1; puff('note', x + rand(-22, 22), y - 38, pick(HEART)); yield* wait(.38); }
@@ -253,7 +263,7 @@ const Home = (() => {
     guitar: { name: '吉他', hit: [170, 46, 190, 82], *duo() { yield* go(P[0], 190, 90, 'u'); yield* goBoth(P[0], 186, 110, 'd', P[1], 206, 116, 'l'); P[0].guitar = true; const L = talk(next('guitar'), 1); L.next(); const N = ['C5', 'E5', 'G5', 'A5', 'G5', 'E5', 'F5', 'D5']; let i = 0, t = 0, end = false; while (!end || i < 22) { const dt = yield; t += dt; if (!end) end = L.next(dt).done; if (t > .34) { t = 0; Music.blip(N[i++ % 8], .1); puff('note', P[0].x + rand(-10, 10), P[0].y - 38, pick(HEART)); } } P[0].guitar = false; heart(196, 74, 7); yield* wait(.6); } },
     tv: { name: '一起唱歌', hit: [222, 38, 274, 80], *duo() { yield* goBoth(P[0], 236, 106, 'd', P[1], 260, 106, 'd'); tv = 2; P[0].mic = P[1].mic = true; Music.play('sweet'); const L = talk(next('sing'), .8); L.next(); let end = false; for (let i = 0, t = 0; i < 16 || !end;) { const dt = yield; t += dt; if (!end) end = L.next(dt).done; if (t > .45) { t = 0; i++; P[i % 2].hop = 1; puff('note', rand(226, 270), 68, pick(HEART)); } } P[0].z = P[1].z = 0; tv = 0; heart(248, 68, 6); Music.play('love'); } },
     sofa: { name: '沙發', hit: [218, 118, 278, 150], *duo() { yield* goBoth(P[0], 238, 122, 'u', P[1], 258, 122, 'u'); seated(P[0], 239, 140, 'u'); seated(P[1], 257, 140, 'u'); tv = 1; yield* wait(1.5); yield* talk(next('movie'), .8); yield* slide(P[1], 252, 140, .5); heart(246, 98, 4); yield* wait(3); tv = 0; seated(P[0], 238, 122, 'd'); seated(P[1], 258, 122, 'd'); } },
-    xtree: { name: '聖誕樹', hit: [293, 54, 319, 98], *duo() { yield* goBoth(P[0], 288, 104, 'r', P[1], 306, 108, 'u'); yield* talk(next('xmas')); for (let i = 0; i < 5; i++) { puff('star', rand(296, 316), rand(60, 88), '#ffd76a'); Music.blip(pick(['E5', 'G5', 'C6']), .06); yield* wait(.25); } } },
+    xtree: { get name() { return { xtree: '聖誕樹', vase: '花瓶', gifts: '禮物', n100: '第 100 天', rosebig: '玫瑰花', orange: '金桔', zong: '粽子', bamboo: '許願竹', rabbit: '兔子燈', pumpkins: '南瓜燈' }[corner()]; }, hit: [293, 54, 319, 98], *duo() { yield* goBoth(P[0], 288, 104, 'r', P[1], 306, 108, 'u'); yield* talk(next(fest.key && HOME_TALK['f_' + fest.key] ? 'f_' + fest.key : corner() === 'xtree' ? 'xmas' : 'flower')); for (let i = 0; i < 5; i++) { puff('star', rand(296, 316), rand(60, 88), '#ffd76a'); Music.blip(pick(['E5', 'G5', 'C6']), .06); yield* wait(.25); } } },
     window: { name: '窗戶', hit: [0, 0, 0, 0], *solo(p, at) { yield* go(p, at + 11, 88, 'u'); const now = hour() === 'day' ? 'dusk' : clock >= 17 && clock < 19 ? 'night' : 'day'; clock = { day: 7, dusk: 17.6, night: 20.5 }[now]; Music.blip('G5'); yield* wait(.5); yield* talk([(p.who ? '她：' : '他：') + { day: '天亮了，太陽好大', dusk: '夕陽好漂亮', night: '月亮出來了' }[now]]); } },
     stove: { name: '廚房', hit: [332, 42, 412, 82], *duo() { yield* goBoth(P[0], 356, 90, 'u', P[1], 380, 90, 'u'); const L = talk(next('cook'), .4); let t = 0, n = 0; for (const d of [L]) for (;;) { const dt = yield; t += dt; if (t > .3) { t = 0; n++; puff('steam', 385 + rand(-3, 3), 50, '#fff'); } if (d.next(dt).done && n > 8) break; } dish = 1 + Math.floor(Math.random() * 3); Music.blip('C6'); yield* SPOTS.table.duo(); } },
     fridge: { name: '冰箱', hit: [414, 30, 442, 82], *duo() { yield* goBoth(P[1], 428, 90, 'u', P[0], 408, 96, 'r'); yield* wait(.5); yield* talk(next('fridge')); } },
@@ -297,6 +307,7 @@ const Home = (() => {
   }
   function think(dt) {
     const free = P.every(p => (!p.job || p.job.who.length === 1 && !p.job.byUser) && p.hold <= 0 && !p.path || p.job?.who.length === 1 && !p.job.byUser);
+    if (free && festNews && !together && P[me].hold <= 0) { const k = festNews; festNews = ''; if (k === fest.key) { start(DUO.fest(P[0], P[1], k), [...P]); return; } }
     if (free && news && !together && P[me].hold <= 0) { const k = news; news = null; start(DUO.sky(P[0], P[1], k), [...P]); return; }
     if (free && P[me].hold <= 0 && (duoIn -= dt) < 0) {
       const r = Math.random(), k = r < .2 ? 'hug' : r < .37 ? 'kiss' : r < .64 ? 'chat' : r < .7 ? 'pat' : r < .75 ? 'forehead' : r < .78 ? 'lift' : r < .82 ? 'dance' : null;
@@ -393,8 +404,9 @@ const Home = (() => {
     if (k === 'bed') { if (P.some(p => p.bed)) { P.forEach(p => p.bed && person(p)); c.drawImage(A.bed, 0, 32, 56, 36, x, y - 36, 56, 36); } }
     if (k === 'lamp' && !lampOn) R('#a3927a', x + 3, y - 25, 8, 7);
     if (k === 'tv' && tv) { const a = Math.floor(t * 2); if (tv === 2) { R('#5a3f8f', x + 7, y - 36, 38, 21); for (let i = 0; i < 4; i++) Pixel.note(c, x + 11 + i * 9, y - 30 + (a + i) % 3 * 2, HEART[(i + a) % 3]); R('#fff6e6', x + 12, y - 18, 28, 1); R('#ec7f6c', x + 12, y - 18, t * 9 % 28, 1); } else { R(['#6fa8d8', '#e8a27c', '#7a6bb0'][Math.floor(t / 3) % 3], x + 7, y - 36, 38, 21); R('#7fbb75', x + 7, y - 21, 38, 6); R('#fff6d8', x + 34, y - 33, 5, 5); Pixel.heart(c, x + 20, y - 30 + a % 2, '#fff6e6'); } }
-    if (k === 'xtree') [[8, 14], [17, 13], [12, 20], [6, 24], [19, 23], [10, 29], [17, 30], [3, 31], [22, 31]].forEach(([a, b], i) => R((i + Math.floor(t * 2)) % 3 ? ['#d95f50', '#ffd76a', '#8fb4ff'][i % 3] : '#fff6d8', x + a, y - 42 + b, 2, 2));
-    if (k === 'table' && dish) { for (const a of [5, 29]) { R('#fffaf0', x + a, y - 22, 9, 5); R(['#e8a27c', '#ffd58a', '#8cc46f'][dish - 1], x + a + 2, y - 23, 5, 4); } R('#d95f50', x + 19, y - 24, 4, 5); if (Math.floor(t * 2) % 2) R('#ffffffaa', x + 9, y - 28, 1, 3); else R('#ffffffaa', x + 33, y - 28, 1, 3); }
+    if (k === 'xtree' && corner() === 'xtree') [[8, 14], [17, 13], [12, 20], [6, 24], [19, 23], [10, 29], [17, 30], [3, 31], [22, 31]].forEach(([a, b], i) => R((i + Math.floor(t * 2)) % 3 ? ['#d95f50', '#ffd76a', '#8fb4ff'][i % 3] : '#fff6d8', x + a, y - 42 + b, 2, 2));
+    if (k === 'table' && dish) { for (const a of [5, 29]) { R('#fffaf0', x + a, y - 22, 9, 5); R(['#e8a27c', '#ffd58a', '#8cc46f'][dish - 1], x + a + 2, y - 23, 5, 4); } if (!fest.cake) R('#d95f50', x + 19, y - 24, 4, 5); if (Math.floor(t * 2) % 2) R('#ffffffaa', x + 9, y - 28, 1, 3); else R('#ffffffaa', x + 33, y - 28, 1, 3); }
+    if (k === 'table' && fest.cake) A.cake(R, x + 12, y - 17, t);
     if (k === 'swing') { const s = P.some(p => p.swing) ? Math.sin(t * 2.2) * 1.5 : 0; for (const a of [7, 48]) R('#8a8496', x + a, y - 41, 1, 24 + s); R(INK, x + 5, y - 18 + s, 46, 7); R('#d99a62', x + 6, y - 17 + s, 44, 5); }
     if (k === 'logs' && (fire || darkness > .5) && wx.rain < .4) for (const [a, w, q, h] of [[4, 14, '#ec7f4c', 13], [6, 10, '#ffb04a', 10], [8, 6, '#fff0a0', 6]]) for (let i = 0; i < w; i += 2) { const z = Math.round(h * (1 - Math.abs(i / w - .45)) * (.75 + Math.sin(t * 9 + i * 1.7) * .25)); R(q, x + a + i, y - 6 - z, 2, z); }
   }
@@ -412,12 +424,20 @@ const Home = (() => {
   /* 上面的時鐘和天氣圖示 */
   const skyI = $('#homeSkyI'), SUN = (r, q = '#ffc94a') => { oval(r, q, 9, 8, 4, 4); for (const [x, y] of [[8, 0], [8, 14], [1, 7], [15, 7], [3, 2], [13, 2], [3, 12], [13, 12]]) r(q, x, y, 2, 2); }, CLOUD = (r, q = '#a9b8c8') => { oval(r, q, 6, 7, 4, 3); oval(r, q, 11, 6, 5, 4); r(q, 2, 7, 15, 4); };
   const ICON = { sun: r => { if (hour() === 'night') { oval(r, '#f0b838', 9, 8, 6, 6); oval(r, '#fffaf0', 12, 6, 5, 5); } else SUN(r, hour() === 'dusk' ? '#ee8b58' : undefined); }, cloud: r => CLOUD(r), rain: r => { CLOUD(r); for (const x of [4, 9, 14]) r('#5f86d8', x, 12, 1, 3); }, snow: r => { CLOUD(r, '#b9c9dc'); for (const [x, y] of [[4, 12], [9, 14], [13, 12]]) r('#6fa0e0', x, y, 2, 2); }, wind: r => { r('#7fa8b8', 2, 4, 11, 2); r('#7fa8b8', 12, 2, 2, 3); r('#7fa8b8', 4, 8, 13, 2); r('#7fa8b8', 1, 12, 9, 2); r('#8cc46f', 13, 12, 3, 2); }, bow: r => ['#ec7f6c', '#ffc94a', '#8cc46f', '#7fb0ee'].forEach((q, i) => { for (let a = 0; a <= 40; a++) { const t = a / 40 * Math.PI; r(q, Math.round(9 - Math.cos(t) * (8 - i * 1.4)), Math.round(13 - Math.sin(t) * (10 - i * 1.6)), 1, 1); } }) };
-  let shown = '';
   function face() {
     const m = Math.floor(clock * 60), t = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; $('#homeTime').textContent = t;
-    const k = sky + hour(); if (k === shown) return; shown = k; const q = skyI.getContext('2d'); q.clearRect(0, 0, 19, 17); ICON[sky]((z, x, y, w, h) => box(q, z, x, y, w, h)); $('#homeSky').setAttribute('aria-label', `現在天氣：${SKIES[sky]}，按一下換天氣`);
+    const k = sky + hour(); if (k === shown) return; shown = k; $('#homeDate').textContent = fest.name ? `${date.getMonth() + 1}/${date.getDate()} ${fest.name}` : HomeDate.text(date); const q = skyI.getContext('2d'); q.clearRect(0, 0, 19, 17); ICON[sky]((z, x, y, w, h) => box(q, z, x, y, w, h)); $('#homeSky').setAttribute('aria-label', `現在天氣：${SKIES[sky]}，按一下換天氣`);
   }
   $('#homeSky').onclick = () => { const l = Object.keys(SKIES); setSky(l[(l.indexOf(sky) + 1) % l.length]); Music.blip('G5', .08); tell({ sun: '出太陽了', cloud: '雲變多了', rain: '下雨了', snow: '下雪了', wind: '起風了', bow: '出彩虹了' }[sky]); };
+
+  /* 月曆：看日期、回到過過的節日，最多只到今天 */
+  const cal = $('#homeCal'), jump = (d, h) => { setDate(d); if (h.at) clock = h.at; else clock = 9; if (fest.key && HOME_TALK['f_' + fest.key]) festNews = fest.key; P.forEach(p => { if (!p.job?.byUser) stop(p); p.hold = 0; p.path = null; }); cal.close(); };
+  function openCal() {
+    $('#calDate').textContent = `${date.getFullYear()} 年 ${HomeDate.text(date)}`; const n = HomeDate.count(date); $('#calNote').textContent = [fest.name, n > 0 && fest.key !== 'hundred' ? `在一起第 ${n} 天` : ''].filter(Boolean).join('・');
+    $('#calList').replaceChildren(...HomeDate.past().map(([d, h]) => { const b = document.createElement('button'), s = document.createElement('span'); b.type = 'button'; b.setAttribute('aria-pressed', +d === +date); s.textContent = `${d.getFullYear() === HomeDate.today().getFullYear() ? '' : d.getFullYear() + '/'}${d.getMonth() + 1}/${d.getDate()}`; b.append(h.name, s); b.onclick = () => jump(d, h); return b; }));
+    $('#calPrev').disabled = date <= HomeDate.first; $('#calNext').disabled = date >= HomeDate.today(); cal.showModal(); $('#calList').scrollTop = 0;
+  }
+  $('#homeDate').onclick = openCal; $('#calClose').onclick = () => cal.close(); $('#calToday').onclick = () => jump(HomeDate.today(), {}); $('#calPrev').onclick = () => jump(HomeDate.add(date, -1), {}); $('#calNext').onclick = () => jump(HomeDate.add(date, 1), {}); cal.addEventListener('click', e => { if (e.target === cal) cal.close(); });
 
   function draw() {
     face();
@@ -432,11 +452,17 @@ const Home = (() => {
     c.restore(); }
     const mode = hour(), glass = { day: ['#9fd4f0', '#d8f0f4'], dusk: ['#ee8b78', '#ffd07f'], night: ['#1c2650', '#3a4680'] }[mode].map((q, i) => wx.cloud > .4 ? mode === 'night' ? ['#232a44', '#3b4460'][i] : ['#8fa0b2', '#b9c4cc'][i] : q);
     for (const [x, y] of WINDOWS) { R(INK, x, y, 24, 20); R('#fffaf0', x + 1, y + 1, 22, 18); R(glass[0], x + 3, y + 3, 18, 14); R(glass[1], x + 3, y + 11, 18, 6); if (wx.bow > .5) ['#ec7f6c', '#ffd58a', '#8cc46f', '#8fb4ff'].forEach((q, i) => R(q, x + 3, y + 6 + i, 18, 1)); if (wx.cloud > .4) { if (sky !== 'cloud') for (let i = 0; i < 5; i++) R(sky === 'snow' ? '#fff' : '#dcebfa', x + 4 + i * 4, y + 3 + Math.floor(T * (sky === 'snow' ? 6 : 26) + i * 5) % (sky === 'snow' ? 13 : 11), 1, sky === 'snow' ? 1 : 3); } else if (mode === 'night') { R('#fff0b8', x + 14, y + 5, 4, 4); R('#fff', x + 6, y + 6, 1, 1); R('#fff', x + 9, y + 10, 1, 1); } else R('#fff3b0', x + 14, y + (mode === 'day' ? 5 : 10), 4, 4); R('#fffaf0', x + 11, y + 2, 2, 16); R('#e59a86', x - 1, y - 1, 5, 16); R('#e59a86', x + 20, y - 1, 5, 16); R('#c98d6b', x - 2, y - 2, 28, 2); }
+    if (fest.flags) A.flags(R, fest.flags); if (fest.hang) A.hang(R, fest.hang, T);
+    if (fest.key === 'moon' && mode === 'night' && wx.cloud < .5) { oval(R, '#ffe9a0', 392, 332, 11, 9); oval(R, '#fff6d0', 390, 330, 7, 5); }   // 池塘裡的滿月
     R(INK, 243, 27, 12, 12); R('#fffaf0', 244, 28, 10, 10); for (const [a, l, q] of [[clock / 12, 2.6, INK], [clock, 4, '#d95f50']]) for (let i = 0; i <= l; i++) R(q, Math.round(248.5 + Math.sin(a * Math.PI * 2) * i), Math.round(32.5 - Math.cos(a * Math.PI * 2) * i), 1, 1);
     // 池塘裡的魚和水光
     for (let i = 0; i < 4; i++) { const a = T * (.3 + i * .05) + i * 1.7, x = Math.round(394 + Math.cos(a) * (18 + i * 5)), y = Math.round(332 + Math.sin(a) * (7 + i * 2)), l = Math.sin(a) > 0 ? 1 : -1; R(['#f0904a', '#fff6e6', '#ec7f6c', '#ffd58a'][i], x - 2, y, 5, 2); R('#fff6e6', x + l * -4 + (l < 0 ? 1 : 0), y, 2, 2); } for (let i = 0; i < 5; i++) if (Math.floor(T * 1.5 + i * 2) % 3) R('#c4e6f4', 366 + i * 13, 324 + i * 7 % 17, 5, 1);
-    const list = [...F.map(f => [f.y, () => { if (f.k === 'swing') { live(f); c.drawImage(f.img, f.x, f.y - f.img.height); if (wx.frost > .05) { c.globalAlpha = wx.frost; R('#ffffff', f.x + 1, f.y - 46, 54, 2); c.globalAlpha = 1; } } else { if (f.k !== 'guitar' || !P[0].guitar) c.drawImage(f.img, f.x, f.y - f.img.height); live(f); if (wx.frost > .05 && f.y > 203 && f.k !== 'logs') { c.globalAlpha = wx.frost; c.drawImage(snowTop(f.k), f.x, f.y - f.img.height); c.globalAlpha = 1; } } }]), ...P.filter(p => !p.bed).map(p => [p.y + (p.chair ? 12 : p.onBed ? 15 : p.swing ? 5 : p.sit && p.y < 200 ? 3 : 0) + p.who * .1, () => person(p)]), ...PETS.map(q => [q.y, () => pet(q)])];
+    const list = [...F.map(f => [f.y, () => { if (f.k === 'swing') { live(f); c.drawImage(f.img, f.x, f.y - f.img.height); if (wx.frost > .05) { c.globalAlpha = wx.frost; R('#ffffff', f.x + 1, f.y - 46, 54, 2); c.globalAlpha = 1; } } else { const img = f.k === 'xtree' ? A[corner()] : f.img; if (f.k !== 'guitar' || !P[0].guitar) c.drawImage(img, f.x, f.y - img.height); live(f); if (wx.frost > .05 && f.y > 203 && f.k !== 'logs') { c.globalAlpha = wx.frost; c.drawImage(snowTop(f.k), f.x, f.y - f.img.height); c.globalAlpha = 1; } } }]), ...P.filter(p => !p.bed).map(p => [p.y + (p.chair ? 12 : p.onBed ? 15 : p.swing ? 5 : p.sit && p.y < 200 ? 3 : 0) + p.who * .1, () => person(p)]), ...PETS.map(q => [q.y, () => pet(q)])];
     if (P.some(p => (p.hug || p.pat) && !p.path)) list.push([Math.max(P[0].y, P[1].y) + (P[0].onBed ? 15.5 : .5), arms]);
+    // 節日的東西：門口兩邊、院子、氣球
+    if (fest.door) for (const x of [227, 271]) list.push([214, () => { const i = A[fest.door]; c.drawImage(i, x - i.width / 2, 214 - i.height); }]);
+    if (fest.yard) { const i = A[fest.yard]; if (fest.yard === 'arch') { list.push([292, () => c.drawImage(i, 223, 292 - i.height)]); } else list.push([306, () => { c.fillStyle = 'rgba(40,24,40,.2)'; c.fillRect(300, 304, 20, 3); c.drawImage(i, 297, 306 - i.height + (fest.yard === 'ghost' ? Math.round(Math.sin(T * 2) * 2) - 4 : 0)); }]); }
+    if (fest.balloon) [[212, 104], [286, 108], [346, 128], [440, 128], [112, 92], [118, 95]].forEach(([x, y], i) => list.push([y, () => A.balloon(R, x, y, fest.balloon[i % fest.balloon.length], T, i)]));
     // 在院子淋到雨就撐傘，靠近時一起撐一把
     if (wx.rain > .25) { const out = P.filter(p => p.y > 203 && !p.bed), up = (x, y) => list.push([y + .7, () => Pixel.umbrella(c, Math.round(x), Math.round(y) - 45, lim(wx.rain * 1.5, 0, 1))]); if (out.length === 2 && Math.abs(P[0].x - P[1].x) < 32 && Math.abs(P[0].y - P[1].y) < 14) up((P[0].x + P[1].x) / 2, Math.max(P[0].y, P[1].y)); else out.forEach(p => up(p.x, p.y)); }
     list.sort((a, b) => a[0] - b[0]).forEach(l => l[1]());
@@ -446,7 +472,7 @@ const Home = (() => {
     { const m3 = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), k = darkness, day = [255, 255, 255], warm = [246, 194, 172], blue = [161, 166, 215], g = 1 - wx.cloud * .17, q = (k < .5 ? m3(day, warm, k * 2) : m3(warm, blue, k * 2 - 1)).map((v, i) => Math.round(v * (i === 2 ? (1 + g) / 2 : g)));
       if (k > .01 || wx.cloud > .02) { c.globalCompositeOperation = 'multiply'; R(`rgb(${q})`, ox, oy, VW + 1, VH + 1); c.globalCompositeOperation = 'source-over'; } }
     if (darkness > .02) {      c.globalCompositeOperation = 'screen'; const glow = (x, y, r, q) => { for (let i = 1; i <= 4; i++) { c.globalAlpha = .13 * darkness; oval((z, a, b, w, h) => R(z, a, b, w, h), q, x, y, Math.round(r * i / 4), Math.round(r * i / 5)); } c.globalAlpha = 1; };
-      if (lampOn) glow(101, 62, 52, '#c98a3c'); glow(249, 96, 74, '#b87a3a'); glow(392, 100, 62, '#b88a4a'); glow(306, 80, 24, '#b86a4a'); if (wx.rain < .4) glow(150, 356, 46 + Math.round(Math.sin(T * 7)), '#d0702c');
+      if (lampOn) glow(101, 62, 52, '#c98a3c'); glow(249, 96, 74, '#b87a3a'); glow(392, 100, 62, '#b88a4a'); if (fest.key === 'moon' && wx.cloud < .5) glow(391, 331, 24, '#c8a850'); if (corner() === 'xtree') glow(306, 80, 24, '#b86a4a'); if (fest.hang === 'lantern' || fest.door === 'pumpkin') { glow(227, 206, 20, '#c8642c'); glow(271, 206, 20, '#c8642c'); } if (wx.rain < .4) glow(150, 356, 46 + Math.round(Math.sin(T * 7)), '#d0702c');
       c.globalCompositeOperation = 'source-over'; if (mode === 'night' && wx.rain + wx.snow < .4) for (let i = 0; i < 12; i++) { const a = Math.sin(T * 1.3 + i * 2.1); if (a > 0) { c.globalAlpha = a; R('#f4ff9a', Math.round(40 + i * 36 + Math.sin(T * .5 + i) * 14), Math.round(250 + i * 47 % 120 + Math.cos(T * .6 + i) * 9), 2, 2); } } c.globalAlpha = 1;
     }
     for (const f of fx) {
@@ -464,6 +490,7 @@ const Home = (() => {
   function size() { const w = dlg.clientWidth, h = dlg.clientHeight; Z = w < 760 || h < 520 ? 2 : 3; VW = Math.ceil(w / Z); VH = Math.ceil(h / Z); cv.width = VW * 2; cv.height = VH * 2; cv.style.width = VW * Z + 'px'; cv.style.height = VH * Z + 'px'; }
   function loop(now) {
     if (!on) return; raf = requestAnimationFrame(loop); let rest = Math.min(.3, (now - last) / 1000 || 0); last = now;
+    if (cal.open) rest = 0;   // 看月曆時時間先停
     while (rest > 0) { const dt = Math.min(.05, rest); rest -= dt; step(dt); }
     if (now - drawn > 28) { drawn = now; draw(); }
   }
@@ -489,7 +516,7 @@ const Home = (() => {
   dlg.addEventListener('contextmenu', e => e.preventDefault());
   const KEY = { w: 'ArrowUp', a: 'ArrowLeft', s: 'ArrowDown', d: 'ArrowRight' };
   dlg.addEventListener('keydown', e => {
-    if (!on) return; const k = KEY[e.key.toLowerCase()] || e.key; if (/^Arrow/.test(k)) { e.preventDefault(); keys[k] = 1; return; }
+    if (!on || cal.open) return; const k = KEY[e.key.toLowerCase()] || e.key; if (/^Arrow/.test(k)) { e.preventDefault(); keys[k] = 1; return; }
     if ((k === 'Enter' || k === ' ') && !e.target.closest('button')) {   // 對最近的東西按 Enter
       e.preventDefault(); const p = P[me]; let best = null, d = 34;
       const near = (n, x, y) => { const q = Math.hypot(x - p.x, y - p.y); if (q < d) { d = q; best = n; } };
@@ -511,5 +538,5 @@ const Home = (() => {
     back = done; on = true; news = null; shown = ''; fx = []; P.forEach(p => { stop(p); calmDown(p); p.hold = 0; }); P[0].x = 236; P[1].x = 262; P[0].y = P[1].y = 172; P[0].dir = P[1].dir = 'd'; camX = 249; camY = 150; duoIn = 5;
     dlg.showModal(); size(); label(); count(); cv.focus({ preventScroll: true }); tell('點地板走過去，點家具一起玩'); start(talk(['她：我們回家了', '他：歡迎回家，北鼻']), P); last = performance.now(); raf = requestAnimationFrame(loop);
   }
-  return { open, get on() { return on; }, debug: { P, PETS, SPOTS, DUO, step, draw, use, act, start, route, solid, cell, wx, setSky, get clock() { return clock; }, get sky() { return sky; }, set time(v) { clock = { day: 12, dusk: 18, night: 22 }[v] ?? v; darkness = nightAt(clock); }, view, look } };
+  return { open, get on() { return on; }, debug: { P, PETS, SPOTS, DUO, step, draw, use, act, start, route, solid, cell, wx, setSky, setDate, firework, get date() { return date; }, get fest() { return fest; }, get clock() { return clock; }, get sky() { return sky; }, set time(v) { clock = { day: 12, dusk: 18, night: 22 }[v] ?? v; darkness = nightAt(clock); }, view, look } };
 })();
