@@ -28,6 +28,7 @@ const scenes = CHAPTERS.map((c, k) => {
     const dl = el('a', 'px', '下載影片'); dl.id = 'dl';
     const row = el('div', 'btns'); row.append(again, dl);
     if (MAIL_ENDPOINT) { const w = el('button', 'px', '留言給誠'); w.type = 'button'; w.id = 'write'; row.append(w); }
+    const home = el('button', 'px', '去我們的家'); home.type = 'button'; home.id = 'endHome'; row.append(home);
     s.append(p, row);
   } else if (c.type === 'letter') {
     // 卡片先收在信封裡，點愛心封蠟才打開（自動播放會自己開）
@@ -129,6 +130,7 @@ function enter(i) {
   if (i === LAST && started && !called) curtainCall();
   const quiet = i === LAST && show;
   if (!quiet) scenes[i].classList.add('on');
+  if (i === LAST && started && !quiet) unlockHome(true);
   if (started) { Music.play(c.song || 'love'); dropCake(!!c.cake); }
   Closet.collect(c.wear);
   const game = $('#play'); game.hidden = !c.game || !started; if (c.game) game.lastElementChild.textContent = GAMES[c.game][0];
@@ -156,7 +158,7 @@ function stepShow(dt) {
   if (line !== show.line) { show.line = line; credit.hidden = !line; if (line) { credit.children[0].textContent = line[1]; credit.children[1].textContent = line[2]; credit.className = ''; void credit.offsetWidth; credit.className = 'in'; } }
   if (t >= AT.close) $('#skipStage').hidden = true;
   Stage.draw(stageC, t);
-  if (past(AT.reveal + .5)) { scenes[LAST].classList.add('on'); Music.chime(); }
+  if (past(AT.reveal + .5)) { scenes[LAST].classList.add('on'); unlockHome(true); Music.chime(); }
   if (t >= AT.end) { show = null; stage.hidden = true; story.inert = false; $('#world').inert = false; say(CHAPTERS[LAST].bubble); walker.jump = 1; burst(14); }
 }
 $('#skipStage').onclick = () => { if (show) show.t = Math.max(show.t, Stage.AT.close); };
@@ -242,6 +244,14 @@ $('#play').onclick = () => {
   });
 };
 $('#wardrobe').onclick = () => { const was = auto.on; setAuto(false); Closet.open(CHAPTERS[Math.max(0, cur)].wear); $('#closet').addEventListener('close', () => { if (was) setAuto(true); }, { once: true }); };
+/* 我們的家：從開頭或下面的小房子進去；離開後音樂換回那一頁的曲子 */
+function goHome() {
+  const was = auto.on; setAuto(false); if (!started) Music.start(); Music.play('love');
+  Home.open(() => { if (started) Music.play(CHAPTERS[Math.max(0, cur)].song || 'love'); if (was) setAuto(true); });
+}
+$('#goHome').onclick = $('#startHome').onclick = $('#endHome').onclick = goHome;
+/* 看完一次回憶（走到最後一頁）才會出現家的按鈕，記在這台裝置裡 */
+function unlockHome(save) { if (save) store.set('seenStory', '1'); if (store.get('seenStory') || save) $('#goHome').hidden = $('#startHome').hidden = false; }
 // 自己搭配時每一頁都可能戴帽子，對話框的位置要跟著留高
 const HAIR = k => k === 'xmas' ? 2 : HATS.includes(k) ? 1 : 0;
 const hatOf = wear => Closet.by ? Math.max(HAIR(Closet.by[1]), Math.min(1, HAIR(Closet.by[0]))) : HAIR(wear);
@@ -360,7 +370,7 @@ function drawWalk(t, pal, deco) {
 /* ───────── 主迴圈 ───────── */
 let shiftAt = 0, flying = false, last = 0, lastDraw = 0, T = 0;
 function frame(now) {
-  if (Games.on) { last = shiftAt = now; requestAnimationFrame(frame); return; }   // 玩小遊戲時故事先停住
+  if (Games.on || Home.on) { last = shiftAt = now; requestAnimationFrame(frame); return; }   // 玩小遊戲時故事先停住
   const dt = Math.min(.3, (now - last) / 1000 || 0); last = now; T += dt;
   if (tween) {
     tween.t = Math.min(1, tween.t + dt / tween.d);
@@ -684,6 +694,7 @@ const pickVideo = () => { const v = narrow.matches ? 'portrait' : 'landscape'; $
 narrow.addEventListener('change', pickVideo); pickVideo();
 
 /* ───────── 啟動 ───────── */
+unlockHome();
 history.scrollRestoration = 'manual'; scrollTo(0, 0);
 const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('seen')), { rootMargin: '0px 0px -28% 0px' });
 document.querySelectorAll('.sheet p').forEach(p => io.observe(p));
