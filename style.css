@@ -181,7 +181,9 @@ h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 
 .end.on p span { animation: rise 1.2s calc(.5s + var(--i) * 1.3s) both; }
 
 /* 有戴帽子的站：對話框高一點，才不會蓋住頭頂 */
-.scene.hatty { --talk: 100px; } .scene.santa { --talk: 122px; }
+:root { --hat: 100px; --santa: 122px; --bare: 60px; }
+.scene.hatty, .all-hat .scene.scene { --talk: var(--hat); } .scene.santa, .all-santa .scene.scene { --talk: var(--santa); } .all-bare .scene.scene { --talk: var(--bare); }
+.all-santa .scene.scene.singing, .all-santa .scene.scene:has(.route) { --talk: var(--hat); }   /* 這兩種頁面內容多，留給照片 */
 .scene.flighty { --u: min(48vw, 60svh); }
 
 /* ── 下方的路 ── */
@@ -227,6 +229,34 @@ h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 
 }
 
 #flight { position: fixed; left: 0; top: 0; z-index: 11; pointer-events: none; }
+
+/* ── 小遊戲 ── */
+#play { position: fixed; z-index: 12; left: 18px; top: calc(16px + env(safe-area-inset-top)); display: flex; align-items: center; gap: 9px; animation: nudge 2.4s 1.2s infinite steps(2); }
+#play svg { width: 22px; height: 16px; }
+@keyframes nudge { 0%, 80%, 100% { translate: 0 0; } 85%, 95% { translate: 0 -4px; } }
+#game { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: var(--night); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overscroll-behavior: contain; }
+#gameSky, #gameC { position: absolute; left: 0; top: 0; } #gameSky { width: 100%; height: 100%; } #gameC { touch-action: none; outline: none; box-shadow: none; }
+#gameTop { position: absolute; left: 18px; right: 18px; top: calc(16px + env(safe-area-inset-top)); display: flex; align-items: center; gap: 18px; pointer-events: none; } #gameTop button { pointer-events: auto; flex: none; }
+#gameBar { position: relative; flex: 1; max-width: 420px; height: 16px; background: var(--paper); box-shadow: 0 -3px 0 var(--ink), 0 3px 0 var(--ink), -3px 0 0 var(--ink), 3px 0 0 var(--ink); margin-right: 12px; }
+#gameBar i { display: block; height: 100%; width: 0; background: var(--honey); box-shadow: inset 0 -4px 0 #d18a2e; } #gameBar b { position: absolute; right: -14px; top: -4px; width: 28px; height: 24px; margin: 0; }
+#gameHint { position: absolute; left: 0; right: 0; top: calc(78px + env(safe-area-inset-top)); text-align: center; font-family: var(--pixel); font-size: 20px; line-height: 1.5; color: #fff6e2; text-shadow: 0 2px 0 #33232f, 0 -2px 0 #33232f, 2px 0 0 #33232f, -2px 0 0 #33232f; padding: 0 20px; pointer-events: none; opacity: 0; }
+#gameHint.in { animation: tell 4.5s both; } @keyframes tell { 0% { opacity: 0; } 8%, 82% { opacity: 1; } 100% { opacity: 0; } }
+#gameEnd { position: absolute; left: 50%; top: 34%; width: min(340px, 100% - 44px); translate: -50% -50%; padding: 22px 20px 26px; text-align: center; background: var(--paper); box-shadow: 0 -4px 0 var(--ink), 0 4px 0 var(--ink), -4px 0 0 var(--ink), 4px 0 0 var(--ink); animation: rise .5s both; }
+#gameEnd h2 { font-size: 26px; margin: 0 0 6px; } #gameEnd p { margin-bottom: 18px; }
+
+/* ── 衣櫃 ── */
+#wardrobe { position: relative; } #wardrobe svg { width: 24px; height: 20px; margin: 0 -4px; }
+#wardrobe.new::after { content: attr(data-n); position: absolute; right: -10px; top: -12px; min-width: 22px; height: 22px; padding: 0 4px; font-size: 14px; line-height: 22px; text-align: center; color: #fff; background: var(--coral); box-shadow: 0 0 0 2px var(--ink); }
+#closet { width: min(520px, 100% - 24px); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 0; background: none; color: var(--ink); overflow: visible; }
+#closet::backdrop { background: rgba(24, 18, 40, .72); }
+#closet > div { display: flex; flex-direction: column; align-items: center; gap: 10px; max-height: calc(100dvh - 32px); padding: 16px 16px 20px; background: var(--paper); box-shadow: 0 -4px 0 var(--ink), 0 4px 0 var(--ink), -4px 0 0 var(--ink), 4px 0 0 var(--ink); }
+#closet h2 { margin: 0; font-size: 26px; } #closetN { font-size: 16px; line-height: 1.4; color: var(--soft); text-align: center; }
+#closetView { width: 240px; height: 200px; flex: none; margin-top: -26px; pointer-events: none; }
+.tabs { display: flex; gap: 14px; } .tabs [aria-pressed="true"] { background: var(--honey); box-shadow: 0 -3px 0 var(--ink), 0 3px 0 var(--ink), -3px 0 0 var(--ink), 3px 0 0 var(--ink), inset 0 -4px 0 #d18a2e; }
+#closetGrid { flex: 1; min-height: 120px; width: 100%; overflow: hidden auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; padding: 8px 4px; }
+#closetGrid button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0 6px; border: 0; background: var(--paper-2); font-family: var(--pixel); font-size: 14px; line-height: 1.3; touch-action: manipulation; }
+#closetGrid button[aria-pressed="true"] { background: #ffd58a; box-shadow: inset 0 0 0 3px var(--ink); } #closetGrid button:disabled { color: var(--soft); cursor: default; opacity: .7; }
+#closet .btns { margin-top: 6px; }
 
 /* ── 謝幕 ── */
 #stage { position: fixed; inset: 0; z-index: 25; overflow: hidden; touch-action: none; }
@@ -311,9 +341,11 @@ h1 { font-family: var(--pixel); font-weight: 400; font-size: clamp(44px, 10vw, 1
 
 @media (max-width: 760px) {
   #sound { top: calc(8px + env(safe-area-inset-top)); right: 10px; }
+  #play { top: calc(8px + env(safe-area-inset-top)); left: 10px; }
+  #controls .btns { gap: 12px; } #auto { min-width: 118px; }
   #sound:not(.open) #volume { display: none; }
   .scene.cakey { --u: min(74vw, 34svh); }
-  .scene.hatty { --talk: 86px; } .scene.santa { --talk: 98px; }
+  :root { --hat: 86px; --santa: 98px; }
   #cake { width: 165px; height: 145px; left: auto; right: 12px; margin: 0; }
   body { font-size: 17px; line-height: 1.7; }
   .scene, .scene:nth-child(even) { flex-direction: column; gap: 22px; padding-top: 34px; }
@@ -334,9 +366,10 @@ h1 { font-family: var(--pixel); font-weight: 400; font-size: clamp(44px, 10vw, 1
 }
 /* 矮的手機：對話框縮小一點，帽子和照片才都放得下 */
 @media (max-width: 760px) and (max-height: 720px) {
-  .scene.hatty { --talk: 68px; } .scene.santa { --talk: 82px; }
+  :root { --hat: 68px; --santa: 82px; }
   #bubble span { font-size: 16px; padding: 5px 12px; } #bubble.hat { margin-bottom: 29px; } #bubble.over { margin-bottom: 26px; } #bubble.santa { margin-bottom: 42px; }
 }
+@media (max-height: 740px) { #closetView { width: 168px; height: 140px; margin-top: -14px; } }
 @media (max-height: 620px) and (min-width: 761px) { :root { --people: 62px; --pad: 80px; } }
 
 @media (prefers-reduced-motion: reduce) {
