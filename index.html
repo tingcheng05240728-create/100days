@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&text=%F0%9F%AB%82&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="style.css?v=27">
 </head>
 <body class="locked">
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -31,6 +31,7 @@
       <button id="auto" class="px main" type="button" aria-pressed="false"><svg viewBox="0 0 7 7"><path class="play" d="M1 0h2v1h1v1h1v1h1v1H5v1H4v1H3v1H1z"/><path class="pause" d="M1 0h2v7H1zM4 0h2v7H4z"/></svg><span>自動播放</span></button>
       <button id="next" class="px" type="button" aria-label="下一段回憶"><svg viewBox="0 0 7 7"><path d="M2 0h1v1h1v1h1v1h1v1H5v1H4v1H3v1H2z"/></svg></button>
       <button id="wardrobe" class="px" type="button" aria-label="打開衣櫃"><svg viewBox="0 0 13 11"><path d="M3 0h2v1h3V0h2v1h2v1h1v3h-2V4h-1v7H3V4H2v1H0V2h1V1h2z"/></svg></button>
+      <button id="goHome" class="px" type="button" hidden aria-label="我們的家"><svg viewBox="0 0 11 10" aria-hidden="true"><path d="M5 0h1v1h1v1h1v1h1v1h1v1h1v1h-1v4H7V7H4v3H1V6H0V5h1V4h1V3h1V2h1V1h1z"/></svg></button>
     </div>
   </nav>
 </div>
@@ -61,6 +62,7 @@
     <div class="btns">
       <button id="startAuto" class="px main" type="button">自動播放回憶</button>
       <button id="startSelf" class="px" type="button">自己慢慢看</button>
+      <button id="startHome" class="px" type="button" hidden><svg viewBox="0 0 11 10" aria-hidden="true"><path d="M5 0h1v1h1v1h1v1h1v1h1v1h1v1h-1v4H7V7H4v3H1V6H0V5h1V4h1V3h1V2h1V1h1z"/></svg>我們的家</button>
     </div>
   </section>
   <section id="count" hidden>
@@ -102,6 +104,14 @@
   <div id="gameEnd" hidden><h2></h2><p></p><div class="btns"><button id="gameAgain" class="px" type="button">再玩一次</button><button class="px main" type="button">回到回憶</button></div></div>
 </dialog>
 
+<dialog id="home" aria-label="我們的家">
+  <canvas id="homeC" tabindex="-1" autofocus></canvas>
+  <div id="homeTop"><button id="homeLeave" class="px" type="button">離開</button><div><button id="homeSky" class="px" type="button"><canvas id="homeSkyI" width="19" height="17" aria-hidden="true"></canvas><span id="homeTime"></span></button><span id="homeN"></span></div><button id="homeWho" class="px main" type="button"></button></div>
+  <p id="homeHint" role="status"></p>
+  <div id="homeSay" hidden aria-live="polite"><span></span></div><span id="homeTag" hidden></span>
+  <div id="homeBar"><button class="px" type="button" data-act="hug">抱抱</button><button class="px" type="button" data-act="kiss">親親</button><button class="px" type="button" data-act="chat">聊天</button><button id="homeHand" class="px" type="button" aria-pressed="false">牽手</button></div>
+</dialog>
+
 <dialog id="closet" aria-labelledby="closetTitle"><div>
   <h2 id="closetTitle">我們的衣櫃</h2><p id="closetN"></p>
   <canvas id="closetView" width="240" height="200" aria-hidden="true"></canvas>
@@ -113,14 +123,16 @@
 <dialog id="box" aria-label="放大照片"><img alt=""><button class="px" type="button">關閉</button></dialog>
 
 <noscript>這個頁面需要開啟 JavaScript 才能播放回憶。</noscript>
-<script src="data.js?v=26"></script>
-<script src="sprites.js?v=26"></script>
-<script src="pixel.js?v=26"></script>
-<script src="room.js?v=26"></script>
-<script src="deco.js?v=26"></script>
-<script src="stage.js?v=26"></script>
-<script src="music.js?v=26"></script>
-<script src="games.js?v=26"></script>
-<script src="app.js?v=26"></script>
+<script src="data.js?v=27"></script>
+<script src="sprites.js?v=27"></script>
+<script src="pixel.js?v=27"></script>
+<script src="room.js?v=27"></script>
+<script src="deco.js?v=27"></script>
+<script src="stage.js?v=27"></script>
+<script src="music.js?v=27"></script>
+<script src="games.js?v=27"></script>
+<script src="home-talk.js?v=27"></script>
+<script src="home.js?v=27"></script>
+<script src="app.js?v=27"></script>
 </body>
 </html>
