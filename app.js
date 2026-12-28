@@ -42,15 +42,11 @@ const scenes = CHAPTERS.map((c, k) => {
     const reel = el('div', 'reel'), pool = [...new Set([...WALL_PICS.filter(n => n < 43 || n > 57), ...INTRO_PICS])].sort(() => Math.random() - .5);
     for (let r = 0; r < 4; r++) {
       const strip = el('div', 'strip'), run = el('div', 'run'), part = pool.slice(r * 18, r * 18 + 18);
-      // 重複幾次才夠長填滿螢幕，也能無縫循環；手機只要兩次，太長會吃光記憶體，照片就變空白
-      const copies = Math.max(screen.width, screen.height) < 1000 ? 2 : 4;
-      Array.from({ length: copies }, (_, i) => i).forEach(copy => part.forEach(n => {
+      part.forEach(n => {
         const f = el('button', 'frame'); f.type = 'button'; f.dataset.n = n;
-        const im = el('img'); im.src = src(n, 't/'); im.alt = copy ? '' : '底片裡的回憶照片'; im.decoding = 'async'; im.draggable = false;
-        if (copy) { f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); }
+        const im = el('img'); im.src = src(n, 't/'); im.alt = '底片裡的回憶照片'; im.decoding = 'sync'; im.draggable = false;
         f.append(im); run.append(f);
-      }));
-      run.style.setProperty('--d', [100, 130, 112, 145][r] * copies / 4 + 's');
+      });
       strip.append(run); reel.append(strip);
     }
     s.append(head, reel);
@@ -286,6 +282,7 @@ function resize() {
   hero.width = 208; hero.height = 88;
   const hs = Math.floor(Math.min(innerWidth * .9 / 104, innerHeight * .3 / 44)); hero.style.width = 104 * hs + 'px';
   if (show) sizeStage();
+  runs.forEach(r => { r.w = 0; });
   fit(); measure();
 }
 const xOf = p => pad + p / LAST * (VW - 2 * pad);
@@ -395,6 +392,7 @@ function frame(now) {
       if (!tween && (bubbleT -= dt) <= 0) bubble.classList.remove('show');
     }
     if (cur === LAST && !calm && Math.random() < dt * 1.6) burst(1);
+    if (!calm && Math.abs(cur - FILM) < 2) rollFilm(dt);
   }
   walker.jump = Math.max(0, walker.jump - dt * 1.6);
   hearts = hearts.filter(h => (h.y -= h.v * dt, h.l -= dt) > 0);
@@ -414,6 +412,26 @@ function frame(now) {
     else if (!$('#title').hidden) { const c = hero.getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 104, 44); Pixel.party(c, 52, 42, { walking: !calm, t: T }); Pixel.butterfly(c, 80, Math.round(13 + Math.sin(T * 2) * 3), '#5f86d8', Math.floor(T * 6) % 2); }
   }
   requestAnimationFrame(frame);
+}
+
+/* ───────── 底片捲動 ─────────
+   照片滑出畫面就接回另一端，所以畫面上永遠是底片的開頭那一段。
+   不用 CSS 動畫：iPhone 遇到很長、又從尾端開始播的底片會整條不畫 */
+const runs = [...document.querySelectorAll('.run')].map((n, i) => ({ n, x: 0, w: 0, v: [.36, -.28, .32, -.25][i] }));   // v：每秒幾張，負的往右
+const mouse = matchMedia('(hover: hover)');
+function rollFilm(dt) {
+  for (const r of runs) {
+    if (!r.w) {
+      const w = parseFloat(getComputedStyle(r.n.firstChild).width) + 8; if (!(w > 8)) continue;
+      r.w = w; const own = [...r.n.children], need = Math.ceil(r.n.parentNode.offsetWidth / w) + 2;   // 大螢幕不夠長就重複幾張
+      for (let i = own.length; i < need; i++) { const f = own[i % own.length].cloneNode(true); f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); r.n.append(f); }
+    }
+    if ( (mouse.matches && r.n.matches(':hover')) || r.n.querySelector(':focus-visible')) continue;
+    r.x -= r.v * r.w * dt;
+    while (r.x <= -r.w) { r.n.append(r.n.firstChild); r.x += r.w; }
+    while (r.x > 0) { r.n.prepend(r.n.lastChild); r.x -= r.w; }
+    r.n.style.transform = `translate3d(${r.x.toFixed(2)}px, 0, 0)`;
+  }
 }
 
 /* ───────── 照片牆 ───────── */
