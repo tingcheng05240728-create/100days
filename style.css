@@ -166,11 +166,7 @@ h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 
 .strip:nth-child(odd) { rotate: -.7deg; } .strip:nth-child(even) { rotate: .6deg; }
 .strip::before, .strip::after { content: ""; position: absolute; left: 0; right: 0; height: var(--hole); background: repeating-linear-gradient(90deg, transparent 0 var(--hole), #f8ead2 var(--hole) calc(var(--hole) * 2)); opacity: .85; }
 .strip::before { top: calc(var(--hole) / 2); } .strip::after { bottom: calc(var(--hole) / 2); }
-.run { display: flex; width: max-content; height: 100%; animation: reel var(--d) linear infinite paused; }
-.film.on .run { animation-play-state: running; }
-.strip:nth-child(even) .run { animation-direction: reverse; }
-.strip:hover .run, .strip:focus-within .run { animation-play-state: paused; }
-@keyframes reel { to { transform: translateX(-50%); } }
+.run { display: flex; width: max-content; height: 100%; will-change: transform; }
 .frame { height: 100%; aspect-ratio: 1.12; flex: none; padding: 0; margin-right: 8px; border: 0; background: #3a2c38; cursor: zoom-in; }
 .frame img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
 
@@ -374,5 +370,5 @@ h1 { font-family: var(--pixel); font-weight: 400; font-size: clamp(44px, 10vw, 1
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }
-  .run { animation: none !important; } .strip { overflow-x: auto; }
+  .strip { overflow-x: auto; }
 }
