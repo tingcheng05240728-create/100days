@@ -49,7 +49,7 @@ const Room = (() => {
     // 台下座位
     SEATS.forEach((bg, i) => {
       const x = 13 + i * 15, y = 116 - (Math.sin(t * 4.8 + i * 1.4) > .5 ? 1 : 0);
-      disc(c, x, y, 6, '#fff3ee'); disc(c, x, y, 5, bg); Pixel.face(c, i, x - 3, y - 2);
+      disc(c, x, y, 6, '#fff3ee'); disc(c, x, y, 5, bg); Pixel.face(c, i, x - 4, y - 4);
     });
     disc(c, 58, 116, 6, '#ec7f6c'); Pixel.heart(c, 55, 113 + (beat > .7 ? 1 : 0), '#fff6e6');
   }

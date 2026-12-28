@@ -1,38 +1,40 @@
 /* 角色的動作與天空。角色的像素圖在 sprites.js。 */
 const Pixel = (() => {
-  const { couples, solos, pets, shibas, faces } = Sprites;
-  // 角色的格子是場景的兩倍細，所以用一半的大小畫；from、rows 是只畫其中幾列
-  const draw = (c, s, x, y, from = 0, rows = s.height) => { c.imageSmoothingEnabled = false; c.drawImage(s, 0, from, s.width, rows, x, y + from / 2, s.width / 2, rows / 2); };
+  const { couples, solos, bows, pets, shibas, faces } = Sprites;
+  // 角色的格子是場景的兩倍細，所以用一半的大小畫。圖還在載入時先不畫，才不會閃過舊圖
+  const draw = (c, s, x, y) => { if (Sprites.loading) return; c.imageSmoothingEnabled = false; c.drawImage(s, x, y, s.width / 2, s.height / 2); };
+  // 圖比原本大時，保持左右置中、腳底對齊（w、h 是原本的大小）
+  const fit = (c, s, x, y, w, h) => draw(c, s, x - (s.width - w) / 4, y - (s.height - h) / 2);
+  const G = () => Sprites.gap || 0;   // 動物往外讓多少
   const half = v => Math.round(v * 2) / 2;
   const CH = 31;
 
   /* 歌房裡輪流唱：singer 0 是他、1 是她，沒唱的人跟著搖 */
-  function duo(c, x, y, singer, t) { for (const who of [1 - singer, singer]) { const on = who === singer; draw(c, solos[who][+on], x + (on ? 0 : half(Math.sin(t * 2.4))), y - (on && Math.sin(t * 4.8) > .2 ? 1 : 0)); } }
+  function duo(c, x, y, singer, t) { for (const who of [1 - singer, singer]) { const on = who === singer; fit(c, solos[who][+on], x + (on ? 0 : half(Math.sin(t * 2.4))), y - (on && Math.sin(t * 4.8) > .2 ? 1 : 0), 62, 62); } }
 
-  /* 謝幕用：who 0 是他、1 是她；bow 是頭往前低下幾格 */
-  function actor(c, who, f, x, y, bow) { const s = couples[who ? 3 : 4][f], neck = who ? 31 : 28; draw(c, s, x, y, neck, s.height - neck); draw(c, s, x + Math.round(bow / 2) / 2, y + bow, 0, neck); }
-  const petAt = (c, who, f, x, y) => draw(c, pets[who], Math.round(x), y - 3 - f * 2);
-  const shiba = (c, x, g, t) => draw(c, shibas[Math.floor(t * 4) % 2], x - 10, g - 14);
+  /* 謝幕用：who 0 是他、1 是她；f 是走路第幾格；bow 是鞠躬深度 0–5 */
+  function actor(c, who, f, x, y, bow) { const L = couples[who ? 3 : 4]; fit(c, bow ? bows[who][bow] : f && who && L[f + 4] || L[f], x, y, 62, 62); }
+  const petAt = (c, who, f, x, y) => fit(c, f && who && pets[who][f + 4] || pets[who][f], Math.round(x) - 1 + (who ? G() : -G()), y - 4, 36, 32);
+  const shiba = (c, x, g, t) => fit(c, shibas[Math.floor(t * 4) % 2], x - 10, g - 16, 42, 34);
   const face = (c, i, x, y) => draw(c, faces[i], x, y);
 
   /* 以 (cx, 地面y) 為中心畫出：老虎 — 情侶 — 小羊 */
   function party(c, cx, gy, o) {
-    const step = o.walking ? [1, 2][Math.floor(o.t * 5) % 2] : 0;
-    const bob = o.walking ? (step === 2 ? .5 : 0) : 0;
-    const skip = k => o.walking ? half(Math.abs(Math.sin(o.t * 6 + k)) * 3) : 0;   // 小動物一跳一跳跟著走
+    const step = o.walking ? 1 + Math.floor(o.t * 7) % 4 : 0, trot = o.walking ? 1 + Math.floor(o.t * 8) % 4 : 0;   // 四格一個循環
+    const bob = step && step % 2 === 0 ? .5 : 0;
     const hop = half(o.jump || 0);
     c.save(); c.translate(Math.round(cx), gy);
     if (o.flip) c.scale(-1, 1);
     c.fillStyle = 'rgba(40,24,40,.22)'; const he = o.look !== 3, she = o.look !== 4;
-    if (he) { c.fillRect(-13, 0, 13, 1); c.fillRect(-32, 0, 14, 1); } if (she) { c.fillRect(2, 0, 12, 1); c.fillRect(18, 0, 14, 1); }
-    draw(c, couples[o.look || 0][step], -15, -CH + 1 - bob - hop);
-    if (he) draw(c, pets[0], -33, -14 - skip(0) - half(hop * .6));
-    if (she) draw(c, pets[1], 17, -14 - skip(1.4) - half(hop * .8));
+    if (he) { c.fillRect(-13, 0, 13, 1); c.fillRect(-32 - G(), 0, 14, 1); } if (she) { c.fillRect(2, 0, 12, 1); c.fillRect(18 + G(), 0, 14, 1); }
+    fit(c, couples[o.look || 0][step], -15, -CH + 1 - bob - hop, 62, 62);
+    if (he) fit(c, pets[0][trot], -34 - G(), -15 - half(hop * .6), 36, 32);
+    if (she) fit(c, pets[1][trot], 16 + G(), -15 - half(hop * .8), 36, 32);
     c.restore();
   }
   // 兩個人一起撐的傘，a 是撐開的程度
   function umbrella(c, x, y, a) {
-    const w = Math.round(17 * a); if (w < 3) return;
+    const w = Math.round(25 * a); if (w < 3) return;
     c.fillStyle = '#33232f'; c.fillRect(x, y + 3, 1, 17); c.fillRect(x, y - 2, 1, 2);
     [[.35, 0], [.62, 1], [.82, 2], [.94, 3], [1, 4]].forEach(([k, j]) => { const q = Math.round(w * k); c.fillStyle = '#33232f'; c.fillRect(x - q - 1, y + j, q * 2 + 3, 1); c.fillStyle = '#ec7f6c'; c.fillRect(x - q, y + j, q * 2 + 1, 1); c.fillStyle = '#ffd9c9'; for (const s of [-.5, .5]) c.fillRect(Math.round(x + q * s) - 1, y + j, 3, 1); });
   }
@@ -46,6 +48,15 @@ const Pixel = (() => {
   function note(c, x, y, col) { c.fillStyle = col; c.fillRect(x + 2, y, 1, 5); c.fillRect(x, y + 4, 3, 2); c.fillRect(x + 3, y, 2, 1); c.fillRect(x + 4, y + 1, 1, 1); }
 
   const HEART = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'];
+  /* 小飛機：卡片虛線和天空用，和大飛機同一款 */
+  let JET;
+  const JETCOL = { K: '#48323e', R: '#f08076', r: '#cf5f5c', B: '#4a78c4', W: '#fffaf0', S: '#b9dcee', G: '#ffe2b8', g: '#f0c494' };
+  const JETMAP = ['.KKK...................', 'KRRRK......KKKKKK......', 'KRRRRK..KKKWWWWWWKK....', 'KRRRRRKKWWWWWWWKKKKK...', 'KSRRRRWWWWWWWWKBBBBKK..', 'KSWWWWWBBWWBBWKBBBBKRK.', '.KSWWWWBBWWBBWWKKKKWRRK', '.KSSWWWWWWWWWWWWWWWRRRK', '..KSSWWWWKKKKKKWWWWRRRK', '...KSSSWKGGgggKWWWSrrK.', '....KKSKGGgggKSSSSSrK..', '......KKGgggKSSSSKKK...', '......KGGggKKKKKK......', '......KGggK............', '.......KKK.............'];
+  function jet() {
+    const cv = Object.assign(document.createElement('canvas'), { width: 23, height: 15 }), c = cv.getContext('2d');
+    JETMAP.forEach((r, y) => [...r].forEach((k, x) => { if (JETCOL[k]) { c.fillStyle = JETCOL[k]; c.fillRect(x, y, 1, 1); } }));
+    return cv;
+  }
   const heart = (c, x, y, col, small) => {
     c.fillStyle = col;
     if (small) { c.fillRect(x, y, 2, 2); c.fillRect(x + 3, y, 2, 2); c.fillRect(x, y + 1, 5, 2); c.fillRect(x + 1, y + 3, 3, 1); c.fillRect(x + 2, y + 4, 1, 1); return; }
@@ -133,9 +144,7 @@ const Pixel = (() => {
       const u = (t * .045) % 1, X = Math.floor(u * (W + 60)) - 30, Y = Math.floor(H * .13 - Math.sin(u * Math.PI) * H * .07);
       c.globalAlpha = pal.plane; c.fillStyle = '#fff6e6';
       for (let i = 1; i < 12; i++) { const uu = u - i * 6 / (W + 60); c.fillRect(X - 6 - i * 6, Math.floor(H * .13 - Math.sin(uu * Math.PI) * H * .07) + 3, 3, 1); }
-      c.fillRect(X, Y + 1, 14, 4); c.fillRect(X + 14, Y + 2, 2, 3);
-      c.fillStyle = '#ec7f6c'; c.fillRect(X, Y - 2, 3, 3); c.fillRect(X + 5, Y + 4, 5, 2); c.fillRect(X + 4, Y + 6, 4, 2);
-      c.fillStyle = '#4b6fa8'; for (let i = 4; i < 13; i += 3) c.fillRect(X + i, Y + 2, 1, 1);
+      c.drawImage(JET ??= jet(), X - 4, Y - 4);
       c.globalAlpha = 1;
     }
     // 遠方的城市
@@ -165,5 +174,5 @@ const Pixel = (() => {
     fall(pal.w.petal, 26, (x, y, p) => { c.fillStyle = p > .5 ? '#f3a3b5' : '#fff3f0'; c.fillRect(Math.floor((x * W + t * (4 + p * 5) + Math.sin(t + p * 9) * 4) % W), Math.floor((y * H + t * (5 + p * 5)) % H), 2, p > .5 ? 1 : 2); });
     fall(pal.w.fly, 14, (x, y, p) => { c.fillStyle = `rgba(255,226,130,${.5 + .5 * Math.sin(t * 2 + p * 20)})`; c.fillRect(Math.floor(x * W + Math.sin(t * .5 + p * 9) * 8), Math.floor(H * (.55 + y * .3) + Math.cos(t * .7 + p * 7) * 5), 1, 1); });
   }
-  return { actor, pet: petAt, shiba, face, duo, party, umbrella, heart, butterfly, note, sky, blend, css, mix };
+  return { actor, pet: petAt, shiba, face, duo, party, umbrella, heart, butterfly, note, jet, sky, blend, css, mix };
 })();

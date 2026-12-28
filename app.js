@@ -1,6 +1,6 @@
 const $ = s => document.querySelector(s);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const src = n => `photos/p${String(n).padStart(3, '0')}.jpg`;
+const src = (n, dir = '') => `photos/${dir}p${String(n).padStart(3, '0')}.jpg`;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const LAST = CHAPTERS.length - 1;
@@ -26,7 +26,8 @@ const scenes = CHAPTERS.map((c, k) => {
     const dl = el('a', 'px', '下載影片'); dl.id = 'dl';
     const row = el('div', 'btns'); row.append(again, dl);
     if (MAIL_ENDPOINT) { const w = el('button', 'px', '留言給誠'); w.type = 'button'; w.id = 'write'; row.append(w); }
-    s.append(p, row);
+    const by = el('p', 'by'); by.innerHTML = '老虎、小羊：Pixel art by hoanglam.bk57 (<a href="https://simplepixelart.com" target="_blank" rel="noopener">simplepixelart.com</a>)，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>，有修改<br>人物、柴犬：PIPOYA';
+    s.append(p, row, by);
   } else if (c.type === 'letter') {
     // 卡片先收在信封裡，點愛心封蠟才打開（自動播放會自己開）
     const env = el('div', 'envbox');
@@ -41,13 +42,15 @@ const scenes = CHAPTERS.map((c, k) => {
     const reel = el('div', 'reel'), pool = [...new Set([...WALL_PICS.filter(n => n < 43 || n > 57), ...INTRO_PICS])].sort(() => Math.random() - .5);
     for (let r = 0; r < 4; r++) {
       const strip = el('div', 'strip'), run = el('div', 'run'), part = pool.slice(r * 18, r * 18 + 18);
-      run.style.setProperty('--d', [100, 130, 112, 145][r] + 's');
-      [0, 1, 2, 3].forEach(copy => part.forEach(n => {      // 重複四次：夠長填滿寬螢幕，也能無縫循環
+      // 重複幾次才夠長填滿螢幕，也能無縫循環；手機只要兩次，太長會吃光記憶體，照片就變空白
+      const copies = Math.max(screen.width, screen.height) < 1000 ? 2 : 4;
+      Array.from({ length: copies }, (_, i) => i).forEach(copy => part.forEach(n => {
         const f = el('button', 'frame'); f.type = 'button'; f.dataset.n = n;
-        const im = el('img'); im.src = src(n); im.alt = copy ? '' : '底片裡的回憶照片'; im.decoding = 'async'; im.draggable = false;
+        const im = el('img'); im.src = src(n, 't/'); im.alt = copy ? '' : '底片裡的回憶照片'; im.decoding = 'async'; im.draggable = false;
         if (copy) { f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); }
         f.append(im); run.append(f);
       }));
+      run.style.setProperty('--d', [100, 130, 112, 145][r] * copies / 4 + 's');
       strip.append(run); reel.append(strip);
     }
     s.append(head, reel);
@@ -65,7 +68,8 @@ const scenes = CHAPTERS.map((c, k) => {
       note.append(el('p', '', c.text));
       if (c.route) {
         const r = el('div', 'route');
-        r.innerHTML = '<i><svg viewBox="0 0 16 10" aria-hidden="true"><path fill="#d95f50" d="M0 0h3v3H0zM5 6h5v2H5zM4 8h4v2H4z"/><path fill="#3b2838" d="M0 3h14v1h2v2h-2v1H0z"/></svg></i><b class="heart"></b>';
+        r.innerHTML = '<i></i><b class="heart"></b>';
+        r.firstChild.append(Pixel.jet());
         note.append(r);
       }
       const pics = el('div', `pics n${c.pics.length}${c.big ? ' big' : ''}`);
@@ -80,6 +84,7 @@ const scenes = CHAPTERS.map((c, k) => {
   if (k > 1) s.querySelectorAll('img').forEach(i => { i.dataset.src = i.getAttribute('src'); i.removeAttribute('src'); });
   story.append(s); return s;
 });
+const FILM = CHAPTERS.findIndex(c => c.type === 'film');
 const loadScene = i => scenes[i]?.querySelectorAll('img[data-src]').forEach(m => { m.src = m.dataset.src; delete m.dataset.src; });
 
 /* ───────── 捲動位置 ⇄ 進度 ───────── */
@@ -121,6 +126,7 @@ function enter(i) {
   if (i === cur) return;
   cur = i; const c = CHAPTERS[i];
   [i - 1, i, i + 1, i + 2].forEach(loadScene);
+  if (i >= FILM - 5) loadScene(FILM);   // 底片張數多，提早載
   // 走到結尾：先謝幕，演完才出現最後的文字
   if (i === LAST && started && !called) curtainCall();
   const quiet = i === LAST && show;
@@ -240,7 +246,7 @@ track.addEventListener('input', () => { manual(); scrollTo(0, yOf(+track.value))
 /* ───────── 像素情侶 ───────── */
 const skyC = $('#sky'), walkC = $('#walk'), hero = $('#hero');
 const walker = { p: 0, flip: false, walking: false, jump: 0 };
-const HEAD = 24;   // 走路畫布比 #world 多出的高度，雨傘和跳起來的頭才不會被切掉
+const HEAD = 52;   // 走路畫布比 #world 多出的高度，雨傘和跳起來的頭才不會被切掉
 let VW = innerWidth, S = 3, zoom = 1, walkW = 0, walkH = 0, pad = 104, groundPx = 96, hearts = [];
 function resize() {
   const q = innerWidth < 760 ? 3 : 4;
@@ -253,8 +259,8 @@ function resize() {
   walkW = Math.ceil(VW / S); walkH = Math.ceil((world.clientHeight + HEAD) / S);
   walkC.width = walkW * S; walkC.height = walkH * S; walkC.style.width = walkC.width + 'px'; walkC.style.height = walkC.height + 'px';
   flightC.width = Math.ceil(VW / S); flightC.height = Math.ceil(innerHeight / S); flightC.style.width = flightC.width * S + 'px'; flightC.style.height = flightC.height * S + 'px';
-  hero.width = 144; hero.height = 80;
-  const hs = Math.floor(Math.min(innerWidth * .9 / 72, innerHeight * .3 / 40)); hero.style.width = 72 * hs + 'px';
+  hero.width = 208; hero.height = 88;
+  const hs = Math.floor(Math.min(innerWidth * .9 / 104, innerHeight * .3 / 44)); hero.style.width = 104 * hs + 'px';
   if (show) sizeStage();
   fit(); measure();
 }
@@ -313,10 +319,10 @@ function drawWalk(t, pal, deco) {
   const fu = now.flight ? shiftU[cur] ?? 0 : 1, look = fu < .05 ? 4 : fu < .7 ? -1 : fu < 1 ? 3 : 0;
   c.save(); c.translate(Math.round(px), gy + 1); c.scale(zoom, zoom);
   bubble.classList.toggle('over', (pal.w.rain || 0) > .03);   // 撐傘時對話框往上讓一點
-  if ((pal.w.rain || 0) > .03) Pixel.umbrella(c, 1, -33, clamp(pal.w.rain * 1.8, 0, 1));
+  if ((pal.w.rain || 0) > .03) Pixel.umbrella(c, 1, -33 - (Sprites.tall || 0), clamp(pal.w.rain * 1.8, 0, 1));
   if (look >= 0) Pixel.party(c, 0, 0, { walking: walker.walking, flip: walker.flip, t, look: look || (now.sing ? 2 : now.sky === 'xmas' ? 1 : 0), jump: walker.jump > 0 ? Math.abs(Math.sin(walker.jump * Math.PI * 2)) * 3 : 0 });
   c.restore();
-  if (!['rain', 'xmas'].includes(now.sky)) [['#8fb4ff', 24, 17, 0], ['#ffd58a', -30, 21, 2], ['#f3a3b5', 40, 12, 4]].forEach(([col, dx, dy, k]) =>
+  if (!['rain', 'xmas'].includes(now.sky)) [['#8fb4ff', 76, 22, 0], ['#ffd58a', -74, 30, 2], ['#f3a3b5', 86, 12, 4]].forEach(([col, dx, dy, k]) =>
     Pixel.butterfly(c, Math.round(px + dx + Math.sin(t * .8 + k) * 7), Math.round(gy - dy + Math.sin(t * 1.7 + k) * 4), col, Math.floor(t * 6 + k) % 2));
   for (const h of hearts) { c.globalAlpha = clamp(h.l * 1.5, 0, 1); Pixel.heart(c, Math.round(h.x + Math.sin(h.y * .3) * 1.5), Math.round(h.y), h.c, true); }
   c.globalAlpha = 1;
@@ -371,7 +377,7 @@ function frame(now) {
     if (started && (fly > 0 || flying)) { flying = fly > 0 && fly < 1; Deco.flight(flightC.getContext('2d'), flightC.width, flightC.height, flightC.height - Math.round(groundPx / S), fly, T, 30, xOf(walker.p) / S + (VW > 760 ? VW * .25 / S : 30)); }
     if (started || $('#count').hidden) Pixel.sky(skyC, pal, calm ? 3 : T, walker.p * 3 + fly * 9, started && deco);
     if (started) drawWalk(calm ? 3 : T, pal, deco);
-    else if (!$('#title').hidden) { const c = hero.getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 72, 40); Pixel.party(c, 36, 38, { walking: !calm, t: T }); Pixel.butterfly(c, 58, Math.round(17 + Math.sin(T * 2) * 3), '#5f86d8', Math.floor(T * 6) % 2); }
+    else if (!$('#title').hidden) { const c = hero.getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 104, 44); Pixel.party(c, 52, 42, { walking: !calm, t: T }); Pixel.butterfly(c, 80, Math.round(13 + Math.sin(T * 2) * 3), '#5f86d8', Math.floor(T * 6) % 2); }
   }
   requestAnimationFrame(frame);
 }

@@ -79,10 +79,10 @@ h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 
 
 /* 飛機沿著虛線飛向愛心 */
 .route { display: flex; align-items: center; gap: 10px; margin-top: 16px; font-family: var(--pixel); font-size: 16px; white-space: nowrap; }
-.route i { flex: 1; height: 22px; position: relative; background: repeating-linear-gradient(90deg, #d95f50 0 6px, transparent 6px 12px) 0 50% / 100% 3px no-repeat; }
+.route i { flex: 1; height: 30px; position: relative; background: repeating-linear-gradient(90deg, #d95f50 0 6px, transparent 6px 12px) 0 50% / 100% 3px no-repeat; }
 .route .heart { margin: 0; }
-.route svg { position: absolute; top: -2px; width: 32px; height: 20px; margin-left: -4px; shape-rendering: crispEdges; animation: fly 7s linear infinite; }
-@keyframes fly { from { left: 0; } to { left: calc(100% - 26px); } }
+.route canvas { position: absolute; top: 0; width: 46px; height: 30px; margin-left: -4px; image-rendering: pixelated; animation: fly 7s linear infinite; }
+@keyframes fly { from { left: 0; } to { left: calc(100% - 42px); } }
 
 /* 全民party 小圖示、像素歌房 */
 .note .app { position: absolute; right: 20px; top: -34px; width: 72px; height: 72px; rotate: 5deg; filter: drop-shadow(0 5px 6px rgba(40, 20, 40, .35)); }
@@ -180,6 +180,8 @@ h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 
 .end p span { display: block; opacity: 0; }
 .end.on p span { animation: rise 1.2s calc(.5s + var(--i) * 1.3s) both; }
 
+.end .by { font: 12px/1.7 sans-serif; opacity: .65; text-shadow: none; margin: -14px 0 0; } .end .by a { color: inherit; }
+
 /* ── 下方的路 ── */
 #world { position: fixed; inset: auto 0 0; height: calc(var(--ground) + var(--people)); z-index: 10; overflow-x: clip; pointer-events: none; transition: opacity .6s; }
 #world[inert] { opacity: 0; }
@@ -201,7 +203,8 @@ h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 
 
 #bubble { position: absolute; left: 0; bottom: 100%; z-index: 2; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; will-change: transform; }
 #bubble.show:not(.wait) { opacity: 1; visibility: visible; }
-@media (min-width: 761px) and (min-height: 621px) { #bubble.over { margin-bottom: 16px; } }
+#bubble { margin-bottom: 11px; } #bubble.over { margin-bottom: 26px; }
+@media (min-width: 761px) and (min-height: 621px) { #bubble { margin-bottom: 22px; } #bubble.over { margin-bottom: 44px; } }
 #bubble span { display: block; font-family: var(--pixel); font-size: 19px; line-height: 1.4; background: #fff; padding: 9px 15px; white-space: nowrap; box-shadow: 0 -3px 0 var(--ink), 0 3px 0 var(--ink), -3px 0 0 var(--ink), 3px 0 0 var(--ink); }
 #bubble.show:not(.wait) span { animation: pop .35s steps(4) both; }
 #bubble::after { content: ""; position: absolute; left: var(--tail, 50%); top: 100%; width: 9px; height: 9px; margin-left: -5px; background: #fff; box-shadow: -3px 0 0 var(--ink), 3px 0 0 var(--ink), 0 3px 0 var(--ink); }

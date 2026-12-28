@@ -48,7 +48,7 @@ const Stage = (() => {
   }
   function cast(c, W, g, t) {
     const far = W / 4 + 46, u = ease((t - AT.walk) / (AT.meet - AT.walk)), away = Math.round(far * (1 - u)), walking = u > 0 && u < 1;
-    const step = walking ? [1, 2][Math.floor(t * 6) % 2] : 0, pf = walking ? Math.floor(t * 7) % 2 : 0;
+    const step = walking ? 1 + Math.floor(t * 7) % 4 : 0, pf = walking ? 1 + Math.floor(t * 8) % 4 : 0;
     let bow = 0; for (const b of AT.bows) bow = Math.max(bow, Math.sin(Math.PI * Math.max(0, Math.min(1, (t - b) / 1.35))) ** .6 || 0);
     const hop = t > 9 ? Math.abs(Math.sin((t - 9) * 5)) * 3 : 0, down = Math.round(bow * 5);
     c.save(); c.translate(Math.round(W / 2), g + 5); c.scale(2, 2);
@@ -58,7 +58,7 @@ const Stage = (() => {
     Pixel.actor(c, 0, step, -15 - away, -30 - Math.round(hop), down);
     Pixel.actor(c, 1, step, -15 + away, -30 - Math.round(hop), down);
     // 柴犬最後才衝出來
-    const v = ease((t - 6.7) / 1.1); if (v > 0) Pixel.shiba(c, Math.round((W < 200 ? -4 : -50) - (1 - v) * far * 1.2), (W < 200 ? 20 : 0) - Math.round(hop), t * (v < 1 ? 3 : 1));
+    const v = ease((t - 6.7) / 1.1); if (v > 0) Pixel.shiba(c, Math.round((W < 200 ? -4 : -58) - (1 - v) * far * 1.2), (W < 200 ? 20 : 0) - Math.round(hop), t * (v < 1 ? 3 : 1));
     c.restore();
   }
   /* 台下的觀眾與撒花 */
