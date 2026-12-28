@@ -14,107 +14,107 @@ const CHAPTERS = [
     text: '一個在台灣，一個在馬來西亞，因為一個 app 認識了。\n那時候只是偶爾聊聊，聽妳說著妳的經歷，就知道妳是多懂事、多乖、多溫暖的女孩。',
     bubble: '我們剛認識的時候' },
 
-  { when: '5 月 24 日　妳的生日', title: '給真心又真誠的阿婷', sky: 'party', deco: 'bday', song: 'birthday', cake: true, stay: 16, pics: [42],
+  { when: '5 月 24 日　妳的生日', title: '給真心又真誠的阿婷', sky: 'party', deco: 'bday', wear: 'party', song: 'birthday', cake: true, stay: 16, pics: [42],
     text: '為妳策劃、做圖、控場，還唱了生日快樂歌。\n想讓妳過一個開心又難忘的生日。',
     bubble: '生日快樂，北鼻！' },
 
-  { when: '後來', title: '以兄妹的身分', sky: 'city', deco: 'street', pics: [33],
+  { when: '後來', title: '以兄妹的身分', sky: 'city', deco: 'street', wear: 'street', pics: [33],
     text: '我們照顧著彼此，知道對方心中脆弱的那一塊。\n這麼特別的相處方式，很珍惜。',
     bubble: '那時候，我們還是兄妹呢' },
 
-  { when: '慢慢地', title: '開始會想妳', sky: 'dusk', deco: 'miss', pics: [132, 133],
+  { when: '慢慢地', title: '開始會想妳', sky: 'dusk', deco: 'miss', wear: 'dusk', pics: [132, 133],
     text: '不管是在歌房遇到，還是分享開心的小事，我們都會找彼此。\n漸漸發覺自己喜歡妳，開始期待，要是跟妳在一起多好。',
     bubble: '好像…有點喜歡妳' },
 
-  { when: '2026.10.14　第 1 天', title: '我們在一起了', sky: 'sakura', deco: 'sakura', pics: [20], big: true,
+  { when: '2026.10.14　第 1 天', title: '我們在一起了', sky: 'sakura', deco: 'sakura', wear: 'sakura', pics: [20], big: true,
     text: '從這一天開始，\n我們是情侶了。',
     bubble: '我們在一起了！' },
 
-  { when: '剛在一起', title: '剛在一起的我們', sky: 'sakura', deco: 'sakura', pics: [37, 39, 40, 35],
+  { when: '剛在一起', title: '剛在一起的我們', sky: 'sakura', deco: 'sakura', wear: 'sakura', pics: [37, 39, 40, 35],
     text: '每一張合照都捨不得刪。\n看著看著，就會自己笑出來。',
     bubble: '這張也好看，那張也好看' },
 
-  { when: '太陽和月亮', title: '妳喜歡月亮，我是妳的光', sky: 'both', deco: 'sunmoon', pics: [25, 31],
+  { when: '太陽和月亮', title: '妳喜歡月亮，我是妳的光', sky: 'both', deco: 'sunmoon', wear: 'sunmoon', pics: [25, 31],
     text: '小老虎抬頭看著太陽，小羊抬頭看著月亮。\n白天我照亮妳，晚上，我就陪妳一起看月亮。',
     bubble: '我是妳的光，妳是我的月亮' },
 
-  { when: '虎 1998.07.28　羊 2003.05.24', title: '命中注定的老虎和小羊', sky: 'sakura', deco: 'meadow', pics: [151], big: true,
+  { when: '虎 1998.07.28　羊 2003.05.24', title: '命中注定的老虎和小羊', sky: 'sakura', deco: 'meadow', wear: 'zodiac', pics: [151], big: true,
     text: '獅子座的老虎，遇見雙子座的小羊。\n愛情匹配指數：100 分。',
     bubble: '我是老虎，妳是小羊！' },
 
-  { when: '每一天', title: '一起唱歌的日常', sky: 'dusk', deco: 'sing', pics: [103, 108], sing: true, room: true,
+  { when: '每一天', title: '一起唱歌的日常', sky: 'dusk', deco: 'sing', wear: 'sing', pics: [103, 108], sing: true, room: true,
     text: '每天最期待的，就是跟妳一起唱歌。\n從妳最愛的周杰倫開始，一首接一首，唱到捨不得說晚安。',
     bubble: '今天想先唱哪一首？' },
 
-  { when: '還沒實現的約定', title: '等我飛去馬來西亞找妳', sky: 'day', deco: 'taiwan', pics: [4], big: true, route: true,
+  { when: '還沒實現的約定', title: '等我飛去馬來西亞找妳', sky: 'day', deco: 'taiwan', wear: 'travel', pics: [4], big: true, route: true,
     flight: true, shift: [['day', 'taiwan'], ['high', 'flying'], ['oversea', 'flying'], ['dusk', 'malaysia']], shiftTime: 14, stay: 21, arrive: '終於見到妳了！',
     text: '第一站，就去咖啡廳吧。\n到時候隔著的不再是一片海，只剩一個小小的吧台。',
     bubble: '等我，我現在就飛過去！' },
 
-  { when: '約會預約中', title: '預約一場夕陽', sky: 'sunset', deco: 'sea', pics: [18, 19, 21],
+  { when: '約會預約中', title: '預約一場夕陽', sky: 'sunset', deco: 'sea', wear: 'sea', pics: [18, 19, 21],
     text: '地點：有海的地方。\n人物：妳和我。時間：見面的那一天。',
     bubble: '預約成功！不能取消喔' },
 
-  { when: '2026.11.14', title: '交往一個月', sky: 'party', deco: 'party', pics: [32], big: true,
+  { when: '2026.11.14', title: '交往一個月', sky: 'party', deco: 'party', wear: 'party', pics: [32], big: true,
     text: '一個蛋糕、一根蠟燭，\n還有笑得好開心的妳。',
     bubble: '一個月快樂！' },
 
-  { when: '陪伴', title: '想媽媽的時候，有我陪著妳', sky: 'rain', deco: 'home', pics: [6, 7],
+  { when: '陪伴', title: '想媽媽的時候，有我陪著妳', sky: 'rain', deco: 'home', wear: 'home', pics: [6, 7],
     text: '不用一直那麼堅強。\n想哭的時候，就靠過來。',
     bubble: '我在，慢慢哭沒關係' },
 
-  { when: '陪伴', title: '跌倒的時候，有我在', sky: 'sunset', deco: 'forest', pics: [10],
+  { when: '陪伴', title: '跌倒的時候，有我在', sky: 'sunset', deco: 'forest', wear: 'forest', pics: [10],
     text: '手給我。\n我們一起站起來，再一起往前走。',
     bubble: '來，牽好我的手' },
 
-  { when: '陪伴', title: '照亮著彼此', sky: 'rain', deco: 'rain', pics: [8, 5],
+  { when: '陪伴', title: '照亮著彼此', sky: 'rain', deco: 'rain', wear: 'rain', pics: [8, 5],
     shift: [['rain', 'rain'], ['clearing', 'rain'], ['day', 'sunny']], shiftTime: 9, stay: 15, arrive: '看，天晴了！',
     text: '不需要永遠晴朗。\n下雨的時候，我們就是對方的光。',
     bubble: '我們都是對方的光' },
 
-  { when: '遠距離', title: '隔著一片海，想著同一個人', sky: 'dusk', deco: 'apart', pics: [80], big: true, plane: true, route: true,
+  { when: '遠距離', title: '隔著一片海，想著同一個人', sky: 'dusk', deco: 'apart', wear: 'apart', pics: [80], big: true, plane: true, route: true,
     text: '妳抱著小老虎，我抱著小羊。\n還好我們沒有時差，妳說早安的時候，我這裡也是早上。',
     bubble: '距離很遠，心很近' },
 
-  { when: '遠距離', title: '每一次想妳', sky: 'rain', deco: 'home', pics: [129, 128], plane: true,
+  { when: '遠距離', title: '每一次想妳', sky: 'rain', deco: 'home', wear: 'home', pics: [129, 128], plane: true,
     text: '妳那邊下雨了嗎？吃飯了沒？\n問的都是小事，其實每一句都是我想妳。',
     bubble: '好想現在就飛過去' },
 
-  { when: '遠距離', title: '晚安，電話不要掛', sky: 'night', deco: 'bedtime', song: 'lullaby', pics: [9, 150],
+  { when: '遠距離', title: '晚安，電話不要掛', sky: 'night', deco: 'bedtime', wear: 'pajama', song: 'lullaby', pics: [9, 150],
     text: '呼吸聲就在耳邊。\n隔著好遠，也像睡在妳身旁。',
     bubble: '睡吧，我一直都在' },
 
-  { when: '一直都是', title: '互相對方的無可取代', sky: 'night', deco: 'bedtime', song: 'lullaby', pics: [3, 107],
+  { when: '一直都是', title: '互相對方的無可取代', sky: 'night', deco: 'bedtime', wear: 'pajama', song: 'lullaby', pics: [3, 107],
     text: '妳是我的無可取代。\n而我也想成為，妳永遠捨不得丟的那個人。',
     bubble: '誰都換不走的那種' },
 
-  { when: '我最喜歡的柴犬', title: '變成柴犬，也要抱緊妳', sky: 'party', deco: 'shiba', pics: [153, 154, 149],
+  { when: '我最喜歡的柴犬', title: '變成柴犬，也要抱緊妳', sky: 'party', deco: 'shiba', wear: 'shiba', pics: [153, 154, 149],
     text: '肚子圓圓的，負責逗妳笑。\n手短短的，還是要抱妳。',
     bubble: '汪！要抱抱' },
 
-  { when: '小老虎和小羊', title: '黏在一起的每一天', sky: 'day', deco: 'meadow', pics: [26, 24, 28, 30],
+  { when: '小老虎和小羊', title: '黏在一起的每一天', sky: 'day', deco: 'meadow', wear: 'zodiac', pics: [26, 24, 28, 30],
     text: '晴天、夜晚、飛機上、星星下。\n不管在哪裡，都要貼貼。',
     bubble: '貼貼！再貼貼！' },
 
-  { when: '2026.12.14', title: '兩個月，翻開我們的相簿', sky: 'dawn', deco: 'album', pics: [63], big: true,
+  { when: '2026.12.14', title: '兩個月，翻開我們的相簿', sky: 'dawn', deco: 'album', wear: 'winter', pics: [63], big: true,
     text: 'More days, more memories, more us.\n謝謝妳出現在每一天。',
     bubble: '相簿越來越厚了' },
 
-  { when: '2026.12.25', title: '第一個情侶身分的聖誕節', sky: 'xmas', deco: 'xmas', song: 'jingle', stay: 15, pics: [72, 71, 64, 79],
+  { when: '2026.12.25', title: '第一個情侶身分的聖誕節', sky: 'xmas', deco: 'xmas', wear: 'xmas', song: 'jingle', stay: 15, pics: [72, 71, 64, 79],
     text: '今年隔著螢幕，用我們的方式一起過。\n以後的聖誕節，再一起逛市集、看聖誕樹，在雪地裡畫一顆愛心。',
     bubble: '聖誕快樂，北鼻！' },
 
-  { type: 'letter', when: '聖誕卡片', title: '給我親愛的', sky: 'xmas', deco: 'xmas', song: 'silent', pics: [58],
+  { type: 'letter', when: '聖誕卡片', title: '給我親愛的', sky: 'xmas', deco: 'xmas', wear: 'xmas', song: 'silent', pics: [58],
     bubble: '這張卡片，要慢慢看喔' },
 
-  { when: '2027.01.21', title: '第 100 天', sky: 'dawn', deco: 'hundred', pics: [22, 16, 81, 27],
+  { when: '2027.01.21', title: '第 100 天', sky: 'dawn', deco: 'hundred', wear: 'hundred', pics: [22, 16, 81, 27],
     text: '相簿裡寫著 Coming Soon 的那一格，\n今天終於可以貼上我們了。',
     bubble: '100 天，我們走到了！' },
 
-  { type: 'wall', when: '還有好多好多', title: '隨手貼一張回憶', sky: 'sakura', deco: 'sakura',
+  { type: 'wall', when: '還有好多好多', title: '隨手貼一張回憶', sky: 'sakura', deco: 'sakura', wear: 'sakura',
     bubble: '再貼一張，再貼一張！' },
 
-  { type: 'film', when: '一格一格', title: '全部都是我們', sky: 'night', deco: 'film',
+  { type: 'film', when: '一格一格', title: '全部都是我們', sky: 'night', deco: 'film', wear: 'film',
     bubble: '像一部只有我們的電影' },
 
   { type: 'end', title: '未完待續', sky: 'night', deco: 'last',

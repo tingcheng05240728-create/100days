@@ -186,7 +186,7 @@ const Deco = (() => {
     c.clearRect(0, 0, W, H); if (u <= 0 || u >= 1) return;
     const top = Math.max(46, Math.min(H * .16, 70)), at = v => { const s = Math.sin(Math.PI * v) ** .7; return [from + (to - from) * v, (g - 14) * (1 - s) + top * s]; };
     const [x, y] = at(u), [x2, y2] = at(Math.min(1, u + .02)), slope = Math.max(-.36, Math.min(.36, (y2 - y) / Math.max(.5, x2 - x)));
-    for (let i = 1; i < 30; i++) { const v = u - i * .011 - .09; if (v < 0) break; const [a, b] = at(v); c.globalAlpha = 1 - i / 30; if (i % 5 === 0) Pixel.heart(c, Math.round(a) - 2, Math.round(b) - 2, '#ec7f6c', true); else R(c, '#fff6e6', a, b, 2, 1); }
+    for (let i = 1; i < 30; i++) { const v = u - i * .011 - .07; if (v < 0) break; const [a, b] = at(v); c.globalAlpha = 1 - i / 30; if (i % 5 === 0) Pixel.heart(c, Math.round(a) - 2, Math.round(b) - 2, '#ec7f6c', true); else R(c, '#fff6e6', a, b, 2, 1); }
     c.globalAlpha = Math.min(1, u * 14, (1 - u) * 14);
     const s = Sprites.plane; for (let i = 0; i < PW; i += 2) c.drawImage(s, i, 0, 2, PH, Math.round(x) - PW / 2 + i, Math.round(y - PH / 2 - 6 + (i - PW / 2) * slope * .7 + Math.sin(t * 2)), 2, PH);
     c.globalAlpha = 1;

@@ -180,6 +180,10 @@ h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 
 .end p span { display: block; opacity: 0; }
 .end.on p span { animation: rise 1.2s calc(.5s + var(--i) * 1.3s) both; }
 
+/* 有戴帽子的站：對話框高一點，才不會蓋住頭頂 */
+.scene.hatty { --talk: 100px; } .scene.santa { --talk: 122px; }
+.scene.flighty { --u: min(48vw, 60svh); }
+
 /* ── 下方的路 ── */
 #world { position: fixed; inset: auto 0 0; height: calc(var(--ground) + var(--people)); z-index: 10; overflow-x: clip; pointer-events: none; transition: opacity .6s; }
 #world[inert] { opacity: 0; }
@@ -201,8 +205,8 @@ h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 
 
 #bubble { position: absolute; left: 0; bottom: 100%; z-index: 2; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; will-change: transform; }
 #bubble.show:not(.wait) { opacity: 1; visibility: visible; }
-#bubble { margin-bottom: 11px; } #bubble.over { margin-bottom: 26px; }
-@media (min-width: 761px) and (min-height: 621px) { #bubble { margin-bottom: 22px; } #bubble.over { margin-bottom: 44px; } }
+#bubble { margin-bottom: 11px; } #bubble.hat { margin-bottom: 32px; } #bubble.over { margin-bottom: 36px; } #bubble.santa { margin-bottom: 44px; }
+@media (min-width: 761px) and (min-height: 621px) { #bubble { margin-bottom: 22px; } #bubble.hat { margin-bottom: 46px; } #bubble.over { margin-bottom: 48px; } #bubble.santa { margin-bottom: 70px; } }
 #bubble span { display: block; font-family: var(--pixel); font-size: 19px; line-height: 1.4; background: #fff; padding: 9px 15px; white-space: nowrap; box-shadow: 0 -3px 0 var(--ink), 0 3px 0 var(--ink), -3px 0 0 var(--ink), 3px 0 0 var(--ink); }
 #bubble.show:not(.wait) span { animation: pop .35s steps(4) both; }
 #bubble::after { content: ""; position: absolute; left: var(--tail, 50%); top: 100%; width: 9px; height: 9px; margin-left: -5px; background: #fff; box-shadow: -3px 0 0 var(--ink), 3px 0 0 var(--ink), 0 3px 0 var(--ink); }
@@ -308,7 +312,7 @@ h1 { font-family: var(--pixel); font-weight: 400; font-size: clamp(44px, 10vw, 1
   #sound { top: calc(8px + env(safe-area-inset-top)); right: 10px; }
   #sound:not(.open) #volume { display: none; }
   .scene.cakey { --u: min(74vw, 34svh); }
-  .scene.flighty { --u: min(60vw, 27svh); padding-bottom: calc(var(--ground) + var(--people) + 76px); }
+  .scene.hatty { --talk: 86px; } .scene.santa { --talk: 98px; }
   #cake { width: 165px; height: 145px; left: auto; right: 12px; margin: 0; }
   body { font-size: 17px; line-height: 1.7; }
   .scene, .scene:nth-child(even) { flex-direction: column; gap: 22px; padding-top: 34px; }
@@ -320,9 +324,17 @@ h1 { font-family: var(--pixel); font-weight: 400; font-size: clamp(44px, 10vw, 1
   .pics.n2 { flex-wrap: nowrap; } .pics.n2 .pic { width: calc(var(--u) * .57); }
   .pics.n2 .pic:first-child { translate: 3% -5%; } .pics.n2 .pic:last-child { translate: -4% 5%; }
   .wall .note { padding: 12px 16px 16px; }
+  /* 飛去找她那頁：卡片收緊，照片放大 */
+  .scene.scene.flighty { --u: min(80vw, 44svh); padding-top: 18px; gap: 14px; }
+  .flighty .note { padding: 10px 20px 12px; line-height: 1.5; } .flighty .route { margin-top: 6px; }
   .wall .px { padding: 8px 11px; }
   .singing { --big: .5; --tuck: -.065; }
   .note .app { width: 48px; height: 48px; top: -20px; right: 14px; }
+}
+/* 矮的手機：對話框縮小一點，帽子和照片才都放得下 */
+@media (max-width: 760px) and (max-height: 720px) {
+  .scene.hatty { --talk: 68px; } .scene.santa { --talk: 82px; }
+  #bubble span { font-size: 16px; padding: 5px 12px; } #bubble.hat { margin-bottom: 29px; } #bubble.over { margin-bottom: 26px; } #bubble.santa { margin-bottom: 42px; }
 }
 @media (max-height: 620px) and (min-width: 761px) { :root { --people: 62px; --pad: 80px; } }
 
