@@ -21,7 +21,7 @@ const DECO = {
   rain:    { sky: [], ground: 'hydrangea@.04 hydrangea@.1 lamp@.24 hydrangea@.36 hydrangea@.66 lamp@.8 hydrangea@.95' },
   apart:   { sky: ['sea'], ground: 'signTW@.05 house@.16 palm@.3 palm@.76 signMY@.94 house@.84' },
   bedtime: { sky: ['shoot'], ground: 'house@.06 pine@.17 lamp@.3 hydrangea@.44 house@.76 pine@.88 lamp@.97' },
-  shiba:   { sky: ['bones'], ground: 'shiba@.06 fence@.2 flower@.32 shiba@.5 flower@.84 shiba@.95' },
+  shiba:   { sky: ['bones'], ground: 'shiba@.06 fence@.2 flower@.32 shiba@.42 flower@.84 shiba@.95' },
   meadow:  { sky: ['rainbow'], ground: 'fence@.05 flower@.14 tree@.28 flower@.42 fence@.56 flower@.88 tree@.96' },
   album:   { sky: ['hearts'], ground: 'sakura@.04 flower@.2 lamp@.36 flower@.5 sakura@.64 lamp@.94' },
   xmas:    { sky: ['bulbs', 'sleigh', 'forest'], ground: 'xtree@.04 gift@.09 snowman@.2 lamp@.31 xtree@.42 gift2@.47 gift@.6 snowman@.68 xtree@.95 gift2@.91' },
@@ -31,6 +31,7 @@ const DECO = {
 };
 
 const Deco = (() => {
+  let zoom = 1;   // 角色在走路畫面的放大倍率，柴犬要跟著一樣大
   const R = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
   const disc = (c, x, y, r, col) => { c.fillStyle = col; for (let j = -r; j <= r; j++) { const w = Math.floor(Math.sqrt(r * r - j * j + r * .6)); c.fillRect(x - w, y + j, w * 2 + 1, 1); } };
   const COL = ['#ec7f6c', '#ffd58a', '#8fb4ff', '#f3a3b5', '#8fcf9f'];
@@ -119,13 +120,7 @@ const Deco = (() => {
     wave(c, x, g, t) { const s = Math.round(Math.sin(t * 1.4) * 2); R(c, 'rgba(255,255,255,.75)', x - 7 + s, g - 1, 6, 1); R(c, 'rgba(255,255,255,.75)', x - 4 + s, g - 2, 3, 1); R(c, 'rgba(255,255,255,.5)', x + 4 - s, g + 2, 7, 1); },
     house(c, x, g) { R(c, '#f1dcc0', x - 9, g - 13, 19, 13); for (let j = 0; j < 8; j++) R(c, j === 7 ? '#8f3d38' : '#b9574d', x - 3 - j, g - 21 + j, 7 + j * 2, 1); R(c, '#8f3d38', x + 4, g - 24, 3, 5); R(c, '#7a4a38', x - 2, g - 8, 5, 8); for (const d of [-7, 5]) R(c, '#ffdf8a', x + d, g - 10, 3, 4); disc(c, x, g - 16, 1, '#ffdf8a'); },
     fence(c, x, g) { R(c, '#e8cfa4', x - 11, g - 7, 23, 2); R(c, '#e8cfa4', x - 11, g - 3, 23, 1); for (let i = -10; i < 12; i += 5) { R(c, '#fff0d2', x + i, g - 10, 2, 10); } },
-    shiba(c, x, g, t) {
-      const w = Math.floor(t * 4) % 2, o = '#e59a4f', k = '#33232f';
-      R(c, o, x - 9 - w, g - 12, 3, 3); R(c, '#fff3e0', x - 8 - w, g - 11, 1, 1);
-      R(c, o, x - 7, g - 9, 12, 7); R(c, '#fff3e0', x - 1, g - 6, 6, 4); for (const d of [-6, -3, 2, 4]) R(c, '#fff3e0', x + d, g - 2, 2, 2);
-      R(c, o, x - 1, g - 17, 10, 9); R(c, o, x - 1, g - 19, 3, 2); R(c, o, x + 6, g - 19, 3, 2); R(c, '#fff3e0', x + 1, g - 12, 6, 4); R(c, k, x + 1, g - 14, 1, 1); R(c, k, x + 6, g - 14, 1, 1); R(c, k, x + 3, g - 12, 2, 1); R(c, '#ec7f6c', x + 3, g - 10, 2, 2);
-      R(c, '#c8393f', x - 1, g - 8, 8, 1);
-    },
+    shiba(c, x, g, t) { c.save(); c.translate(x, g); c.scale(zoom, zoom); Pixel.shiba(c, 0, 0, t); c.restore(); },
   };
 
   /* 天空裡的東西：W×H 是低解析度畫布，hz 是地平線 */
@@ -184,40 +179,28 @@ const Deco = (() => {
     });
   }
 
-  /* 飛去找她的飛機：先畫在小畫布，再依爬升角度逐欄位移，保持像素感 */
-  const planeC = Object.assign(document.createElement('canvas'), { width: 54, height: 30 });
-  function plane(t) {
-    const c = planeC.getContext('2d'); c.clearRect(0, 0, 54, 30); const k = '#33232f';
-    R(c, k, 2, 2, 9, 12); R(c, '#ec7f6c', 3, 3, 6, 10); Pixel.heart(c, 4, 5, '#fff6e6', true);
-    R(c, k, 3, 10, 45, 13); R(c, k, 47, 12, 4, 10); R(c, '#fffaf0', 4, 11, 43, 11); R(c, '#fffaf0', 47, 13, 3, 8); R(c, '#ec7f6c', 4, 18, 45, 2); R(c, '#e6dccb', 4, 20, 43, 2);
-    R(c, '#5b7fb8', 44, 12, 4, 3);
-    for (const x of [13, 18, 36]) { R(c, '#8fb4ff', x, 13, 3, 3); R(c, '#fff', x, 13, 1, 1); }
-    R(c, k, 23, 11, 11, 7); R(c, '#bfe0f5', 24, 12, 9, 5);                                  // 大窗戶裡的他和小老虎
-    R(c, '#2c2230', 24, 12, 5, 2); R(c, '#fbdcc4', 25, 14, 4, 3); R(c, k, 26, 14, 1, 1); R(c, k, 28, 14, 1, 1);
-    R(c, '#f0a042', 30, 14, 3, 3); R(c, '#f0a042', 30, 13, 1, 1); R(c, '#f0a042', 32, 13, 1, 1); R(c, k, 30, 15, 1, 1); R(c, k, 32, 15, 1, 1);
-    R(c, k, 17, 20, 16, 3); R(c, k, 14, 23, 15, 3); R(c, k, 11, 26, 13, 3); R(c, '#ec7f6c', 18, 20, 14, 2); R(c, '#ec7f6c', 15, 22, 13, 3); R(c, '#d95f50', 12, 25, 11, 3);
-    R(c, Math.floor(t * 4) % 2 ? '#ffd15a' : '#fff6e6', 13, 26, 2, 1);
-    return planeC;
-  }
+  /* 飛去找她的飛機：依爬升角度逐欄位移，保持像素感 */
+  const PW = 96, PH = 64;
   // u：0 起飛 → 1 降落。從左下起飛，越過畫面上方，在右側降落
   function flight(c, W, H, g, u, t, from, to) {
     c.clearRect(0, 0, W, H); if (u <= 0 || u >= 1) return;
-    const top = Math.min(H * .16, 70), at = v => { const s = Math.sin(Math.PI * v) ** .7; return [from + (to - from) * v, (g - 14) * (1 - s) + top * s]; };
+    const top = Math.max(46, Math.min(H * .16, 70)), at = v => { const s = Math.sin(Math.PI * v) ** .7; return [from + (to - from) * v, (g - 14) * (1 - s) + top * s]; };
     const [x, y] = at(u), [x2, y2] = at(Math.min(1, u + .02)), slope = Math.max(-.36, Math.min(.36, (y2 - y) / Math.max(.5, x2 - x)));
-    for (let i = 1; i < 30; i++) { const v = u - i * .011 - .055; if (v < 0) break; const [a, b] = at(v); c.globalAlpha = 1 - i / 30; if (i % 5 === 0) Pixel.heart(c, Math.round(a) - 2, Math.round(b) - 2, '#ec7f6c', true); else R(c, '#fff6e6', a, b, 2, 1); }
+    for (let i = 1; i < 30; i++) { const v = u - i * .011 - .09; if (v < 0) break; const [a, b] = at(v); c.globalAlpha = 1 - i / 30; if (i % 5 === 0) Pixel.heart(c, Math.round(a) - 2, Math.round(b) - 2, '#ec7f6c', true); else R(c, '#fff6e6', a, b, 2, 1); }
     c.globalAlpha = Math.min(1, u * 14, (1 - u) * 14);
-    const s = plane(t); for (let i = 0; i < 54; i += 2) c.drawImage(s, i, 0, 2, 30, Math.round(x) - 27 + i, Math.round(y - 15 + (i - 27) * slope + Math.sin(t * 2)), 2, 30);
+    const s = Sprites.plane; for (let i = 0; i < PW; i += 2) c.drawImage(s, i, 0, 2, PH, Math.round(x) - PW / 2 + i, Math.round(y - PH / 2 - 6 + (i - PW / 2) * slope * .7 + Math.sin(t * 2)), 2, PH);
     c.globalAlpha = 1;
   }
   const parsed = Object.fromEntries(Object.entries(DECO).map(([k, d]) => [k, d.ground.split(' ').map(s => { const [n, x] = s.split('@'); return [n, +x]; })]));
   function sky(cv, list, t, hz) { const c = cv.getContext('2d'); for (const [k, a] of list) if (DECO[k] && a > .02) { c.globalAlpha = a; DECO[k].sky.forEach(n => SKYITEM[n](c, cv.width, cv.height, hz, t)); c.globalAlpha = 1; } }
-  function ground(c, W, g, list, t) {
+  function ground(c, W, g, list, t, k = 1) {
+    zoom = k;
     for (const [k, a] of list) if (parsed[k] && a > .02) {
       c.globalAlpha = a;
       // 窄螢幕放不下全部，每隔一個放一個
-      parsed[k].forEach(([n, x], i) => { if (W > 240 || i % 2 === 0 || /sign|cafe|shiba|pavilion|dun|cat/.test(n)) ITEM[n](c, Math.round(x * W), g, t + i, n === 'flower' ? i : undefined); });
+      parsed[k].forEach(([n, x], i) => { if (W > 240 || i % 2 === 0 || /sign|cafe|shiba|pavilion|dun|cat/.test(n)) ITEM[n](c, Math.round((n === 'shiba' && W <= 240 && x === .42 ? .24 : x) * W), g, t + i, n === 'flower' ? i : undefined); });
       c.globalAlpha = 1;
     }
   }
-  return { sky, ground, bigCake, flight, shiba: ITEM.shiba };
+  return { sky, ground, bigCake, flight };
 })();

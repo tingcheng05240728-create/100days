@@ -17,16 +17,12 @@ const Room = (() => {
   }
 
   /* ── 台下的小夥伴 ── */
-  const FACES = [
-    ['#8f6ac0', ['O.....O', 'OOOKOOO', 'OEOOOEO', 'OwwGwwO', '.OwwwO.']],     // 小老虎
-    ['#5f86d8', ['.WWWWW.', 'WWWWWWW', 'HSESESH', '.SSSSS.', '.bSSSb.']],     // 小羊
-    ['#4f8c7a', ['y.....y', 'yyyyyyy', 'yEyyyEy', 'ywwGwwy', '.wwwww.']],     // 柴犬
-  ];
+  const SEATS = ['#8f6ac0', '#5f86d8', '#4f8c7a'];   // 小老虎、小羊、柴犬的底色
   const STARS = Array.from({ length: 34 }, (_, i) => [5 + (i * 37) % 62, 8 + (i * 53) % 114, i % 7]);
 
   /* singer：0 他在唱、1 她在唱 */
   function draw(c, t, singer) {
-    c.clearRect(0, 0, W, H);
+    c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, W, H);   // 畫布是兩倍細，角色才有細節
     slab(c, 0, 0, W, H, [5, 3, 2, 1, 1], '#33232f');
     slab(c, 1, 1, W - 2, H - 2, [5, 3, 2, 1, 1], '#fff3ee');
     slab(c, 3, 4, W - 6, H - 8, [3, 2, 1], v => Pixel.css(v < .45 ? Pixel.mix('#1b1a44', '#4a2f70', v / .45) : Pixel.mix('#4a2f70', '#1c1a40', (v - .45) / .55)));
@@ -51,9 +47,9 @@ const Room = (() => {
     Pixel.note(c, 10, 74, '#ffd58a'); Pixel.note(c, 58, 74, '#ffd58a');
     for (let i = 0; i < 13; i++) { const h = 2 + Math.round(Math.abs(Math.sin(t * (2.1 + i % 3 * .7) + i * 1.3)) * 7); R(c, i % 2 ? '#f7a6c8' : '#ffd58a', 17 + i * 3, 81 - h, 2, h); }
     // 台下座位
-    FACES.forEach(([bg, face], i) => {
+    SEATS.forEach((bg, i) => {
       const x = 13 + i * 15, y = 116 - (Math.sin(t * 4.8 + i * 1.4) > .5 ? 1 : 0);
-      disc(c, x, y, 6, '#fff3ee'); disc(c, x, y, 5, bg); Pixel.stamp(c, face, x - 3, y - 2);
+      disc(c, x, y, 6, '#fff3ee'); disc(c, x, y, 5, bg); Pixel.face(c, i, x - 4, y - 4);
     });
     disc(c, 58, 116, 6, '#ec7f6c'); Pixel.heart(c, 55, 113 + (beat > .7 ? 1 : 0), '#fff6e6');
   }
@@ -62,7 +58,7 @@ const Room = (() => {
   const CHAT = [[0, '今天想先唱哪一首？'], [1, '周杰倫！'], [0, '換妳唱囉'], [1, '你要認真聽'], [0, '好好聽，再一首'], [1, '唱到捨不得晚安']];
   function build() {
     const box = document.createElement('div'); box.className = 'room'; box.setAttribute('role', 'img'); box.setAttribute('aria-label', '我們的像素歌房：兩個人輪流拿著麥克風唱歌，小老虎、小羊和柴犬在台下聽');
-    const cv = Object.assign(document.createElement('canvas'), { width: W, height: H }), name = document.createElement('b'), chat = document.createElement('div');
+    const cv = Object.assign(document.createElement('canvas'), { width: W * 2, height: H * 2 }), name = document.createElement('b'), chat = document.createElement('div');
     name.textContent = '誠 ♥ 婷的歌房'; chat.className = 'chat'; box.append(cv, name, chat);
     let at = -1;
     box.tick = t => {
