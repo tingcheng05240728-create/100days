@@ -236,7 +236,8 @@ const Games = (() => {
   /* ── 手指、滑鼠、鍵盤 ── */
   let pt = null;
   const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / P, (e.clientY - r.top) / P]; };
-  cv.addEventListener('pointerdown', e => { if (!g || pt) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch { /* 手指已經離開 */ } pt = { id: e.pointerId, p: at(e) }; g.down = true; const G1 = PLAY[g.id]; if (G1.over?.(...pt.p)) { g.at = pt.p; G1.pet(70); } });
+  // 第一根手指一律重新開始算：手機偶爾漏報「手指離開」，不能讓遊戲卡住
+  cv.addEventListener('pointerdown', e => { if (!g || (pt && !e.isPrimary)) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch { /* 手指已經離開 */ } pt = { id: e.pointerId, p: at(e) }; g.down = true; const G1 = PLAY[g.id]; if (G1.over?.(...pt.p)) { g.at = pt.p; G1.pet(70); } });
   cv.addEventListener('pointermove', e => {
     if (!g) return; const p = at(e), G1 = PLAY[g.id], q = pt?.id === e.pointerId ? pt.p : e.pointerType === 'mouse' && G1.pet ? g.mouse : null;
     g.mouse = p; if (pt?.id === e.pointerId) pt.p = p; if (!q) return;
@@ -245,10 +246,12 @@ const Games = (() => {
   });
   for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(n, e => { if (pt?.id === e.pointerId) { pt = null; if (g) g.down = false; } });
   dlg.addEventListener('contextmenu', e => e.preventDefault());
+  cv.addEventListener('touchstart', e => e.preventDefault(), { passive: false });   // 長按不要跳出放大鏡
   dlg.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
   dlg.addEventListener('keydown', e => { if (!g || e.target.closest('button')) return; if (/^Arrow|^ $|^Enter$/.test(e.key)) { e.preventDefault(); g.keys[e.key] = 1; } });
   dlg.addEventListener('keyup', e => { if (g) g.keys[e.key] = 0; });
-  addEventListener('blur', () => { if (g) { g.keys = {}; g.down = false; pt = null; } });
+  const release = () => { pt = null; if (g) { g.keys = {}; g.down = false; } };
+  addEventListener('blur', release); document.addEventListener('visibilitychange', release);
   return { open, get on() { return !!g; }, debug: () => g };
 })();
 

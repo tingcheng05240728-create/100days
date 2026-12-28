@@ -235,6 +235,8 @@ h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 
 #gameEnd { position: absolute; left: 50%; top: 34%; width: min(340px, 100% - 44px); translate: -50% -50%; padding: 22px 20px 26px; text-align: center; background: var(--paper); box-shadow: 0 -4px 0 var(--ink), 0 4px 0 var(--ink), -4px 0 0 var(--ink), 4px 0 0 var(--ink); animation: rise .5s both; }
 #gameEnd h2 { font-size: 26px; margin: 0 0 6px; } #gameEnd p { margin-bottom: 18px; }
 
+#game .px, #closet .px { min-height: 44px; }   /* 手指好按 */
+
 /* ── 衣櫃 ── */
 #wardrobe { position: relative; } #wardrobe svg { width: 24px; height: 20px; margin: 0 -4px; }
 #wardrobe.new::after { content: attr(data-n); position: absolute; right: -10px; top: -12px; min-width: 22px; height: 22px; padding: 0 4px; font-size: 14px; line-height: 22px; text-align: center; color: #fff; background: var(--coral); box-shadow: 0 0 0 2px var(--ink); }
