@@ -180,8 +180,6 @@ h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 
 .end p span { display: block; opacity: 0; }
 .end.on p span { animation: rise 1.2s calc(.5s + var(--i) * 1.3s) both; }
 
-.end .by { font: 12px/1.7 sans-serif; opacity: .65; text-shadow: none; margin: -14px 0 0; } .end .by a { color: inherit; }
-
 /* ── 下方的路 ── */
 #world { position: fixed; inset: auto 0 0; height: calc(var(--ground) + var(--people)); z-index: 10; overflow-x: clip; pointer-events: none; transition: opacity .6s; }
 #world[inert] { opacity: 0; }

@@ -26,8 +26,7 @@ const scenes = CHAPTERS.map((c, k) => {
     const dl = el('a', 'px', '下載影片'); dl.id = 'dl';
     const row = el('div', 'btns'); row.append(again, dl);
     if (MAIL_ENDPOINT) { const w = el('button', 'px', '留言給誠'); w.type = 'button'; w.id = 'write'; row.append(w); }
-    const by = el('p', 'by'); by.innerHTML = '老虎、小羊：Pixel art by hoanglam.bk57 (<a href="https://simplepixelart.com" target="_blank" rel="noopener">simplepixelart.com</a>)，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>，有修改<br>人物、柴犬：PIPOYA';
-    s.append(p, row, by);
+    s.append(p, row);
   } else if (c.type === 'letter') {
     // 卡片先收在信封裡，點愛心封蠟才打開（自動播放會自己開）
     const env = el('div', 'envbox');
