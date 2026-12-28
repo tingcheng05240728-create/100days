@@ -18,6 +18,7 @@ function photo(n, alt, i = 0) {
   b.append(img); return b;
 }
 
+let reelPics = [];   // 底片四條，各 18 張照片的編號
 const scenes = CHAPTERS.map((c, k) => {
   const s = el('section', `scene ${c.type || ''}${c.cake ? 'cakey' : c.flight ? 'flighty' : ''}${HATS.includes(c.wear) ? ' hatty' : ''}${c.wear === 'xmas' ? ' santa' : ''}`);
   if (c.type === 'end') {
@@ -40,15 +41,8 @@ const scenes = CHAPTERS.map((c, k) => {
   } else if (c.type === 'film') {
     const head = el('div', 'note'); head.append(el('p', 'when', c.when), el('h2', '', c.title));
     const reel = el('div', 'reel'), pool = [...new Set([...WALL_PICS.filter(n => n < 43 || n > 57), ...INTRO_PICS])].sort(() => Math.random() - .5);
-    for (let r = 0; r < 4; r++) {
-      const strip = el('div', 'strip'), run = el('div', 'run'), part = pool.slice(r * 18, r * 18 + 18);
-      part.forEach(n => {
-        const f = el('button', 'frame'); f.type = 'button'; f.dataset.n = n;
-        const im = el('img'); im.src = src(n, 't/'); im.alt = '底片裡的回憶照片'; im.decoding = 'sync'; im.draggable = false;
-        f.append(im); run.append(f);
-      });
-      strip.append(run); reel.append(strip);
-    }
+    reelPics = [0, 1, 2, 3].map(r => pool.slice(r * 18, r * 18 + 18));
+    const cv = el('canvas'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', '四條慢慢捲動的底片，裡面是我們的回憶照片'); reel.append(cv);
     s.append(head, reel);
   } else {
     const note = el('div', 'note');
@@ -82,6 +76,10 @@ const scenes = CHAPTERS.map((c, k) => {
 });
 const FILM = CHAPTERS.findIndex(c => c.type === 'film');
 const loadScene = i => scenes[i]?.querySelectorAll('img[data-src]').forEach(m => { m.src = m.dataset.src; delete m.dataset.src; });
+/* 走遠的頁面把照片放掉，回來前兩頁再載入。全部留著要一百多 MB，iPhone 會隨機把畫面的一部分變黑 */
+const freeScene = i => scenes[i].querySelectorAll('.pics img[src], .letter > .pic img[src]').forEach(m => { m.dataset.src = m.getAttribute('src'); m.removeAttribute('src'); });
+// 進場動畫播完就結束，不要一直占著圖層
+story.addEventListener('animationend', e => { if (/^(stick|rise)$/.test(e.animationName) && e.target.matches('.scene > .note, .pics > .pic')) e.target.classList.add('set'); });
 
 /* ───────── 捲動位置 ⇄ 進度 ───────── */
 /* 照片依畫面高度自動縮小，讓每一頁的照片、文字和對話框都放得下 */
@@ -124,8 +122,9 @@ function bubbleBlocked() {
 function enter(i) {
   if (i === cur) return;
   cur = i; const c = CHAPTERS[i];
-  [i - 1, i, i + 1, i + 2].forEach(loadScene);
-  if (i >= FILM - 5) loadScene(FILM);   // 底片張數多，提早載
+  scenes.forEach((_, k) => { if (Math.abs(k - i) > 2) freeScene(k); });
+  [i - 2, i - 1, i, i + 1, i + 2].forEach(loadScene);
+  if (i >= FILM - 5) Reel.load();   // 底片張數多，提早載
   // 走到結尾：先謝幕，演完才出現最後的文字
   if (i === LAST && started && !called) curtainCall();
   const quiet = i === LAST && show;
@@ -282,7 +281,7 @@ function resize() {
   hero.width = 208; hero.height = 88;
   const hs = Math.floor(Math.min(innerWidth * .9 / 104, innerHeight * .3 / 44)); hero.style.width = 104 * hs + 'px';
   if (show) sizeStage();
-  runs.forEach(r => { r.w = 0; });
+  Reel.resize();
   fit(); measure();
 }
 const xOf = p => pad + p / LAST * (VW - 2 * pad);
@@ -392,7 +391,7 @@ function frame(now) {
       if (!tween && (bubbleT -= dt) <= 0) bubble.classList.remove('show');
     }
     if (cur === LAST && !calm && Math.random() < dt * 1.6) burst(1);
-    if (!calm && Math.abs(cur - FILM) < 2) rollFilm(dt);
+    if (Math.abs(cur - FILM) < 2 && !show) Reel.draw(calm ? 0 : dt);
   }
   walker.jump = Math.max(0, walker.jump - dt * 1.6);
   hearts = hearts.filter(h => (h.y -= h.v * dt, h.l -= dt) > 0);
@@ -414,25 +413,61 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-/* ───────── 底片捲動 ─────────
-   照片滑出畫面就接回另一端，所以畫面上永遠是底片的開頭那一段。
-   不用 CSS 動畫：iPhone 遇到很長、又從尾端開始播的底片會整條不畫 */
-const runs = [...document.querySelectorAll('.run')].map((n, i) => ({ n, x: 0, w: 0, v: [.36, -.28, .32, -.25][i] }));   // v：每秒幾張，負的往右
-const mouse = matchMedia('(hover: hover)');
-function rollFilm(dt) {
-  for (const r of runs) {
-    if (!r.w) {
-      const w = parseFloat(getComputedStyle(r.n.firstChild).width) + 8; if (!(w > 8)) continue;
-      r.w = w; const own = [...r.n.children], need = Math.ceil(r.n.parentNode.offsetWidth / w) + 2;   // 大螢幕不夠長就重複幾張
-      for (let i = own.length; i < need; i++) { const f = own[i % own.length].cloneNode(true); f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); r.n.append(f); }
-    }
-    if ( (mouse.matches && r.n.matches(':hover')) || r.n.querySelector(':focus-visible')) continue;
-    r.x -= r.v * r.w * dt;
-    while (r.x <= -r.w) { r.n.append(r.n.firstChild); r.x += r.w; }
-    while (r.x > 0) { r.n.prepend(r.n.lastChild); r.x -= r.w; }
-    r.n.style.transform = `translate3d(${r.x.toFixed(2)}px, 0, 0)`;
+/* ───────── 底片 ─────────
+   四條底片都畫在同一張畫布上。照片先縮成剛好的大小，排在一張小圖裡備用，記憶體用得很少 */
+const Reel = (() => {
+  const wrap = $('.reel'), cv = wrap.firstChild, c = cv.getContext('2d'), sheet = document.createElement('canvas'), s = sheet.getContext('2d');
+  const V = [.36, -.28, .32, -.25], TILT = [-.0122, .0105, -.0122, .0105], GAP = 9, EDGE = 14, COLS = 12, x = [0, 0, 0, 0];   // V：每秒幾張，負的往右
+  const list = reelPics.flatMap((l, r) => l.map((n, k) => ({ n, r, k }))), at = (r, k) => r * 18 + k;
+  let W = 0, h = 0, hole = 0, fw = 0, fh = 0, q = 1, dirty = true, loading = false, over = -1;
+  // 裁切方式和其他照片一樣：填滿格子，偏上方
+  function put(i) {
+    const m = list[i].img; if (!m?.naturalWidth || !fw) return;
+    const w = sheet.width / COLS, t = sheet.height / 6, k = Math.max(w / m.naturalWidth, t / m.naturalHeight), sw = w / k, sh = t / k;
+    s.drawImage(m, (m.naturalWidth - sw) / 2, (m.naturalHeight - sh) * .22, sw, sh, i % COLS * w, Math.floor(i / COLS) * t, w, t);
   }
-}
+  function load() { if (loading) return; loading = true; list.forEach((o, i) => { o.img = new Image(); o.img.onload = () => put(i); o.img.src = src(o.n, 't/'); }); }
+  function size() {
+    const H = wrap.clientHeight; W = wrap.clientWidth; if (!W || H < 40) return false;
+    q = Math.min(2, devicePixelRatio || 1); h = (H - GAP * 3) / 4; hole = clamp(innerHeight * .011, 7, 11); fh = h - hole * 4; fw = fh * 1.12;
+    cv.width = Math.round(W * q); cv.height = Math.round((H + EDGE * 2) * q); cv.style.height = H + EDGE * 2 + 'px';
+    sheet.width = Math.ceil(fw * q) * COLS; sheet.height = Math.ceil(fh * q) * 6; list.forEach((_, i) => put(i)); dirty = false; return true;
+  }
+  function draw(dt) {
+    if (dirty && !size()) return;
+    load(); c.setTransform(q, 0, 0, q, 0, 0); c.clearRect(0, 0, W, cv.height / q);
+    const L = W * .52, step = fw + 8, w = sheet.width / COLS, t = sheet.height / 6;
+    for (let r = 0; r < 4; r++) {
+      if (over !== r) x[r] = (x[r] + V[r] * dt + 18) % 18;
+      c.save(); c.translate(W / 2, EDGE + r * (h + GAP) + h / 2); c.rotate(TILT[r]);
+      c.fillStyle = 'rgba(0,0,0,.28)'; c.fillRect(-L, -h / 2 + 5, L * 2, h); c.fillStyle = '#1c141c'; c.fillRect(-L, -h / 2, L * 2, h);
+      c.fillStyle = 'rgba(248,234,210,.85)'; for (let a = -L + hole; a < L; a += hole * 2) { c.fillRect(a, -h / 2 + hole / 2, hole, hole); c.fillRect(a, h / 2 - hole * 1.5, hole, hole); }
+      const first = Math.floor(x[r]);
+      for (let k = first, a = -L - (x[r] - first) * step; a < L; k++, a += step) {
+        const i = at(r, k % 18);
+        if (list[i].img?.naturalWidth) c.drawImage(sheet, i % COLS * w, Math.floor(i / COLS) * t, w, t, a, -fh / 2, fw, fh); else { c.fillStyle = '#3a2c38'; c.fillRect(a, -fh / 2, fw, fh); }
+      }
+      c.restore();
+    }
+  }
+  // 點到第幾條、哪一張
+  function hit(e) {
+    if (!fw) return null; const b = cv.getBoundingClientRect(), X = e.clientX - b.left - W / 2, Y = e.clientY - b.top - EDGE;
+    for (let r = 0; r < 4; r++) {
+      const y = Y - r * (h + GAP) - h / 2, u = X * Math.cos(TILT[r]) + y * Math.sin(TILT[r]), v = y * Math.cos(TILT[r]) - X * Math.sin(TILT[r]);
+      if (Math.abs(v) > h / 2) continue;
+      const p = (u + W * .52) / (fw + 8) + x[r], k = Math.floor(p), on = Math.abs(v) < fh / 2 && (p - k) * (fw + 8) < fw;
+      return { r, n: on ? list[at(r, k % 18)].n : 0 };
+    }
+    return null;
+  }
+  cv.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const o = hit(e); over = o ? o.r : -1; cv.style.cursor = o?.n ? 'zoom-in' : ''; });
+  cv.addEventListener('pointerleave', () => { over = -1; });
+  cv.addEventListener('click', e => { const o = hit(e); if (o?.n) openPhoto(o.n, '底片裡的回憶照片'); });
+  // 切到別的 App 再回來，畫布可能被清掉，重畫一次
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) dirty = true; });
+  return { load, draw, hit, resize: () => { dirty = true; } };
+})();
 
 /* ───────── 照片牆 ───────── */
 let bag = [], zTop = 1;
@@ -477,9 +512,10 @@ addEventListener('pointerup', () => { drag?.b.classList.remove('drag'); drag = n
 
 /* ───────── 放大照片 ───────── */
 const box = $('#box');
+function openPhoto(n, alt) { const m = box.querySelector('img'); m.src = src(n); m.alt = alt; box.showModal(); }
 story.addEventListener('click', e => {
-  const b = e.target.closest('.pic, .frame'); if (!b || dragged) { dragged = false; return; }
-  const im = b.querySelector('img'); box.querySelector('img').src = src(b.dataset.n); box.querySelector('img').alt = im.alt; box.showModal();
+  const b = e.target.closest('.pic'); if (!b || dragged) { dragged = false; return; }
+  openPhoto(b.dataset.n, b.querySelector('img').alt);
 });
 box.addEventListener('click', () => box.close());
 
@@ -638,7 +674,7 @@ $('#again').onclick = async () => {
   story.inert = true; $('#world').inert = true; document.body.classList.add('locked'); scrollTo(0, 0);
   for (const k in shiftU) delete shiftU[k];
   flying = false; flightC.getContext('2d').clearRect(0, 0, flightC.width, flightC.height);
-  scenes.forEach(s => s.classList.remove('on')); document.querySelectorAll('.sheet p.seen').forEach(p => p.classList.remove('seen')); $('#unstick').onclick(); sealEnvelope();
+  scenes.forEach(s => s.classList.remove('on')); story.querySelectorAll('.set').forEach(n => n.classList.remove('set')); document.querySelectorAll('.sheet p.seen').forEach(p => p.classList.remove('seen')); $('#unstick').onclick(); sealEnvelope();
   const whole = await rewind(); Music.play('love', true);
   if (whole) await countUp(true);
   openStory(true); replaying = false;
