@@ -240,7 +240,8 @@ track.addEventListener('input', () => { manual(); scrollTo(0, yOf(+track.value))
 /* ───────── 像素情侶 ───────── */
 const skyC = $('#sky'), walkC = $('#walk'), hero = $('#hero');
 const walker = { p: 0, flip: false, walking: false, jump: 0 };
-let VW = innerWidth, S = 3, pad = 104, groundPx = 96, hearts = [];
+const HEAD = 24;   // 走路畫布比 #world 多出的高度，雨傘和跳起來的頭才不會被切掉
+let VW = innerWidth, S = 3, zoom = 1, walkW = 0, walkH = 0, pad = 104, groundPx = 96, hearts = [];
 function resize() {
   const q = innerWidth < 760 ? 3 : 4;
   skyC.width = Math.ceil(innerWidth / q); skyC.height = Math.ceil(skyC.clientHeight / q);
@@ -248,17 +249,18 @@ function resize() {
   const world = $('#world');
   pad = track.offsetLeft + 14; groundPx = world.clientHeight - $('#couple').offsetTop - $('#couple').offsetHeight + 4;
   S = $('#couple').offsetHeight < 80 ? 2 : 3;
-  walkC.width = Math.ceil(VW / S); walkC.height = Math.ceil(world.clientHeight / S);
-  walkC.style.width = walkC.width * S + 'px'; walkC.style.height = walkC.height * S + 'px';
+  zoom = S === 3 ? 4 / 3 : 1;   // 讓角色的一格剛好是整數個像素：電腦 2、手機 1
+  walkW = Math.ceil(VW / S); walkH = Math.ceil((world.clientHeight + HEAD) / S);
+  walkC.width = walkW * S; walkC.height = walkH * S; walkC.style.width = walkC.width + 'px'; walkC.style.height = walkC.height + 'px';
   flightC.width = Math.ceil(VW / S); flightC.height = Math.ceil(innerHeight / S); flightC.style.width = flightC.width * S + 'px'; flightC.style.height = flightC.height * S + 'px';
-  hero.width = 72; hero.height = 40;
+  hero.width = 144; hero.height = 80;
   const hs = Math.floor(Math.min(innerWidth * .9 / 72, innerHeight * .3 / 40)); hero.style.width = 72 * hs + 'px';
   if (show) sizeStage();
   fit(); measure();
 }
 const xOf = p => pad + p / LAST * (VW - 2 * pad);
 function burst(n) {
-  for (let i = 0; i < n; i++) hearts.push({ x: xOf(walker.p) / S + (Math.random() - .5) * 34, y: walkC.height - groundPx / S - 12 - Math.random() * 10, v: 6 + Math.random() * 8, l: 1 + Math.random() * .8, c: ['#ec7f6c', '#f7b6b0', '#f3b04f'][i % 3] });
+  for (let i = 0; i < n; i++) hearts.push({ x: xOf(walker.p) / S + (Math.random() - .5) * 34, y: walkH - groundPx / S - 12 - Math.random() * 10, v: 6 + Math.random() * 8, l: 1 + Math.random() * .8, c: ['#ec7f6c', '#f7b6b0', '#f3b04f'][i % 3] });
 }
 $('#couple').onclick = () => { walker.jump = 1; burst(7); say(POKES[Math.floor(Math.random() * POKES.length)], 2.6); };
 
@@ -281,13 +283,13 @@ function sceneAt(i) {
 const mergeDeco = list => { const m = {}; for (const [k, a] of list) m[k] = (m[k] || 0) + a; return Object.entries(m); };
 
 function drawWalk(t, pal, deco) {
-  const c = walkC.getContext('2d'), W = walkC.width, H = walkC.height, gy = H - Math.round(groundPx / S);
-  c.clearRect(0, 0, W, H);
+  const c = walkC.getContext('2d'), W = walkW, H = walkH, gy = H - Math.round(groundPx / S);
+  c.setTransform(S, 0, 0, S, 0, 0); c.clearRect(0, 0, W, H);
   c.fillStyle = Pixel.css(pal.g); c.fillRect(0, gy, W, H - gy);
   for (let x = 0; x < W; x += 5) c.fillRect(x + (x * 7 % 3), gy - 1, 2, 1);
   c.fillStyle = Pixel.css(pal.k); c.fillRect(0, gy + 13, W, H - gy);
   for (let x = 0; x < W; x += 4) c.fillRect(x, gy + 12, 2, 1);
-  Deco.ground(c, W, gy, deco, t);
+  Deco.ground(c, W, gy, deco, t, zoom);
   // 小路與每一站的愛心
   const a = Math.round(pad / S), b = Math.round((VW - pad) / S), py = gy + 6;
   c.fillStyle = Pixel.css(Pixel.mix(pal.k, [60, 40, 56], .25)); for (let x = a; x < b; x += 4) c.fillRect(x, py, 2, 1);
@@ -309,8 +311,11 @@ function drawWalk(t, pal, deco) {
   c.globalAlpha = 1;
   // 飛去找她：他先出發，海上沒有人，她在古晉等，降落後才牽手
   const fu = now.flight ? shiftU[cur] ?? 0 : 1, look = fu < .05 ? 4 : fu < .7 ? -1 : fu < 1 ? 3 : 0;
-  if ((pal.w.rain || 0) > .03) Pixel.umbrella(c, Math.round(px) + 1, gy - 31, clamp(pal.w.rain * 1.8, 0, 1));
-  if (look >= 0) Pixel.party(c, px, gy + 1, { walking: walker.walking, flip: walker.flip, t, look: look || (now.sing ? 2 : now.sky === 'xmas' ? 1 : 0), jump: walker.jump > 0 ? Math.abs(Math.sin(walker.jump * Math.PI * 2)) * 3 : 0 });
+  c.save(); c.translate(Math.round(px), gy + 1); c.scale(zoom, zoom);
+  bubble.classList.toggle('over', (pal.w.rain || 0) > .03);   // 撐傘時對話框往上讓一點
+  if ((pal.w.rain || 0) > .03) Pixel.umbrella(c, 1, -33, clamp(pal.w.rain * 1.8, 0, 1));
+  if (look >= 0) Pixel.party(c, 0, 0, { walking: walker.walking, flip: walker.flip, t, look: look || (now.sing ? 2 : now.sky === 'xmas' ? 1 : 0), jump: walker.jump > 0 ? Math.abs(Math.sin(walker.jump * Math.PI * 2)) * 3 : 0 });
+  c.restore();
   if (!['rain', 'xmas'].includes(now.sky)) [['#8fb4ff', 24, 17, 0], ['#ffd58a', -30, 21, 2], ['#f3a3b5', 40, 12, 4]].forEach(([col, dx, dy, k]) =>
     Pixel.butterfly(c, Math.round(px + dx + Math.sin(t * .8 + k) * 7), Math.round(gy - dy + Math.sin(t * 1.7 + k) * 4), col, Math.floor(t * 6 + k) % 2));
   for (const h of hearts) { c.globalAlpha = clamp(h.l * 1.5, 0, 1); Pixel.heart(c, Math.round(h.x + Math.sin(h.y * .3) * 1.5), Math.round(h.y), h.c, true); }
@@ -366,7 +371,7 @@ function frame(now) {
     if (started && (fly > 0 || flying)) { flying = fly > 0 && fly < 1; Deco.flight(flightC.getContext('2d'), flightC.width, flightC.height, flightC.height - Math.round(groundPx / S), fly, T, 30, xOf(walker.p) / S + (VW > 760 ? VW * .25 / S : 30)); }
     if (started || $('#count').hidden) Pixel.sky(skyC, pal, calm ? 3 : T, walker.p * 3 + fly * 9, started && deco);
     if (started) drawWalk(calm ? 3 : T, pal, deco);
-    else if (!$('#title').hidden) { const c = hero.getContext('2d'); c.clearRect(0, 0, 72, 40); Pixel.party(c, 36, 38, { walking: !calm, t: T }); Pixel.butterfly(c, 58, Math.round(17 + Math.sin(T * 2) * 3), '#5f86d8', Math.floor(T * 6) % 2); }
+    else if (!$('#title').hidden) { const c = hero.getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 72, 40); Pixel.party(c, 36, 38, { walking: !calm, t: T }); Pixel.butterfly(c, 58, Math.round(17 + Math.sin(T * 2) * 3), '#5f86d8', Math.floor(T * 6) % 2); }
   }
   requestAnimationFrame(frame);
 }

@@ -31,6 +31,7 @@ const DECO = {
 };
 
 const Deco = (() => {
+  let zoom = 1;   // 角色在走路畫面的放大倍率，柴犬要跟著一樣大
   const R = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
   const disc = (c, x, y, r, col) => { c.fillStyle = col; for (let j = -r; j <= r; j++) { const w = Math.floor(Math.sqrt(r * r - j * j + r * .6)); c.fillRect(x - w, y + j, w * 2 + 1, 1); } };
   const COL = ['#ec7f6c', '#ffd58a', '#8fb4ff', '#f3a3b5', '#8fcf9f'];
@@ -119,13 +120,7 @@ const Deco = (() => {
     wave(c, x, g, t) { const s = Math.round(Math.sin(t * 1.4) * 2); R(c, 'rgba(255,255,255,.75)', x - 7 + s, g - 1, 6, 1); R(c, 'rgba(255,255,255,.75)', x - 4 + s, g - 2, 3, 1); R(c, 'rgba(255,255,255,.5)', x + 4 - s, g + 2, 7, 1); },
     house(c, x, g) { R(c, '#f1dcc0', x - 9, g - 13, 19, 13); for (let j = 0; j < 8; j++) R(c, j === 7 ? '#8f3d38' : '#b9574d', x - 3 - j, g - 21 + j, 7 + j * 2, 1); R(c, '#8f3d38', x + 4, g - 24, 3, 5); R(c, '#7a4a38', x - 2, g - 8, 5, 8); for (const d of [-7, 5]) R(c, '#ffdf8a', x + d, g - 10, 3, 4); disc(c, x, g - 16, 1, '#ffdf8a'); },
     fence(c, x, g) { R(c, '#e8cfa4', x - 11, g - 7, 23, 2); R(c, '#e8cfa4', x - 11, g - 3, 23, 1); for (let i = -10; i < 12; i += 5) { R(c, '#fff0d2', x + i, g - 10, 2, 10); } },
-    shiba(c, x, g, t) {
-      const w = Math.floor(t * 4) % 2, o = '#e59a4f', k = '#33232f';
-      R(c, o, x - 9 - w, g - 12, 3, 3); R(c, '#fff3e0', x - 8 - w, g - 11, 1, 1);
-      R(c, o, x - 7, g - 9, 12, 7); R(c, '#fff3e0', x - 1, g - 6, 6, 4); for (const d of [-6, -3, 2, 4]) R(c, '#fff3e0', x + d, g - 2, 2, 2);
-      R(c, o, x - 1, g - 17, 10, 9); R(c, o, x - 1, g - 19, 3, 2); R(c, o, x + 6, g - 19, 3, 2); R(c, '#fff3e0', x + 1, g - 12, 6, 4); R(c, k, x + 1, g - 14, 1, 1); R(c, k, x + 6, g - 14, 1, 1); R(c, k, x + 3, g - 12, 2, 1); R(c, '#ec7f6c', x + 3, g - 10, 2, 2);
-      R(c, '#c8393f', x - 1, g - 8, 8, 1);
-    },
+    shiba(c, x, g, t) { c.save(); c.translate(x, g); c.scale(zoom, zoom); Pixel.shiba(c, 0, 0, t); c.restore(); },
   };
 
   /* 天空裡的東西：W×H 是低解析度畫布，hz 是地平線 */
@@ -211,7 +206,8 @@ const Deco = (() => {
   }
   const parsed = Object.fromEntries(Object.entries(DECO).map(([k, d]) => [k, d.ground.split(' ').map(s => { const [n, x] = s.split('@'); return [n, +x]; })]));
   function sky(cv, list, t, hz) { const c = cv.getContext('2d'); for (const [k, a] of list) if (DECO[k] && a > .02) { c.globalAlpha = a; DECO[k].sky.forEach(n => SKYITEM[n](c, cv.width, cv.height, hz, t)); c.globalAlpha = 1; } }
-  function ground(c, W, g, list, t) {
+  function ground(c, W, g, list, t, k = 1) {
+    zoom = k;
     for (const [k, a] of list) if (parsed[k] && a > .02) {
       c.globalAlpha = a;
       // 窄螢幕放不下全部，每隔一個放一個
@@ -219,5 +215,5 @@ const Deco = (() => {
       c.globalAlpha = 1;
     }
   }
-  return { sky, ground, bigCake, flight, shiba: ITEM.shiba };
+  return { sky, ground, bigCake, flight };
 })();

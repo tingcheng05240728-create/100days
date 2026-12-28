@@ -1,114 +1,33 @@
-/* 像素角色與天空。所有圖案都是用文字畫出來的，一個字 = 一格像素。 */
+/* 角色的動作與天空。角色的像素圖在 sprites.js。 */
 const Pixel = (() => {
-  const PAL = {
-    O: '#f0a042', K: '#5a3322', w: '#fff6e6', h: '#2c2230', q: '#54465f', S: '#fbdcc4', b: '#f4a896', m: '#c8604f',
-    G: '#221c2a', L: '#8b8fb0', J: '#343244', j: '#4d4a62', W: '#fffaf0', P: '#565469', B: '#26222e',
-    R: '#6b4133', r: '#94614a', H: '#e3bd87', d: '#a87a48', g: '#c08468', E: '#2b1d28',
-    C: '#fbead0', c: '#e4c8a4', D: '#7f9fc6', F: '#7a4a38', y: '#dd9145', o: '#4a2a1e', n: '#8a5638', X: '#c8393f', x: '#8f2430', T: '#3f7a5a',
-  };
-  const BOY = [
-    '..............', '....hhhhhh....', '..hhhhqqhhhh..', '.hhhhqhhhhhhh.', '.hhhqhhhhhhhh.',
-    '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.', '.hhhShhhSShhh.', '.hhSSSSSSSSSh.', '.hSSESSSESSSh.',
-    '.SSSESSSESSSS.', '..SSSSSSSSSS..', '..bbSSmSSbbS..', '...SSSSSSSS...',
-    '...JJWWWWJJ...', '..JJJWWWWJJJ..', '..JjJWWWWJjJ..', '..JjJWWWWJjJ..', '..SJJWWWWJJS..', '...JJJJJJJJ...',
-  ];
-  const BOY_LEGS = [
-    ['...PPPPPPPP...', '...PPPPPPPP...', '...PPP..PPP...', '...PPP..PPP...', '...BBBB.BBBB..'],
-    ['..PPPPPPPPP...', '..PPPP.PPPP...', '..PPP...PPP...', '.PPP.....PPP..', '.BBB.....BBBB.'],
-    ['...PPPPPPP....', '...PPPPPPP....', '....PPPPP.....', '....PPPP......', '....BBBBB.....'],
-  ];
-  const GIRL = [
-    '...RRRRRRRR...', '.RRRRrrRRRRRR.', 'RRRRrRRRRRRRRR', 'RRRRRRRRRRRRRR', 'RRRRRRRRRRRRRR',
-    'RRRRRSRRRSRRRR', 'RRRRSSSSSSRRRR', 'RRSSSSSSSSSSRR', 'RRSSESSSESSSRR', 'RRSSESSSESSSRR',
-    'RRbbSSmSSbbSRR', 'RRRSSSSSSSSRRR', 'RRRRSSSSSSRRRR', 'RRRCCCCCCCCRRR', 'RRCCCCCCCCCCRR',
-    'RRCcCCCCCCcCRR', '.RCcCCCCCCcCR.', '..SCCCCCCCCS..', '...DDDDDDDD...', '..DDDDDDDDDD..',
-  ];
-  const GIRL_LEGS = [
-    ['...SS...SS....', '...SS...SS....', '...FFF..FFF...'],
-    ['...SS....SS...', '..SS......SS..', '..FFF.....FFF.'],
-    ['....SSSS......', '....SSS.......', '....FFFF......'],
-  ];
-  const HAT = ['....XXXXX.....', '..XXXXXXXX....', '.wXXXXXXXXXX..', 'wwXXXXXXXXXXX.', '.wwwwwwwwwwww.'];
-  const TIGER = [
-    '........O..O..', 'O......OOKOOO.', 'KO.....OOKOOO.', '.O.....OEOOEO.', '.OOKOOKOwGGwO.',
-    '.OOKOOKObwwbO.', '.OOOOOOOOOOO..', '.wwOOOOOww....',
-  ];
-  const SHEEP = [
-    '....WW.WW.WW..', '..WWWWWWWWWWW.', '.WWWWWWWHWWWHH', 'WWWWWWWHdSSSdH', '.WWWWWWHSESESH',
-    '.WWWWWWWbSSSb.', '.WWWWWWWWSSS..', '..WWWWWWWWW...',
-  ];
-  const PET_LEGS = { t: ['.OO.OO.OO.OO..', '..OOO...OOO...'], s: ['...FF..FF.....', '....FF.FF.....'] };
-
-  const make = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
-  const stamp = (c, rows, ox, oy) => rows.forEach((row, y) => [...row].forEach((ch, x) => {
-    if (PAL[ch]) { c.fillStyle = PAL[ch]; c.fillRect(ox + x, oy + y, 1, 1); }
-  }));
-  // 自動描一圈深色邊，讓角色在任何天空前都清楚
-  const outline = src => {
-    const out = make(src.width, src.height), c = out.getContext('2d');
-    for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) c.drawImage(src, x, y);
-    c.globalCompositeOperation = 'source-in';
-    c.fillStyle = '#33232f'; c.fillRect(0, 0, out.width, out.height);
-    c.globalCompositeOperation = 'source-over';
-    c.drawImage(src, 0, 0);
-    return out;
-  };
-
-  const CW = 31, CH = 31;
-  const couple = (f, look) => {
-    const cv = make(CW, CH), c = cv.getContext('2d'), by = 5, gy = 7, gx = 15;
-    if (look !== 3) { stamp(c, BOY, 1, by); stamp(c, BOY_LEGS[f], 1, by + 20); }
-    if (look !== 4) { stamp(c, GIRL, gx, gy); stamp(c, GIRL_LEGS[f], gx, gy + 20); }
-    if (look > 2) return outline(cv);  // 3 只有她、4 只有他
-    c.fillStyle = PAL.S;
-    if (look === 2) {            // 兩個人都拿著麥克風
-      for (const [x, y] of [[7, by + 13], [gx + 6, gy + 11]]) {
-        c.fillStyle = PAL.G; c.fillRect(x - 1, y, 5, 3); c.fillRect(x, y + 3, 3, 4);
-        c.fillStyle = '#c9cde6'; c.fillRect(x, y, 3, 3); c.fillStyle = '#fff'; c.fillRect(x, y, 1, 1);
-        c.fillStyle = PAL.S; c.fillRect(x - 1, y + 4, 4, 2);
-      }
-    } else { c.fillRect(13, by + 18, 3, 1); c.fillRect(14, by + 19, 3, 1); }
-    if (look === 1) {
-      stamp(c, ['XxXXxXXxXX', '.XXxXXxXX.', '.Xx.......', '.XX.......'], 3, by + 14);
-      stamp(c, ['TXXTXXTX', '.....XT.', '.....TX.'], gx + 3, gy + 13);
-      stamp(c, HAT, gx, gy - 4);
-    }
-    return outline(cv);
-  };
-  const pet = (rows, legs) => {
-    const cv = make(16, 12), c = cv.getContext('2d');
-    stamp(c, rows, 1, 1); stamp(c, [legs, legs], 1, 9);
-    return outline(cv);
-  };
-  const couples = [0, 1, 2, 3, 4].map(x => [0, 1, 2].map(f => couple(f, x)));
-  const tigers = PET_LEGS.t.map(l => pet(TIGER, l)), sheeps = PET_LEGS.s.map(l => pet(SHEEP, l));
+  const { couples, solos, pets, shibas, faces } = Sprites;
+  // 角色的格子是場景的兩倍細，所以用一半的大小畫；from、rows 是只畫其中幾列
+  const draw = (c, s, x, y, from = 0, rows = s.height) => { c.imageSmoothingEnabled = false; c.drawImage(s, 0, from, s.width, rows, x, y + from / 2, s.width / 2, rows / 2); };
+  const half = v => Math.round(v * 2) / 2;
+  const CH = 31;
 
   /* 歌房裡輪流唱：singer 0 是他、1 是她，沒唱的人跟著搖 */
-  const solos = [0, 1].map(who => [0, 1].map(mic => {
-    const cv = make(CW, CH), c = cv.getContext('2d'), x = who ? 21 : 7, y = who ? 18 : 18;
-    if (who) { stamp(c, GIRL, 15, 7); stamp(c, GIRL_LEGS[0], 15, 27); } else { stamp(c, BOY, 1, 5); stamp(c, BOY_LEGS[0], 1, 25); }
-    if (mic) { c.fillStyle = PAL.G; c.fillRect(x - 1, y, 5, 3); c.fillRect(x, y + 3, 3, 4); c.fillStyle = '#c9cde6'; c.fillRect(x, y, 3, 3); c.fillStyle = '#fff'; c.fillRect(x, y, 1, 1); c.fillStyle = PAL.S; c.fillRect(x - 1, y + 4, 4, 2); }
-    return outline(cv);
-  }));
-  function duo(c, x, y, singer, t) { for (const who of [1 - singer, singer]) { const on = who === singer; c.drawImage(solos[who][+on], x + (on ? 0 : Math.round(Math.sin(t * 2.4))), y - (on && Math.sin(t * 4.8) > .2 ? 1 : 0)); } }
+  function duo(c, x, y, singer, t) { for (const who of [1 - singer, singer]) { const on = who === singer; draw(c, solos[who][+on], x + (on ? 0 : half(Math.sin(t * 2.4))), y - (on && Math.sin(t * 4.8) > .2 ? 1 : 0)); } }
 
-  /* 謝幕用：who 0 是他、1 是她；bow 是上半身往下彎幾格 */
-  function actor(c, who, f, x, y, bow) { const s = couples[who ? 3 : 4][f]; c.drawImage(s, 0, 25, CW, 6, x, y + 25, CW, 6); c.drawImage(s, 0, 0, CW, 25, x, y + bow, CW, 25); }
-  const petAt = (c, who, f, x, y) => c.drawImage((who ? sheeps : tigers)[f], Math.round(x), y);
+  /* 謝幕用：who 0 是他、1 是她；bow 是頭往前低下幾格 */
+  function actor(c, who, f, x, y, bow) { const s = couples[who ? 3 : 4][f], neck = who ? 31 : 28; draw(c, s, x, y, neck, s.height - neck); draw(c, s, x + Math.round(bow / 2) / 2, y + bow, 0, neck); }
+  const petAt = (c, who, f, x, y) => draw(c, pets[who], Math.round(x), y - 3 - f * 2);
+  const shiba = (c, x, g, t) => draw(c, shibas[Math.floor(t * 4) % 2], x - 10, g - 14);
+  const face = (c, i, x, y) => draw(c, faces[i], x, y);
 
   /* 以 (cx, 地面y) 為中心畫出：老虎 — 情侶 — 小羊 */
   function party(c, cx, gy, o) {
     const step = o.walking ? [1, 2][Math.floor(o.t * 5) % 2] : 0;
-    const bob = o.walking ? (step === 2 ? 1 : 0) : 0;
-    const pf = o.walking ? Math.floor(o.t * 6) % 2 : 0;
-    const hop = Math.round(o.jump || 0);
+    const bob = o.walking ? (step === 2 ? .5 : 0) : 0;
+    const skip = k => o.walking ? half(Math.abs(Math.sin(o.t * 6 + k)) * 3) : 0;   // 小動物一跳一跳跟著走
+    const hop = half(o.jump || 0);
     c.save(); c.translate(Math.round(cx), gy);
     if (o.flip) c.scale(-1, 1);
     c.fillStyle = 'rgba(40,24,40,.22)'; const he = o.look !== 3, she = o.look !== 4;
-    if (he) { c.fillRect(-14, 0, 14, 1); c.fillRect(-31, 0, 13, 1); } if (she) { c.fillRect(0, 0, 14, 1); c.fillRect(18, 0, 12, 1); }
-    c.drawImage(couples[o.look || 0][step], -15, -CH + 1 - bob - hop);
-    if (he) c.drawImage(tigers[pf], -33, -11 - pf - Math.round(hop * .6));
-    if (she) c.drawImage(sheeps[pf], 17, -11 - (1 - pf) * (o.walking ? 1 : 0) - Math.round(hop * .8));
+    if (he) { c.fillRect(-13, 0, 13, 1); c.fillRect(-32, 0, 14, 1); } if (she) { c.fillRect(2, 0, 12, 1); c.fillRect(18, 0, 14, 1); }
+    draw(c, couples[o.look || 0][step], -15, -CH + 1 - bob - hop);
+    if (he) draw(c, pets[0], -33, -14 - skip(0) - half(hop * .6));
+    if (she) draw(c, pets[1], 17, -14 - skip(1.4) - half(hop * .8));
     c.restore();
   }
   // 兩個人一起撐的傘，a 是撐開的程度
@@ -246,5 +165,5 @@ const Pixel = (() => {
     fall(pal.w.petal, 26, (x, y, p) => { c.fillStyle = p > .5 ? '#f3a3b5' : '#fff3f0'; c.fillRect(Math.floor((x * W + t * (4 + p * 5) + Math.sin(t + p * 9) * 4) % W), Math.floor((y * H + t * (5 + p * 5)) % H), 2, p > .5 ? 1 : 2); });
     fall(pal.w.fly, 14, (x, y, p) => { c.fillStyle = `rgba(255,226,130,${.5 + .5 * Math.sin(t * 2 + p * 20)})`; c.fillRect(Math.floor(x * W + Math.sin(t * .5 + p * 9) * 8), Math.floor(H * (.55 + y * .3) + Math.cos(t * .7 + p * 7) * 5), 1, 1); });
   }
-  return { actor, pet: petAt, stamp, duo, party, umbrella, heart, butterfly, note, sky, blend, css, mix };
+  return { actor, pet: petAt, shiba, face, duo, party, umbrella, heart, butterfly, note, sky, blend, css, mix };
 })();

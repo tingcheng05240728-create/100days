@@ -14,8 +14,8 @@
   --pixel: "Cubic 11", "LXGW WenKai TC", "Microsoft JhengHei", monospace;
   --hand: "LXGW WenKai TC", "Noto Color Emoji", "PingFang TC", "Microsoft JhengHei", serif;
   --ground: 96px;       /* 下方草地高度 */
-  --people: 96px;       /* 像素情侶高度 */
-  --pad: 104px;         /* 進度條左右留白 */
+  --people: 120px;      /* 像素情侶高度 */
+  --pad: 142px;         /* 進度條左右留白 */
   --talk: 60px;         /* 對話框的位置，文字不能進來 */
   --u: min(44vw, 54svh);/* 照片區的基準大小 */
 }
@@ -201,6 +201,7 @@ h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 
 
 #bubble { position: absolute; left: 0; bottom: 100%; z-index: 2; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; will-change: transform; }
 #bubble.show:not(.wait) { opacity: 1; visibility: visible; }
+@media (min-width: 761px) and (min-height: 621px) { #bubble.over { margin-bottom: 16px; } }
 #bubble span { display: block; font-family: var(--pixel); font-size: 19px; line-height: 1.4; background: #fff; padding: 9px 15px; white-space: nowrap; box-shadow: 0 -3px 0 var(--ink), 0 3px 0 var(--ink), -3px 0 0 var(--ink), 3px 0 0 var(--ink); }
 #bubble.show:not(.wait) span { animation: pop .35s steps(4) both; }
 #bubble::after { content: ""; position: absolute; left: var(--tail, 50%); top: 100%; width: 9px; height: 9px; margin-left: -5px; background: #fff; box-shadow: -3px 0 0 var(--ink), 3px 0 0 var(--ink), 0 3px 0 var(--ink); }

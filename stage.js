@@ -58,7 +58,7 @@ const Stage = (() => {
     Pixel.actor(c, 0, step, -15 - away, -30 - Math.round(hop), down);
     Pixel.actor(c, 1, step, -15 + away, -30 - Math.round(hop), down);
     // 柴犬最後才衝出來
-    const v = ease((t - 6.7) / 1.1); if (v > 0) Deco.shiba(c, Math.round((W < 200 ? -4 : -50) - (1 - v) * far * 1.2), (W < 200 ? 20 : 0) - Math.round(hop), t * (v < 1 ? 3 : 1));
+    const v = ease((t - 6.7) / 1.1); if (v > 0) Pixel.shiba(c, Math.round((W < 200 ? -4 : -50) - (1 - v) * far * 1.2), (W < 200 ? 20 : 0) - Math.round(hop), t * (v < 1 ? 3 : 1));
     c.restore();
   }
   /* 台下的觀眾與撒花 */
