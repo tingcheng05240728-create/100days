@@ -102,6 +102,7 @@ h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 
 .scene .pic, .scene .note { opacity: 0; }
 .scene.on .note { animation: rise .7s .1s both cubic-bezier(.2, .8, .3, 1); }
 .scene.on .pic { animation: stick .55s calc(.25s + var(--i, 0) * .22s) both cubic-bezier(.2, .9, .3, 1.2); }
+.scene.on > .note.set, .scene.on .pics > .pic.set { animation: none; opacity: 1; }
 @keyframes rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
 @keyframes stick { from { opacity: 0; transform: rotate(calc(var(--r) * -2)) scale(1.25); } to { opacity: 1; } }
 
@@ -161,14 +162,8 @@ h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 
 .scene.film { flex-direction: column; justify-content: flex-start; gap: 12px; padding: 22px 0 calc(var(--ground) + var(--people) + var(--talk)); height: 100svh; min-height: 600px; }
 .film .note { width: auto; padding: 12px 26px 14px; text-align: center; z-index: 2; }
 .film h2 { margin: 0; }
-.reel { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-rows: repeat(4, 1fr); gap: 9px; }
-.strip { --hole: clamp(7px, 1.1svh, 11px); min-height: 0; overflow: hidden; width: 104%; margin-left: -2%; background: #1c141c; padding: calc(var(--hole) * 2) 0; position: relative; box-shadow: 0 8px 18px -8px #0009; }
-.strip:nth-child(odd) { rotate: -.7deg; } .strip:nth-child(even) { rotate: .6deg; }
-.strip::before, .strip::after { content: ""; position: absolute; left: 0; right: 0; height: var(--hole); background: repeating-linear-gradient(90deg, transparent 0 var(--hole), #f8ead2 var(--hole) calc(var(--hole) * 2)); opacity: .85; }
-.strip::before { top: calc(var(--hole) / 2); } .strip::after { bottom: calc(var(--hole) / 2); }
-.run { display: flex; width: max-content; height: 100%; will-change: transform; }
-.frame { height: 100%; aspect-ratio: 1.12; flex: none; padding: 0; margin-right: 8px; border: 0; background: #3a2c38; cursor: zoom-in; }
-.frame img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.reel { position: relative; flex: 1; min-height: 0; width: 100%; }
+.reel canvas { position: absolute; left: 0; top: -14px; width: 100%; image-rendering: auto; }   /* 上下多 14px，斜斜的底片才不會被切到 */
 
 /* ── 結尾 ── */
 .scene.end { flex-direction: column; text-align: center; color: #fff6e2; gap: 34px; }
@@ -370,5 +365,4 @@ h1 { font-family: var(--pixel); font-weight: 400; font-size: clamp(44px, 10vw, 1
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }
-  .strip { overflow-x: auto; }
 }
