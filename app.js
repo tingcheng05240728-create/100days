@@ -107,6 +107,9 @@ function progress(y) {
 }
 const yOf = p => { const i = Math.floor(p); return i >= LAST ? tops[LAST] : tops[i] + (p - i) * (tops[i + 1] - tops[i]); };
 
+/* 小遊戲的按鈕文字，和玩完回來時的對話 */
+const GAMES = { plane: ['開飛機'], rain: ['幫忙撐傘'], shiba: ['摸摸柴犬', '汪！還要再摸摸'], gift: ['接禮物', '好多禮物！都給妳'] };
+
 let cur = -1, started = false, bubbleT = 0;
 const track = $('#track'), bubble = $('#bubble');
 track.max = LAST;
@@ -132,6 +135,8 @@ function enter(i) {
   const quiet = i === LAST && show;
   if (!quiet) scenes[i].classList.add('on');
   if (started) { Music.play(c.song || 'love'); dropCake(!!c.cake); }
+  Closet.collect(c.wear);
+  const game = $('#play'); game.hidden = !c.game || !started; if (c.game) game.lastElementChild.textContent = GAMES[c.game][0];
   $('#where').textContent = c.title;
   track.setAttribute('aria-valuetext', c.title);
   $('#prev').disabled = i === 0; $('#next').disabled = i === LAST;
@@ -232,6 +237,25 @@ const step = d => { setAuto(false); if (d > 0 && cur === LAST - 1 && !called && 
 $('#prev').onclick = () => step(-1);
 $('#next').onclick = () => step(1);
 $('#auto').onclick = () => setAuto(!auto.on);
+// 玩遊戲、開衣櫃時先暫停，回來再接著自動播放
+$('#play').onclick = () => {
+  const i = cur, was = auto.on; setAuto(false); tween = null; scrollTo(0, tops[i]);
+  Games.open(i, Closet.by, won => {
+    if (won && CHAPTERS[i].shift) shiftU[i] = .995;            // 玩到放晴、飛到了，故事的畫面也跟著到最後
+    else if (won) { say(GAMES[CHAPTERS[i].game][1]); walker.jump = 1; burst(14); }
+    if (was) setAuto(true);
+  });
+};
+$('#wardrobe').onclick = () => { const was = auto.on; setAuto(false); Closet.open(CHAPTERS[Math.max(0, cur)].wear); $('#closet').addEventListener('close', () => { if (was) setAuto(true); }, { once: true }); };
+// 自己搭配時每一頁都可能戴帽子，對話框的位置要跟著留高
+const HAIR = k => k === 'xmas' ? 2 : HATS.includes(k) ? 1 : 0;
+const hatOf = wear => Closet.by ? Math.max(HAIR(Closet.by[1]), Math.min(1, HAIR(Closet.by[0]))) : HAIR(wear);
+function dressUp() {
+  const y = scrollY - (tops[cur] || 0), n = Closet.by ? hatOf() : -1;   // 重排前先記住看到哪裡
+  ['bare', 'hat', 'santa'].forEach((k, i) => story.classList.toggle('all-' + k, i === n));
+  fit(true); measure(); if (started) scrollTo(0, tops[Math.max(0, cur)] + y);
+}
+Closet.onchange = dressUp;
 const manual = () => { tween = null; if (auto.on) setAuto(false); };
 addEventListener('wheel', e => { if (started && !e.ctrlKey) manual(); }, { passive: true });
 addEventListener('touchmove', e => { if (started && !e.target.closest?.('#world, #sound')) manual(); }, { passive: true });
@@ -281,9 +305,9 @@ function stepShift(dt) {
     if (u >= 1 && before < 1) { say(c.arrive); walker.jump = 1; burst(14); }
   }
 }
-function sceneAt(i) {
+function sceneAt(i, at) {
   const c = CHAPTERS[i]; if (!c.shift) return [Pixel.blend(c.sky, c.sky, 0), [[c.deco, 1]]];
-  const x = clamp(shiftU[i] ?? 0, 0, 1) * (c.shift.length - 1), k = Math.min(c.shift.length - 2, Math.floor(x)), f = clamp((x - k - .15) / .7, 0, 1), e = f * f * (3 - 2 * f);
+  const x = clamp(at ?? shiftU[i] ?? 0, 0, 1) * (c.shift.length - 1), k = Math.min(c.shift.length - 2, Math.floor(x)), f = clamp((x - k - .15) / .7, 0, 1), e = f * f * (3 - 2 * f);
   return [Pixel.blend(c.shift[k][0], c.shift[k + 1][0], e), [[c.shift[k][1], 1 - e], [c.shift[k + 1][1], e]]];
 }
 const mergeDeco = list => { const m = {}; for (const [k, a] of list) m[k] = (m[k] || 0) + a; return Object.entries(m); };
@@ -321,9 +345,9 @@ function drawWalk(t, pal, deco) {
   c.save(); c.translate(Math.round(px), gy + 1); c.scale(zoom, zoom);
   bubble.classList.toggle('over', (pal.w.rain || 0) > .03);   // 撐傘時對話框往上讓一點
   if ((pal.w.rain || 0) > .03) Pixel.umbrella(c, 1, -33 - (Sprites.tall || 0), clamp(pal.w.rain * 1.8, 0, 1));
-  bubble.classList.toggle('hat', HATS.includes(now.wear)); bubble.classList.toggle('santa', now.wear === 'xmas');
-  if (worn !== now.wear) { worn = now.wear; wornAt = t; }   // 走到新的一站就換衣服
-  if (look >= 0) Pixel.party(c, 0, 0, { walking: walker.walking, flip: walker.flip, t, look: look || (now.sing ? 2 : 0), wear: now.wear, jump: walker.jump > 0 ? Math.abs(Math.sin(walker.jump * Math.PI * 2)) * 3 : 0 });
+  const hat = hatOf(now.wear), dress = Closet.by?.join() || now.wear; bubble.classList.toggle('hat', hat > 0); bubble.classList.toggle('santa', hat > 1);
+  if (worn !== dress) { worn = dress; wornAt = t; }   // 走到新的一站就換衣服
+  if (look >= 0) Pixel.party(c, 0, 0, { walking: walker.walking, flip: walker.flip, t, look: look || (now.sing && !Closet.by ? 2 : 0), wear: now.wear, by: Closet.by, jump: walker.jump > 0 ? Math.abs(Math.sin(walker.jump * Math.PI * 2)) * 3 : 0 });
   // 換裝時閃一圈小星星
   const w = (t - wornAt) / .8;
   if (w >= 0 && w < 1 && look >= 0) for (let i = 0; i < 14; i++) {
@@ -340,6 +364,7 @@ function drawWalk(t, pal, deco) {
 /* ───────── 主迴圈 ───────── */
 let shiftAt = 0, flying = false, last = 0, lastDraw = 0, T = 0;
 function frame(now) {
+  if (Games.on) { last = shiftAt = now; requestAnimationFrame(frame); return; }   // 玩小遊戲時故事先停住
   const dt = Math.min(.3, (now - last) / 1000 || 0); last = now; T += dt;
   if (tween) {
     tween.t = Math.min(1, tween.t + dt / tween.d);
@@ -591,7 +616,7 @@ $('#again').onclick = async () => {
   intro.hidden = false; void intro.offsetWidth; intro.classList.remove('bye');
   await wait(calm ? 0 : 500);
   // 畫面被蓋住之後，把整個故事恢復成還沒看過的樣子
-  started = false; cur = -1; tween = null; called = false; hearts = []; bubble.classList.remove('show'); dropCake(false);
+  $('#play').hidden = true; started = false; cur = -1; tween = null; called = false; hearts = []; bubble.classList.remove('show'); dropCake(false);
   story.inert = true; $('#world').inert = true; document.body.classList.add('locked'); scrollTo(0, 0);
   for (const k in shiftU) delete shiftU[k];
   flying = false; flightC.getContext('2d').clearRect(0, 0, flightC.width, flightC.height);
@@ -609,6 +634,6 @@ history.scrollRestoration = 'manual'; scrollTo(0, 0);
 const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('seen')), { rootMargin: '0px 0px -28% 0px' });
 document.querySelectorAll('.sheet p').forEach(p => io.observe(p));
 new ResizeObserver(measure).observe(story);
-addEventListener('resize', resize); resize();
+addEventListener('resize', resize); resize(); dressUp();
 document.fonts?.ready.then(() => { fit(true); measure(); });
 requestAnimationFrame(frame);

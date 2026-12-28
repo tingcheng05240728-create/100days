@@ -108,6 +108,8 @@ const Music = (() => {
   }
   // 信寄出去的叮叮聲
   function chime() { if (!ctx) return; ['C5', 'E5', 'G5', 'C6', 'E5', 'G5', 'C6'].forEach((n, i) => pluck(hz(n) * (i > 3 ? 2 : 1), ctx.currentTime + i * .1, .2, 1.4, master)); }
+  // 小遊戲的一聲叮
+  function blip(n, g = .14) { if (ctx) pluck(hz(n), ctx.currentTime, g, .5, master); }
   /* 謝幕的掌聲：很多下很短的拍手聲疊在一起 */
   function clap(sec) {
     if (!ctx) return;
@@ -121,7 +123,7 @@ const Music = (() => {
   function apply() { if (ctx) master.gain.setTargetAtTime(level(), ctx.currentTime, .04); }
   document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
   return {
-    start, play, rewind, chime, clap,
+    start, play, rewind, chime, clap, blip,
     get volume() { return muted ? 0 : vol; },
     set volume(v) { vol = v; muted = false; apply(); try { localStorage.setItem('vol', v); } catch { /* 無痕模式 */ } },
     toggle() { if (!muted && vol === 0) vol = .2; else muted = !muted; apply(); },

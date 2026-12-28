@@ -1,6 +1,6 @@
 /* 角色的動作與天空。角色的像素圖在 sprites.js。 */
 const Pixel = (() => {
-  const { couples, wear, cast, solos, bows, pets, shibas, faces } = Sprites;
+  const { suits, cast, solos, bows, pets, shibas, faces } = Sprites;
   // 角色的格子是場景的兩倍細，所以用一半的大小畫。圖還在載入時先不畫，才不會閃過舊圖
   const draw = (c, s, x, y) => { if (Sprites.loading) return; c.imageSmoothingEnabled = false; c.drawImage(s, x, y, s.width / 2, s.height / 2); };
   // 圖比原本大時，保持左右置中、腳底對齊（w、h 是原本的大小）
@@ -26,8 +26,11 @@ const Pixel = (() => {
     c.save(); c.translate(Math.round(cx), gy);
     if (o.flip) c.scale(-1, 1);
     c.fillStyle = 'rgba(40,24,40,.22)'; const he = o.look !== 3, she = o.look !== 4;
-    if (he) { c.fillRect(-13, 0, 13, 1); c.fillRect(-32 - G(), 0, 14, 1); } if (she) { c.fillRect(2, 0, 12, 1); c.fillRect(18 + G(), 0, 14, 1); }
-    fit(c, (!o.look && wear[o.wear] || couples[o.look || 0])[step], -15, -CH + 1 - bob - hop, 62, 62);
+    if (he) { c.fillRect(-13, 0, 13, 1); if (!o.alone) c.fillRect(-32 - G(), 0, 14, 1); } if (she) { c.fillRect(2, 0, 12, 1); if (!o.alone) c.fillRect(18 + G(), 0, 14, 1); }
+    const y = -CH + 1 - bob - hop, by = o.by || [];   // by：他、她各自穿哪一套（沒寫就穿 wear）
+    if (o.look === 2) fit(c, Sprites.duet, -15, y, 62, 62);
+    else for (const who of [0, 1]) if (who ? she : he) fit(c, (suits[by[who] || o.wear] || suits.daily)[who][step], -15, y, 62, 62);
+    if (o.alone) { c.restore(); return; }             // 小遊戲裡只畫兩個人
     if (he) fit(c, pets[0][trot], -34 - G(), -15 - half(hop * .6), 36, 32);
     if (she) fit(c, pets[1][trot], 16 + G(), -15 - half(hop * .8), 36, 32);
     c.restore();

@@ -4,6 +4,8 @@
    deco   ：背景小物（聖誕樹、櫻花、咖啡廳…），名稱在 deco.js
    shift  ：同一頁裡慢慢變化的場景 [天空, 背景小物]，shiftTime 是總秒數，arrive 是變完後的對話
    logo / room ：全民party 小圖示／像素歌房，畫在 room.js
+   wear   ：這一頁穿哪一套衣服，名稱在 games.js 的 SUITS
+   game   ：這一頁的小遊戲（plane 開飛機 / gift 接禮物 / rain 撐傘 / shiba 摸柴犬），寫在 games.js
    song   ：配樂（birthday / jingle / silent / lullaby / sweet / love，沒寫就是 love 卡農），曲子在 music.js
    sky    ：背景天空（day / both / party / city / dusk / sakura / sunset / night / rain / dawn / xmas）
 */
@@ -46,7 +48,7 @@ const CHAPTERS = [
     text: '每天最期待的，就是跟妳一起唱歌。\n從妳最愛的周杰倫開始，一首接一首，唱到捨不得說晚安。',
     bubble: '今天想先唱哪一首？' },
 
-  { when: '還沒實現的約定', title: '等我飛去馬來西亞找妳', sky: 'day', deco: 'taiwan', wear: 'travel', pics: [4], big: true, route: true,
+  { when: '還沒實現的約定', title: '等我飛去馬來西亞找妳', game: 'plane', sky: 'day', deco: 'taiwan', wear: 'travel', pics: [4], big: true, route: true,
     flight: true, shift: [['day', 'taiwan'], ['high', 'flying'], ['oversea', 'flying'], ['dusk', 'malaysia']], shiftTime: 14, stay: 21, arrive: '終於見到妳了！',
     text: '第一站，就去咖啡廳吧。\n到時候隔著的不再是一片海，只剩一個小小的吧台。',
     bubble: '等我，我現在就飛過去！' },
@@ -67,7 +69,7 @@ const CHAPTERS = [
     text: '手給我。\n我們一起站起來，再一起往前走。',
     bubble: '來，牽好我的手' },
 
-  { when: '陪伴', title: '照亮著彼此', sky: 'rain', deco: 'rain', wear: 'rain', pics: [8, 5],
+  { when: '陪伴', title: '照亮著彼此', game: 'rain', sky: 'rain', deco: 'rain', wear: 'rain', pics: [8, 5],
     shift: [['rain', 'rain'], ['clearing', 'rain'], ['day', 'sunny']], shiftTime: 9, stay: 15, arrive: '看，天晴了！',
     text: '不需要永遠晴朗。\n下雨的時候，我們就是對方的光。',
     bubble: '我們都是對方的光' },
@@ -88,7 +90,7 @@ const CHAPTERS = [
     text: '妳是我的無可取代。\n而我也想成為，妳永遠捨不得丟的那個人。',
     bubble: '誰都換不走的那種' },
 
-  { when: '我最喜歡的柴犬', title: '變成柴犬，也要抱緊妳', sky: 'party', deco: 'shiba', wear: 'shiba', pics: [153, 154, 149],
+  { when: '我最喜歡的柴犬', title: '變成柴犬，也要抱緊妳', game: 'shiba', sky: 'party', deco: 'shiba', wear: 'shiba', pics: [153, 154, 149],
     text: '肚子圓圓的，負責逗妳笑。\n手短短的，還是要抱妳。',
     bubble: '汪！要抱抱' },
 
@@ -100,7 +102,7 @@ const CHAPTERS = [
     text: 'More days, more memories, more us.\n謝謝妳出現在每一天。',
     bubble: '相簿越來越厚了' },
 
-  { when: '2026.12.25', title: '第一個情侶身分的聖誕節', sky: 'xmas', deco: 'xmas', wear: 'xmas', song: 'jingle', stay: 15, pics: [72, 71, 64, 79],
+  { when: '2026.12.25', title: '第一個情侶身分的聖誕節', game: 'gift', sky: 'xmas', deco: 'xmas', wear: 'xmas', song: 'jingle', stay: 15, pics: [72, 71, 64, 79],
     text: '今年隔著螢幕，用我們的方式一起過。\n以後的聖誕節，再一起逛市集、看聖誕樹，在雪地裡畫一顆愛心。',
     bubble: '聖誕快樂，北鼻！' },
 
