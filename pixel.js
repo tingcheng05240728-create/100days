@@ -1,6 +1,6 @@
 /* 角色的動作與天空。角色的像素圖在 sprites.js。 */
 const Pixel = (() => {
-  const { couples, solos, bows, pets, shibas, faces } = Sprites;
+  const { couples, wear, cast, solos, bows, pets, shibas, faces } = Sprites;
   // 角色的格子是場景的兩倍細，所以用一半的大小畫。圖還在載入時先不畫，才不會閃過舊圖
   const draw = (c, s, x, y) => { if (Sprites.loading) return; c.imageSmoothingEnabled = false; c.drawImage(s, x, y, s.width / 2, s.height / 2); };
   // 圖比原本大時，保持左右置中、腳底對齊（w、h 是原本的大小）
@@ -13,7 +13,7 @@ const Pixel = (() => {
   function duo(c, x, y, singer, t) { for (const who of [1 - singer, singer]) { const on = who === singer; fit(c, solos[who][+on], x + (on ? 0 : half(Math.sin(t * 2.4))), y - (on && Math.sin(t * 4.8) > .2 ? 1 : 0), 62, 62); } }
 
   /* 謝幕用：who 0 是他、1 是她；f 是走路第幾格；bow 是鞠躬深度 0–5 */
-  function actor(c, who, f, x, y, bow) { const L = couples[who ? 3 : 4]; fit(c, bow ? bows[who][bow] : f && who && L[f + 4] || L[f], x, y, 62, 62); }
+  function actor(c, who, f, x, y, bow) { const L = cast[who]; fit(c, bow ? bows[who][bow] : f && who && L[f + 4] || L[f], x, y, 62, 62); }
   const petAt = (c, who, f, x, y) => fit(c, f && who && pets[who][f + 4] || pets[who][f], Math.round(x) - 1 + (who ? G() : -G()), y - 4, 36, 32);
   const shiba = (c, x, g, t) => fit(c, shibas[Math.floor(t * 4) % 2], x - 10, g - 16, 42, 34);
   const face = (c, i, x, y) => draw(c, faces[i], x, y);
@@ -27,7 +27,7 @@ const Pixel = (() => {
     if (o.flip) c.scale(-1, 1);
     c.fillStyle = 'rgba(40,24,40,.22)'; const he = o.look !== 3, she = o.look !== 4;
     if (he) { c.fillRect(-13, 0, 13, 1); c.fillRect(-32 - G(), 0, 14, 1); } if (she) { c.fillRect(2, 0, 12, 1); c.fillRect(18 + G(), 0, 14, 1); }
-    fit(c, couples[o.look || 0][step], -15, -CH + 1 - bob - hop, 62, 62);
+    fit(c, (!o.look && wear[o.wear] || couples[o.look || 0])[step], -15, -CH + 1 - bob - hop, 62, 62);
     if (he) fit(c, pets[0][trot], -34 - G(), -15 - half(hop * .6), 36, 32);
     if (she) fit(c, pets[1][trot], 16 + G(), -15 - half(hop * .8), 36, 32);
     c.restore();

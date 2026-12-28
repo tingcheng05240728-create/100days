@@ -4,6 +4,7 @@ const src = (n, dir = '') => `photos/${dir}p${String(n).padStart(3, '0')}.jpg`;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const LAST = CHAPTERS.length - 1;
+const HATS = ['party', 'sakura', 'sunmoon', 'zodiac', 'sing', 'travel', 'sea', 'shiba', 'winter', 'xmas', 'hundred', 'film'];   // 頭上有帽子或蝴蝶結的衣服
 
 /* ───────── 產生章節 ───────── */
 const story = $('#story');
@@ -18,7 +19,7 @@ function photo(n, alt, i = 0) {
 }
 
 const scenes = CHAPTERS.map((c, k) => {
-  const s = el('section', `scene ${c.type || ''}${c.cake ? 'cakey' : c.flight ? 'flighty' : ''}`);
+  const s = el('section', `scene ${c.type || ''}${c.cake ? 'cakey' : c.flight ? 'flighty' : ''}${HATS.includes(c.wear) ? ' hatty' : ''}${c.wear === 'xmas' ? ' santa' : ''}`);
   if (c.type === 'end') {
     const p = el('p');
     c.lines.forEach((l, i) => { const t = el('span', '', l); t.style.setProperty('--i', i); p.append(t); });
@@ -245,7 +246,7 @@ track.addEventListener('input', () => { manual(); scrollTo(0, yOf(+track.value))
 /* ───────── 像素情侶 ───────── */
 const skyC = $('#sky'), walkC = $('#walk'), hero = $('#hero');
 const walker = { p: 0, flip: false, walking: false, jump: 0 };
-const HEAD = 52;   // 走路畫布比 #world 多出的高度，雨傘和跳起來的頭才不會被切掉
+const HEAD = 76;   // 走路畫布比 #world 多出的高度，雨傘和跳起來的頭才不會被切掉
 let VW = innerWidth, S = 3, zoom = 1, walkW = 0, walkH = 0, pad = 104, groundPx = 96, hearts = [];
 function resize() {
   const q = innerWidth < 760 ? 3 : 4;
@@ -287,6 +288,7 @@ function sceneAt(i) {
 }
 const mergeDeco = list => { const m = {}; for (const [k, a] of list) m[k] = (m[k] || 0) + a; return Object.entries(m); };
 
+let worn, wornAt = -9;
 function drawWalk(t, pal, deco) {
   const c = walkC.getContext('2d'), W = walkW, H = walkH, gy = H - Math.round(groundPx / S);
   c.setTransform(S, 0, 0, S, 0, 0); c.clearRect(0, 0, W, H);
@@ -319,8 +321,16 @@ function drawWalk(t, pal, deco) {
   c.save(); c.translate(Math.round(px), gy + 1); c.scale(zoom, zoom);
   bubble.classList.toggle('over', (pal.w.rain || 0) > .03);   // 撐傘時對話框往上讓一點
   if ((pal.w.rain || 0) > .03) Pixel.umbrella(c, 1, -33 - (Sprites.tall || 0), clamp(pal.w.rain * 1.8, 0, 1));
-  if (look >= 0) Pixel.party(c, 0, 0, { walking: walker.walking, flip: walker.flip, t, look: look || (now.sing ? 2 : now.sky === 'xmas' ? 1 : 0), jump: walker.jump > 0 ? Math.abs(Math.sin(walker.jump * Math.PI * 2)) * 3 : 0 });
-  c.restore();
+  bubble.classList.toggle('hat', HATS.includes(now.wear)); bubble.classList.toggle('santa', now.wear === 'xmas');
+  if (worn !== now.wear) { worn = now.wear; wornAt = t; }   // 走到新的一站就換衣服
+  if (look >= 0) Pixel.party(c, 0, 0, { walking: walker.walking, flip: walker.flip, t, look: look || (now.sing ? 2 : 0), wear: now.wear, jump: walker.jump > 0 ? Math.abs(Math.sin(walker.jump * Math.PI * 2)) * 3 : 0 });
+  // 換裝時閃一圈小星星
+  const w = (t - wornAt) / .8;
+  if (w >= 0 && w < 1 && look >= 0) for (let i = 0; i < 14; i++) {
+    const a = i * 2.4, r = 12 + w * 14 + i % 3 * 3, x = Math.round(Math.cos(a) * r), y = Math.round(-16 + Math.sin(a) * r * .8), big = (i + Math.floor(w * 6)) % 3 ? 0 : 1;
+    c.globalAlpha = 1 - w; c.fillStyle = ['#fff6e6', '#ffd58a', '#f7b6b0'][i % 3]; c.fillRect(x - big, y, 1 + big * 2, 1); c.fillRect(x, y - big, 1, 1 + big * 2);
+  }
+  c.globalAlpha = 1; c.restore();
   if (!['rain', 'xmas'].includes(now.sky)) [['#8fb4ff', 76, 22, 0], ['#ffd58a', -74, 30, 2], ['#f3a3b5', 86, 12, 4]].forEach(([col, dx, dy, k]) =>
     Pixel.butterfly(c, Math.round(px + dx + Math.sin(t * .8 + k) * 7), Math.round(gy - dy + Math.sin(t * 1.7 + k) * 4), col, Math.floor(t * 6 + k) % 2));
   for (const h of hearts) { c.globalAlpha = clamp(h.l * 1.5, 0, 1); Pixel.heart(c, Math.round(h.x + Math.sin(h.y * .3) * 1.5), Math.round(h.y), h.c, true); }
