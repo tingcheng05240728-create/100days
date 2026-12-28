@@ -246,7 +246,7 @@ track.addEventListener('input', () => { manual(); scrollTo(0, yOf(+track.value))
 /* ───────── 像素情侶 ───────── */
 const skyC = $('#sky'), walkC = $('#walk'), hero = $('#hero');
 const walker = { p: 0, flip: false, walking: false, jump: 0 };
-const HEAD = 76;   // 走路畫布比 #world 多出的高度，雨傘和跳起來的頭才不會被切掉
+const HEAD = 76;   // 走路畫布比人物框多出的高度，雨傘和跳起來的頭才不會被切掉（要小於 #world 上方多留的 170px）
 let VW = innerWidth, S = 3, zoom = 1, walkW = 0, walkH = 0, pad = 104, groundPx = 96, hearts = [];
 function resize() {
   const q = innerWidth < 760 ? 3 : 4;
@@ -256,7 +256,7 @@ function resize() {
   pad = track.offsetLeft + 14; groundPx = world.clientHeight - $('#couple').offsetTop - $('#couple').offsetHeight + 4;
   S = $('#couple').offsetHeight < 80 ? 2 : 3;
   zoom = S === 3 ? 4 / 3 : 1;   // 讓角色的一格剛好是整數個像素：電腦 2、手機 1
-  walkW = Math.ceil(VW / S); walkH = Math.ceil((world.clientHeight + HEAD) / S);
+  walkW = Math.ceil(VW / S); walkH = Math.ceil((groundPx - 4 + $('#couple').offsetHeight + HEAD) / S);
   walkC.width = walkW * S; walkC.height = walkH * S; walkC.style.width = walkC.width + 'px'; walkC.style.height = walkC.height + 'px';
   flightC.width = Math.ceil(VW / S); flightC.height = Math.ceil(innerHeight / S); flightC.style.width = flightC.width * S + 'px'; flightC.style.height = flightC.height * S + 'px';
   hero.width = 208; hero.height = 88;
