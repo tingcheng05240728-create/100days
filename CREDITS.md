@@ -14,8 +14,14 @@
 | `props.png` 的木吉他 | 家裡 | [CC0 Music Icons](https://opengameart.org/content/cc0-music-icons)，AntumDeluge，CC0 | 紅色改成褐色 |
 | `props.png` 的蛋糕 | 生日頁的大蛋糕、路邊的小蛋糕 | [9+1 Pixel Cake Variants](https://pentixel.itch.io/cake-assets)，Pentixel（作者在留言區回覆可以隨意使用；頁面註明有 AI 輔助） | 五層蛋糕改成巧克力色、縮小，燭火由 `deco.js` 畫 |
 | `props.png` 的音響 | 回憶頁 | [Hifi System](https://opengameart.org/node/171902)，knekko，CC0 | 縮小、改色、加燈 |
-| `props.png` 的招財貓 | 回憶頁 | [Pixel Statue Pack](https://biruk-okami.itch.io/pixel-statue-pack-tiny-sculptures-for-cozy-2d-games)，Biruk Okami（可免費使用，不用標示作者） | 放大、改成白貓、加項圈和金幣、做揮手 |
+| `props.png` 的招財貓 | 回憶頁 | [Pixel Statue Pack](https://biruk-okami.itch.io/pixel-statue-pack-tiny-sculptures-for-cozy-2d-games)，Biruk Okami（可免費使用，不用標示作者） | 改成白貓、加項圈和金幣、做揮手 |
 | `props.png` 的時鐘、窗戶、風景畫 | 家裡 | [Pixel Interior – Living Room & Kitchen](https://bitglow.itch.io/pixelinterior-livingroomkitchen)，Bitglow（可免費使用和修改，不可轉賣或單獨轉放素材） | 改色、裁切；時鐘指針和窗外天氣由 `home.js` 畫 |
 | `props.png` 的浴缸 | 家裡 | [Pixel Interior – Bathroom](https://bitglow.itch.io/pixelinterior-bathroom)，Bitglow（同上） | 改色、裁切；泡泡和小鴨由 `home.js` 畫 |
 | `props.png` 的向日葵 | 回憶頁 | [Farming Crops 16x16](https://opengameart.org/node/87885)，josehzz，CC0 | 放大、改色 |
 | `props.png` 的咖啡廳、咖啡桌 | 回憶頁 | 用上面 Serene Village 的房子和 Cosy Cabin 的餐桌改的 | 屋頂改棕色，加遮雨棚、招牌和杯子 |
+| `props.png` 的狗屋 | 家裡 | [Top-Down Pet Props](https://revouger.itch.io/pet-props)，Revouger（頁面標示可完全免費使用） | 裁切、改色 |
+| `props.png` 的金桔樹、竹子、鞭炮、小羊燈籠 | 家裡 | [Lunar New Year Pixel Asset Pack](https://zy-lovechinaculture.itch.io/lunar-new-year)，ZY（可免費使用和修改，不可單獨轉放素材） | 縮小、改色，加竿子和許願紙條 |
+| `props.png` 的南瓜燈、鬼 | 家裡 | [Pixel Halloween Pack Lite](https://willosuna.itch.io/pixel-halloween-pack-lite)，Willosuna（同上） | 改色 |
+| `props.png` 的野餐籃 | 家裡 | [Pixel Picnic & Park Icons](https://reodesuxz.itch.io/free-pixel-picnic-park-icons-32x32)，reodesuxz（同上） | 縮小、改色 |
+| `props.png` 的花束、玫瑰、小熊、禮物盒 | 家裡 | [Mega Pack Vol.3](https://haconiq.itch.io/free-pixel-art-pack-11)，Pixel art by Shikumi no Hako（同上；圖由 AI 寫的程式畫出） | 縮小、改色 |
+| `props.png` 的電視、花瓶、小桌子 | 家裡 | 上面 Bitglow 的 Living Room & Kitchen | 改色、裁切；電視畫面由 `home.js` 畫 |
