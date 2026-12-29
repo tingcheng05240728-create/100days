@@ -9,7 +9,7 @@ const DAYS = {
   year: { name: '在一起紀念日', corner: 'rosebig', flags: ['#f7b6b0', '#fffaf0', '#ec7f6c'], hang: 'heart', balloon: ['#ec7f6c', '#f7b6b0'], door: 'rose', yard: 'arch', cake: true, fire: true, wear: 'hundred', at: 10, sky: 'sun' },
   cny: { name: '春節', corner: 'orange', hang: 'lantern', door: 'lanternS', yard: 'cracker', fire: true, wear: 'film', at: 17, sky: 'sun' },
   eve: { name: '除夕', corner: 'orange', hang: 'lantern', door: 'lanternS', yard: 'cracker', fire: true, wear: 'film', at: 17, sky: 'sun' },
-  yuan: { name: '元宵節', corner: 'orange', hang: 'lantern', door: 'lanternS', wear: 'film', at: 18, sky: 'sun' },
+  yuan: { name: '元宵節', corner: 'goat', hang: 'lantern', door: 'lanternS', wear: 'film', at: 18, sky: 'sun' },
   love: { name: '情人節', corner: 'rosebig', hang: 'heart', balloon: ['#ec7f6c', '#f7b6b0', '#d95f50'], door: 'rose', yard: 'arch', wear: 'sakura', at: 10, sky: 'sun' },
   duan: { name: '端午節', corner: 'zong', at: 10, sky: 'sun' },
   qixi: { name: '七夕', corner: 'bamboo', hang: 'star', door: 'rose', yard: 'arch', wear: 'sunmoon', at: 18.5, sky: 'sun' },
@@ -27,7 +27,7 @@ const HomeDate = (() => {
   const add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12);
   const NEW_YEAR = { 2027: [2, 6], 2030: [2, 3] };   // 瀏覽器在這兩年會差一天，直接寫正確的正月初一
   const lunar = d => { const fix = NEW_YEAR[d.getFullYear()], n = fix ? Math.round((add(d, 0) - new Date(d.getFullYear(), fix[0] - 1, fix[1], 12)) / 864e5) : 99; if (n >= -1 && n < 16) return n < 0 ? '12/30' : `1/${n + 1}`; if (!lunarFmt) return ''; const p = {}; lunarFmt.formatToParts(d).forEach(x => { p[x.type] = x.value; }); return `${p.month}/${p.day}`; };
-  const first = new Date(START_DATE[0], START_DATE[1] - 1, START_DATE[2], 12);
+  const first = new Date(START_DATE[0], START_DATE[1] - 1, START_DATE[2], 12), open = new Date(START_DATE[0], 0, 1, 12);
   const count = d => Math.round((add(d, 0) - first) / 864e5) + 1;   // 在一起第幾天
   function of(d) {
     const m = d.getMonth() + 1, n = d.getDate(), k = m * 100 + n, months = (d.getFullYear() - first.getFullYear()) * 12 + d.getMonth() - first.getMonth();
@@ -41,40 +41,39 @@ const HomeDate = (() => {
     if (n === START_DATE[2] && months > 0) return hit('month', `交往 ${months} 個月`);
     return m === 12 ? hit('xseason') : { key: '', name: '' };
   }
-  /* 從在一起那天到今天，過過的節日，新的在前面。還沒到的日子不列出來 */
+  /* 從 open（在一起那年的 1 月 1 日）到今天的節日，新的在前面。還沒到的日子不列出來 */
   function past() {
     const out = []; let name = '';
-    for (let d = first; d <= today(); d = add(d, 1)) { const h = of(d); if (h.name && h.name !== name) out.unshift([d, h]); name = h.name; }
+    for (let d = open; d <= today(); d = add(d, 1)) { const h = of(d); if (h.name && h.name !== name) out.unshift([d, h]); name = h.name; }
     return out;
   }
   const today = () => add(new Date(), 0);  const text = d => `${d.getMonth() + 1} 月 ${d.getDate()} 日（${'日一二三四五六'[d.getDay()]}）`;
-  return { add, of, past, count, text, today, first };
+  return { add, of, past, count, text, today, open };
 })();
 
 /* 節日擺設的像素圖；R、oval、slab、art 是 home.js 的畫圖工具 */
 const HomeProps = (art, slab, oval, INK) => {
-  const D = '#5f9f62', gift = (R, x, y, w, h, q, r) => { slab(R, x, y, w, h, q); R(r, x + (w >> 1) - 1, y + 1, 2, h - 2); R(r, x + 1, y + (h >> 1), w - 2, 1); R(INK, x + (w >> 1) - 4, y - 3, 8, 3); R(r, x + (w >> 1) - 3, y - 2, 3, 2); R(r, x + (w >> 1), y - 2, 3, 2); };
-  const pump = (R, x, y, r) => { const h = Math.round(r * .8); oval(R, INK, x, y, r + 1, h + 1); oval(R, '#e8873a', x, y, r, h); oval(R, '#f3a85a', x - 1, y - 1, Math.round(r * .55), h - 1); R('#c9682a', x - (r >> 1), y - h + 2, 1, h * 2 - 4); R('#c9682a', x + (r >> 1), y - h + 2, 1, h * 2 - 4); R(INK, x - 1, y - h - 3, 3, 3); R(D, x, y - h - 3, 1, 3);
-    R('#ffe27a', x - (r >> 1) - 1, y - 2, 3, 2); R('#ffe27a', x + (r >> 1) - 1, y - 2, 3, 2); R('#ffe27a', x - (r >> 1), y + 2, (r >> 1) * 2 + 1, 2); R('#e8873a', x - 1, y + 2, 1, 1); };
   const rose = (R, x, y, q = '#d95f50') => { oval(R, INK, x, y, 3, 3); oval(R, q, x, y, 2, 2); R('#f7b6b0', x - 1, y - 1, 2, 1); };
   const lant = (R, x, y) => { R('#ffd58a', x - 2, y - 6, 5, 1); oval(R, INK, x, y, 6, 5); oval(R, '#d9403a', x, y, 5, 4); R('#f08a6a', x - 3, y - 2, 1, 5); R('#f08a6a', x + 3, y - 2, 1, 5); R('#ffd58a', x, y - 2, 1, 4); R('#ffd58a', x - 1, y, 3, 1); R('#ffd58a', x - 2, y + 6, 5, 1); R('#ffd58a', x, y + 7, 1, 4); };
   return {
-    vase: art(26, 42, R => { slab(R, 3, 26, 20, 15, '#b9794a', '#d99a62', '#8f5636'); R(INK, 12, 32, 2, 2); slab(R, 9, 16, 8, 11, '#8fb4e6', '#c4dcf6', '#6a90c8'); for (const [x, y, q] of [[8, 11, '#f7b6b0'], [13, 7, '#fff6e6'], [18, 11, '#ffd58a']]) { R(D, x, y + 2, 1, 5); oval(R, INK, x, y, 3, 3); oval(R, q, x, y, 2, 2); R('#e8a63c', x, y, 1, 1); } }),
-    gifts: art(26, 42, R => { gift(R, 1, 26, 24, 15, '#ec7f6c', '#ffd58a'); gift(R, 4, 14, 17, 12, '#8fb4ff', '#fffaf0'); gift(R, 8, 5, 10, 9, '#ffd58a', '#d95f50'); }),
+    // put 是把 props.png 裡的素材貼上來
+    vase: art(32, 34, (R, k) => { Props.put(k, 'tableO', 0, 18); Props.put(k, 'vaseA', 2, 8); Props.put(k, 'vaseB', 17, 5); }),
+    gifts: art(30, 40, (R, k) => { Props.put(k, 'giftU', 12, 21); Props.put(k, 'bear', 6, 2); Props.put(k, 'giftR', 0, 23); }),
     n100: art(26, 42, R => { slab(R, 2, 30, 22, 11, '#fffaf0', 0, '#e6d3b8'); const q = '#ffc94a', b = (x, w) => { R(INK, x, 8, w, 17); R(q, x + 1, 9, w - 2, 15); R('#fff0b8', x + 1, 9, 1, 8); }; b(0, 6); for (const x of [6, 16]) { b(x, 10); R(INK, x + 3, 12, 4, 9); R('#c4b1e4', x + 4, 13, 2, 7); } R('#d95f50', 11, 33, 2, 1); R('#d95f50', 14, 33, 2, 1); R('#d95f50', 11, 34, 5, 2); R('#d95f50', 12, 36, 3, 1); R('#d95f50', 13, 37, 1, 1); for (const x of [3, 11, 21]) R('#8a8496', x, 25, 1, 5); }),
-    rosebig: art(26, 42, R => { slab(R, 7, 26, 12, 15, '#fffaf0', 0, '#e6d3b8'); R('#ec7f6c', 8, 31, 10, 2); for (const [x, y] of [[6, 20], [20, 20], [9, 14], [17, 14], [13, 18], [4, 14], [22, 14], [13, 9], [8, 24], [18, 24]]) { R(D, x - 1, y + 3, 3, 2); rose(R, x, y, (x + y) % 3 ? '#d95f50' : '#ee9fb4'); } }),
-    orange: art(26, 42, R => { slab(R, 7, 30, 12, 11, '#d9403a', '#f08a6a', '#a82e2c'); R('#ffd58a', 10, 34, 6, 3); R(INK, 12, 25, 3, 5); oval(R, INK, 13, 14, 12, 13); oval(R, '#4f8f58', 13, 14, 11, 12); oval(R, '#6aac6c', 11, 11, 7, 7); for (const [x, y] of [[7, 8], [14, 5], [19, 11], [5, 16], [12, 14], [18, 19], [10, 22]]) { oval(R, INK, x, y, 2, 2); R('#f39a3a', x - 1, y - 1, 3, 3); R('#ffd08a', x - 1, y - 1, 1, 1); } }),
+    rosebig: art(26, 42, (R, k) => { Props.put(k, 'bouquetD', 2, 4); slab(R, 7, 25, 12, 16, '#fffaf0', 0, '#e6d3b8'); R('#ec7f6c', 8, 31, 10, 2); }),
+    orange: art(29, 35, (R, k) => Props.put(k, 'orangeT', 0, 0)),
+    goat: art(31, 46, (R, k) => { slab(R, 1, 1, 18, 3, '#b9794a'); slab(R, 1, 1, 4, 44, '#b9794a'); R(INK, 0, 43, 9, 3); Props.put(k, 'goatL', 5, 4); }),
     zong: art(26, 42, R => { R(INK, 1, 3, 24, 3); R('#b9794a', 2, 4, 22, 1); R(INK, 2, 3, 3, 38); R('#b9794a', 3, 4, 1, 36); R(INK, 21, 3, 3, 38); R('#b9794a', 22, 4, 1, 36); for (const [x, y] of [[8, 13], [17, 13], [12, 24]]) { R('#fff0d0', x, 6, 1, y - 9); for (let i = 0; i < 9; i++) { R(INK, x - (i >> 1) - 1, y - 4 + i, (i >> 1) * 2 + 3, 1); R(i % 3 ? '#6a9a4a' : '#8cb862', x - (i >> 1), y - 4 + i, (i >> 1) * 2 + 1, 1); } R('#fff0d0', x - 3, y + 1, 7, 1); } }),
-    bamboo: art(26, 42, R => { for (const [x, h] of [[9, 40], [15, 34]]) { R(INK, x - 1, 41 - h, 4, h); R('#7fb25a', x, 42 - h, 2, h - 1); for (let y = 42 - h; y < 40; y += 7) R('#5a8a40', x, y, 2, 1); } for (const [x, y] of [[3, 6], [18, 9], [2, 18], [19, 20], [4, 28]]) { R('#5f9f4a', x, y, 6, 2); R('#7fb25a', x + 1, y - 1, 4, 1); } for (const [x, y, q] of [[4, 9, '#ec7f6c'], [20, 12, '#8fb4ff'], [3, 21, '#ffd58a'], [21, 23, '#f7b6b0'], [6, 31, '#c4b1e4']]) { R('#fffaf0', x + 1, y - 1, 1, 1); R(INK, x - 1, y, 5, 8); R(q, x, y + 1, 3, 6); } }),
+    bamboo: art(29, 37, (R, k) => { Props.put(k, 'bambooC', 0, 2); for (const [x, y, q] of [[4, 11, '#ec7f6c'], [22, 9, '#8fb4ff'], [9, 19, '#ffd58a'], [20, 20, '#f7b6b0'], [14, 12, '#c4b1e4']]) { R(INK, x - 1, y, 5, 8); R(q, x, y + 1, 3, 6); } }),
     rabbit: art(26, 42, R => { slab(R, 2, 28, 22, 13, '#b9794a', '#d99a62', '#8f5636'); for (const x of [6, 14]) { slab(R, x, 24, 7, 5, '#e8b45a', '#ffd98a'); } oval(R, INK, 13, 16, 8, 7); oval(R, '#fff6e6', 13, 16, 7, 6); for (const x of [8, 14]) { R(INK, x, 1, 5, 11); R('#fff6e6', x + 1, 2, 3, 10); R('#f7b6b0', x + 2, 4, 1, 6); } R(INK, 10, 14, 2, 2); R(INK, 15, 14, 2, 2); R('#ec7f6c', 13, 17, 1, 1); R('#f7b6b0', 8, 17, 2, 1); R('#f7b6b0', 17, 17, 2, 1); }),
-    pumpkins: art(26, 42, R => { pump(R, 13, 32, 11); pump(R, 14, 15, 8); }),
-    giftS: art(16, 18, R => gift(R, 1, 6, 14, 12, '#ec7f6c', '#ffd58a')),
-    rose: art(16, 22, R => { slab(R, 4, 13, 8, 9, '#d9805c', '#f0a585', '#b8603f'); for (const [x, y] of [[4, 9], [11, 9], [8, 5]]) { R(D, x, y + 2, 1, 4); rose(R, x, y); } }),
+    pumpkins: art(30, 41, (R, k) => { Props.put(k, 'jackB', 0, 14); Props.put(k, 'jackS', 5, 4); }),
+    giftS: art(18, 17, (R, k) => Props.put(k, 'giftR', 0, 0)),
+    rose: art(16, 29, (R, k) => { Props.put(k, 'roseD', 2, 0); slab(R, 4, 19, 8, 10, '#d9805c', '#f0a585', '#b8603f'); }),
     lanternS: art(16, 34, R => { R(INK, 7, 14, 2, 20); R(INK, 3, 32, 10, 2); lant(R, 8, 9); }),
-    pumpkin: art(18, 18, R => pump(R, 8, 11, 7)),
+    pumpkin: art(16, 15, (R, k) => Props.put(k, 'jackS', 0, 0)),
     snowman: art(26, 36, R => { oval(R, '#8fa3bd', 13, 26, 10, 9); oval(R, '#ffffff', 13, 26, 9, 8); oval(R, '#8fa3bd', 13, 12, 7, 7); oval(R, '#ffffff', 13, 12, 6, 6); oval(R, '#dbe6f4', 15, 28, 6, 5); R(INK, 7, 4, 13, 2); R('#3a3444', 9, 0, 9, 5); R('#d95f50', 9, 3, 9, 1); R(INK, 10, 11, 2, 2); R(INK, 15, 11, 2, 2); R('#f39a3a', 12, 13, 4, 1); R('#d95f50', 7, 17, 13, 3); R('#d95f50', 17, 19, 3, 6); R(INK, 13, 24, 1, 1); R(INK, 13, 28, 1, 1); R('#8f5636', 0, 20, 5, 1); R('#8f5636', 21, 20, 5, 1); }),
-    ghost: art(26, 36, R => { for (let y = 0; y < 26; y++) { const w = y < 9 ? Math.round(9 * Math.sqrt(1 - ((9 - y) / 9.5) ** 2)) : 9; R('#8a86a8', 13 - w - 1, y + 2, w * 2 + 3, 1); R('#f6f4ff', 13 - w, y + 2, w * 2 + 1, 1); } for (const x of [4, 10, 16]) R('#f6f4ff', x, 28, 5, 3); R(INK, 9, 9, 3, 4); R(INK, 15, 9, 3, 4); oval(R, INK, 13, 17, 2, 2); R('#f7b6b0', 6, 14, 3, 1); R('#f7b6b0', 18, 14, 3, 1); }),
-    cracker: art(26, 20, R => { slab(R, 2, 6, 22, 13, '#d9403a', '#f08a6a', '#a82e2c'); for (let x = 5; x < 22; x += 5) { R(INK, x - 1, 2, 4, 6); R('#ffd58a', x, 3, 2, 5); } R('#ffd58a', 6, 12, 14, 2); }),
+    ghost: art(26, 26, (R, k) => Props.put(k, 'ghostG', 0, 0)),
+    cracker: art(31, 47, (R, k) => { slab(R, 21, 0, 10, 3, '#b9794a'); slab(R, 27, 0, 4, 46, '#b9794a'); R(INK, 23, 44, 8, 3); Props.put(k, 'crackC', 0, 2); }),
     arch: art(52, 54, R => { for (let a = 0; a <= 60; a++) { const t = a / 60 * Math.PI, x = Math.round(26 - Math.cos(t) * 21), y = Math.round(25 - Math.sin(t) * 20); R(INK, x - 2, y - 2, 5, 5); R('#7fb25a', x - 1, y - 1, 3, 3); } for (const x of [3, 45]) { R(INK, x, 25, 5, 29); R('#7fb25a', x + 1, 25, 3, 28); } for (let i = 0; i < 24; i++) { const t = i / 14 * Math.PI, side = i > 14, x = side ? (i % 2 ? 5 : 47) : Math.round(26 - Math.cos(t) * 21), y = side ? 26 + (i - 15) * 3 : Math.round(25 - Math.sin(t) * 20); rose(R, x, y, ['#ec7f6c', '#fff6e6', '#ee9fb4', '#ffd58a'][i % 4]); } }),
     /* 牆上掛的東西，每一間都掛一排 */
     hang(R, kind, T) {

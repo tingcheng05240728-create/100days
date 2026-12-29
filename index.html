@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&text=%F0%9F%AB%82&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=45">
+<link rel="stylesheet" href="style.css?v=49">
 </head>
 <body class="locked">
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -114,8 +114,8 @@
 
 <dialog id="homeCal" aria-labelledby="calDate"><div>
   <h2 id="calDate"></h2><p id="calNote"></p>
-  <div id="calList"></div>
-  <div class="btns"><button id="calPrev" class="px" type="button">前一天</button><button id="calNext" class="px" type="button">後一天</button><button id="calToday" class="px" type="button">今天</button><button id="calClose" class="px main" type="button">關閉</button></div>
+  <div id="calBody"><div id="calNav"><button id="calBack" class="px" type="button" aria-label="上個月">◀</button><b id="calMonth" aria-live="polite"></b><button id="calFwd" class="px" type="button" aria-label="下個月">▶</button></div><div id="calDays"></div><div id="calList"></div></div>
+  <div class="btns"><button id="calPrev" class="px" type="button">前一天</button><button id="calNext" class="px" type="button">後一天</button><button id="calToday" class="px" type="button">今天</button><button id="calClose" class="px main" type="button" autofocus>關閉</button></div>
 </div></dialog>
 
 <dialog id="album" aria-label="我們的相簿"><div id="albumBook">
@@ -154,16 +154,16 @@
 <script src="sprites.js?v=45"></script>
 <script src="pixel.js?v=45"></script>
 <script src="backdrop.js?v=45"></script>
-<script src="props.js?v=48"></script>
+<script src="props.js?v=49"></script>
 <script src="room.js?v=45"></script>
-<script src="deco.js?v=45"></script>
+<script src="deco.js?v=49"></script>
 <script src="stage.js?v=45"></script>
 <script src="music.js?v=45"></script>
 <script src="games.js?v=45"></script>
-<script src="home-talk.js?v=47"></script>
-<script src="home-days.js?v=45"></script>
+<script src="home-talk.js?v=49"></script>
+<script src="home-days.js?v=49"></script>
 <script src="home-album.js?v=45"></script>
-<script src="home.js?v=48"></script>
+<script src="home.js?v=49"></script>
 <script src="app.js?v=45"></script>
 </body>
 </html>
