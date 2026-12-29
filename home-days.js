@@ -78,7 +78,7 @@ const HomeProps = (art, slab, oval, INK) => {
     arch: art(52, 54, R => { for (let a = 0; a <= 60; a++) { const t = a / 60 * Math.PI, x = Math.round(26 - Math.cos(t) * 21), y = Math.round(25 - Math.sin(t) * 20); R(INK, x - 2, y - 2, 5, 5); R('#7fb25a', x - 1, y - 1, 3, 3); } for (const x of [3, 45]) { R(INK, x, 25, 5, 29); R('#7fb25a', x + 1, 25, 3, 28); } for (let i = 0; i < 24; i++) { const t = i / 14 * Math.PI, side = i > 14, x = side ? (i % 2 ? 5 : 47) : Math.round(26 - Math.cos(t) * 21), y = side ? 26 + (i - 15) * 3 : Math.round(25 - Math.sin(t) * 20); rose(R, x, y, ['#ec7f6c', '#fff6e6', '#ee9fb4', '#ffd58a'][i % 4]); } }),
     /* 牆上掛的東西，每一間都掛一排 */
     hang(R, kind, T) {
-      const spots = [30, 66, 82, 146, 176, 228, 270, 314, 334, 378, 408, 448];
+      const spots = [70, 96, 122, 150, 176, 228, 270, 308, 334, 378, 408, 448];
       spots.forEach((x, i) => {
         const s = Math.round(Math.sin(T * 1.4 + i) * .7);
         if (kind === 'lantern') { if (i % 2 === 0 || i > 9) { R(INK, x, 24, 1, 5); lant(R, x + s, 34); } }
@@ -86,9 +86,9 @@ const HomeProps = (art, slab, oval, INK) => {
         else if (kind === 'star') { const y = 31 + i % 3 * 3, on = (i + Math.floor(T * 2)) % 3; R('#c98d6b', x, 26, 1, y - 27); R(on ? '#ffd76a' : '#fff6d8', x - 2, y, 5, 1); R(on ? '#ffd76a' : '#fff6d8', x, y - 2, 1, 5); R(on ? '#ffd76a' : '#fff6d8', x - 1, y - 1, 3, 3); }
         else if (kind === 'bat') { const y = 32 + i % 3 * 3, up = Math.floor(T * 4 + i) % 2; R('#3a2a4a', x - 1, y, 3, 3); R('#3a2a4a', x - 5, y - up, 4, 2); R('#3a2a4a', x + 2, y - up, 4, 2); R('#ffe27a', x - 1, y + 1, 1, 1); R('#ffe27a', x + 1, y + 1, 1, 1); }
       });
-      if (kind === 'bulb') for (let x = 26, i = 0; x < 454; x += 7, i++) { if (x > 156 && x < 170 || x > 316 && x < 330) continue; const y = 27 + [0, 1, 2, 1][i % 4]; R('#4f8363', x, y, 7, 1); R((i + Math.floor(T * 2)) % 3 ? ['#ec7f6c', '#ffd76a', '#8fb4ff', '#8cc46f'][i % 4] : '#fff6d8', x + 2, y + 1, 2, 3); }
+      if (kind === 'bulb') for (let x = 68, i = 0; x < 450; x += 7, i++) { if (x > 312 && x < 328) continue; const y = 27 + [0, 1, 2, 1][i % 4]; R('#4f8363', x, y, 7, 1); R((i + Math.floor(T * 2)) % 3 ? ['#ec7f6c', '#ffd76a', '#8fb4ff', '#8cc46f'][i % 4] : '#fff6d8', x + 2, y + 1, 2, 3); }
     },
-    flags(R, list) { for (let x = 25, i = 0; x < 452; x += 10, i++) { if (x > 152 && x < 168 || x > 312 && x < 328) continue; const q = list[i % list.length], y = 26 + [0, 1, 1, 0][i % 4]; R('#fff6e6', x, y, 10, 1); for (let j = 0; j < 5; j++) R(q, x + 1 + j * .8, y + 1 + j, Math.max(1, 8 - j * 1.6), 1); } },
+    flags(R, list) { for (let x = 68, i = 0; x < 452; x += 10, i++) { if (x > 308 && x < 328) continue; const q = list[i % list.length], y = 22 + [0, 1, 1, 0][i % 4]; R('#fff6e6', x, y, 10, 1); for (let j = 0; j < 5; j++) R(q, x + 1 + j * .8, y + 1 + j, Math.max(1, 8 - j * 1.6), 1); } },
     balloon(R, x, y, q, T, i) { const b = Math.round(Math.sin(T * 1.5 + i * 1.3) * 1.5); for (let j = 0; j < 15; j++) R('#8a8496', x + Math.round(Math.sin(j * .5 + T) * .8), y - 15 + j + (j < 4 ? b : 0), 1, 1); oval(R, INK, x, y - 21 + b, 5, 6); oval(R, q, x, y - 21 + b, 4, 5); R('#ffffffaa', x - 2, y - 24 + b, 1, 3); },
     cake(R, x, y, T) { slab(R, x, y - 6, 18, 9, '#fff6e6', 0, '#f7b6b0'); R('#ec7f6c', x + 1, y - 3, 16, 1); slab(R, x + 4, y - 12, 10, 7, '#f7b6b0', '#fff6e6'); for (let i = 0; i < 3; i++) { R('#8fb4ff', x + 5 + i * 3, y - 16, 1, 4); R(Math.floor(T * 8 + i) % 2 ? '#ffd76a' : '#ff9a4a', x + 5 + i * 3, y - 18, 1, 2); } },
   };

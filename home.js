@@ -1,9 +1,17 @@
 /* 我們的家：從上往下看的像素小屋。兩個人會自己走動、抱抱、親親、聊天；
-   點地板可以走過去，點家具會一起互動。對話在 home-talk.js。 */
+   點地板可以走過去，點家具會一起互動。對話在 home-talk.js。
+   1 樓和院子在左邊（x 0–480），2 樓在同一張地圖的右邊（x 從 UP 開始），用樓梯連過去。
+
+   home.png 的素材來源（兩份都有改色、裁切、重新拼過）：
+   ・室內家具、地板、壁紙：Cosy Cabin Tileset，作者 Marie Pepo，https://marie-pepo.itch.io/cosy-cabin
+     可免費使用和修改，需標示作者，不可轉賣素材。
+   ・房子外觀：Pixel art house，作者 iPixl，https://ipixl.itch.io/pixel-art-house
+     授權 CC BY 4.0，https://creativecommons.org/licenses/by/4.0 */
 const Home = (() => {
   const $ = s => document.querySelector(s), rand = (a, b) => a + Math.random() * (b - a), pick = l => l[Math.floor(Math.random() * l.length)], lim = (v, a, b) => Math.max(a, Math.min(b, v));
   const dlg = $('#home'), cv = $('#homeC'), c = cv.getContext('2d'), bub = $('#homeSay');
-  const W = 480, H = 400, INK = '#4a2f3a';
+  const W = 480, H = 400, INK = '#4a2f3a', UP = 560, UW = 360, UH = 216, WW = 924;
+  const up = p => p.x > 520;   // 在 2 樓嗎
   const box = (k, q, x, y, w, h) => { k.fillStyle = q; k.fillRect(x, y, w, h); };
   const art = (w, h, f) => { const a = Object.assign(document.createElement('canvas'), { width: w, height: h }); f((q, x, y, p, r) => box(a.getContext('2d'), q, x, y, p, r), a.getContext('2d')); return a; };
   // 有外框的木板：外框、底色、上緣亮、下緣暗
@@ -12,9 +20,21 @@ const Home = (() => {
   const HEART = ['#ec7f6c', '#f7b6b0', '#ffd58a'];
 
   /* ───────── 房子、地板、草地（只畫一次） ───────── */
+  const PIC = { house: [0, 0, 198, 196], bed: [198, 0, 52, 59], closet: [0, 196, 46, 52], books: [46, 196, 46, 52], grass: [92, 196, 15, 43], hearth: [107, 196, 32, 42], sun: [139, 196, 14, 40], fridge: [153, 196, 16, 40], wPlain: [169, 196, 16, 40], wVine: [185, 196, 16, 40], lamp: [201, 196, 16, 36], toilet: [217, 196, 14, 36], desk: [0, 248, 32, 34], table: [32, 248, 50, 32], tWood: [82, 248, 16, 32], tStone: [98, 248, 16, 32], tBlue: [114, 248, 16, 32], tCream: [130, 248, 16, 32], aloe: [146, 248, 11, 31], armR: [157, 248, 22, 30], armL: [179, 248, 22, 30], floorlamp: [201, 248, 13, 30], fern: [214, 248, 16, 30], palm: [230, 248, 16, 30], mirror: [0, 282, 12, 30], rugR: [12, 282, 48, 30], rugB: [60, 282, 48, 30], vanity: [108, 282, 32, 28], counter: [140, 282, 80, 27], chairL: [220, 282, 14, 27], chairR: [234, 282, 14, 27], shower: [0, 312, 12, 25], sofa: [12, 312, 56, 22], stool: [68, 312, 16, 21], knife: [84, 312, 14, 16], towel: [98, 312, 12, 14], matY: [110, 312, 30, 14], matB: [140, 312, 30, 14], potA: [170, 312, 9, 13], potB: [179, 312, 9, 13], matD: [188, 312, 30, 10], paper: [218, 312, 10, 9] };
+  const sheet = new Image(), piece = k => { const [x, y, w, h] = PIC[k]; return art(w, h, (R, q) => q.drawImage(sheet, x, y, w, h, 0, 0, w, h)); };
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  const grass = art(64, 64, R => { R('#93c274', 0, 0, 64, 64); for (let i = 0; i < 46; i++) { const x = Math.floor(rnd() * 62), y = Math.floor(rnd() * 62); R(i % 3 ? '#84b566' : '#a4cf84', x, y, 2, 1); if (i % 4 === 0) R('#7aab5e', x, y - 1, 1, 2); } });
-  const land = art(W, H, (R, k) => {
+  let grass, land, upper, roof;
+  function paintLand() {
+  const put = (k, n, x, y) => { const [a, b, w, h] = PIC[n]; k.drawImage(sheet, a, b, w, h, x, y, w, h); };
+  const tile = (k, n, x, y, w, h) => { const [a, b, tw, th] = PIC[n]; for (let j = 0; j < h; j += th) for (let i = 0; i < w; i += tw) { const p = Math.min(tw, w - i), q = Math.min(th, h - j); k.drawImage(sheet, a, b, p, q, x + i, y + j, p, q); } };
+  const EDGE = '#41090a', WALL = '#64261a', LIT = '#83381f';
+  const beam = (R, x, y, w, h) => { R(EDGE, x, y, w, h); R(WALL, x + 1, y + 1, w - 2, h - 2); if (w > h) R(LIT, x + 1, y + 1, w - 2, 1); else R(LIT, x + 1, y + 1, 1, h - 2); };
+  const shell = (R, x, w) => { beam(R, x, 15, w, 7); beam(R, x, 191, w, 10); beam(R, x, 15, 9, 186); beam(R, x + w - 9, 15, 9, 186); R(WALL, x + 1, 16, 7, 184); R(WALL, x + w - 8, 16, 7, 184); };
+  const room = (R, k, x, w, paper, floor) => { tile(k, floor, x, 61, w, 131); tile(k, paper, x, 21, w, 40); R('rgba(65,9,9,.2)', x, 61, w, 3); };
+  // 樓梯：每階一條亮面、一條陰影，越往裡面越暗
+  const stairs = (R, x, y, n, dim) => { R(EDGE, x - 4, y - 1, 40, n * 6 + 2); for (let i = 0; i < n; i++) { const t = dim > 0 ? i / n : 1 - i / n; R(['#7a4426', '#955632', '#b06c40', '#c98450'][Math.min(3, t * 4 | 0)], x, y + i * 6, 32, 4); R('#6b2f1c', x, y + i * 6 + 4, 32, 2); } for (const q of [x - 3, x + 32]) { R(WALL, q, y - 4, 3, n * 6 + 5); R('#a85a34', q, y - 4, 1, n * 6 + 5); R(EDGE, q - 1, y - 8, 5, 5); R('#cb8a52', q, y - 7, 3, 3); } };
+  grass = art(64, 64, R => { R('#93c274', 0, 0, 64, 64); for (let i = 0; i < 46; i++) { const x = Math.floor(rnd() * 62), y = Math.floor(rnd() * 62); R(i % 3 ? '#84b566' : '#a4cf84', x, y, 2, 1); if (i % 4 === 0) R('#7aab5e', x, y - 1, 1, 2); } });
+  land = art(W, H, (R, k) => {
     k.fillStyle = k.createPattern(grass, 'repeat'); k.fillRect(0, 0, W, H);
     // 小路
     for (let i = 0; i < 26; i++) { const y = 206 + i * 6; oval(R, i % 2 ? '#d9c49a' : '#e5d3ab', 249 + Math.round(Math.sin(i * .5) * 4), y, 10, 3); }
@@ -25,23 +45,12 @@ const Home = (() => {
     oval(R, '#c9b48a', 396, 330, 54, 29); oval(R, '#5f9fc9', 396, 330, 51, 26); oval(R, '#7cb9dc', 396, 332, 46, 22); oval(R, '#93cbe6', 390, 335, 30, 12);
     for (const [x, y] of [[348, 318], [352, 344], [440, 346], [446, 322], [380, 304], [418, 356]]) { oval(R, '#8f8a94', x, y, 5, 3); R('#b9b4bd', x - 3, y - 2, 5, 1); }
     oval(R, '#5f9f62', 420, 322, 6, 3); oval(R, '#5f9f62', 432, 332, 4, 2); R('#f7b6b0', 419, 319, 4, 3); R('#fff0f0', 420, 318, 2, 2);
-    // 房子的地面
-    R(INK, 15, 15, 450, 186);
-    const wood = (x, w) => { R('#d8a670', x, 60, w, 132); for (let y = 60; y < 192; y += 8) { R('#c18d58', x, y + 7, w, 1); R('#e3b683', x, y, w, 1); for (let i = (y / 8 % 3) * 14; i < w; i += 42) R('#c18d58', x + i, y, 1, 7); } };
-    wood(24, 136); wood(160, 168);
-    for (let y = 60; y < 192; y += 12) for (let x = 328; x < 456; x += 12) { R((x + y) / 12 % 2 < 1 ? '#f3e6d2' : '#dfe9e4', x, y, Math.min(12, 456 - x), 12); R('#cfd2c8', x, y + 11, Math.min(12, 456 - x), 1); }
-    // 牆：上面一條牆頂，下面是牆面
-    const wall = (x, w, q, d, trim) => { R(q, x, 26, w, 34); for (let i = x + 4; i < x + w; i += 8) R(d, i, 26, 2, 28); R(trim, x, 54, w, 5); R(INK, x, 59, w, 1); box(k, 'rgba(60,30,40,.18)', x, 60, w, 3); };
-    wall(24, 136, '#c6cdea', '#bac2e3', '#8f97c4'); wall(168, 152, '#f6d9c4', '#f0cdb4', '#c98d6b'); wall(328, 128, '#cfe5d2', '#c2dcc6', '#84ab8c');
-    const cap = '#8a5a48', caphi = '#a87360';
-    R(cap, 16, 16, 448, 10); R(caphi, 16, 16, 448, 2); R(cap, 16, 16, 8, 184); R(cap, 456, 16, 8, 184);
-    for (const x of [160, 320]) { R(cap, x, 26, 8, 84); R(caphi, x, 26, 2, 84); R('#ead0bb', x, 110, 8, 22); R('#c98d6b', x, 127, 8, 4); R(INK, x, 131, 8, 1); R(INK, x - 1, 26, 1, 106); R(INK, x + 8, 26, 1, 106); }
-    R(cap, 16, 192, 448, 8); R(caphi, 16, 192, 448, 2);
+    // 1 樓：客廳和廚房
+    room(R, k, 24, 296, 'wPlain', 'tWood'); room(R, k, 328, 128, 'wPlain', 'tStone'); tile(k, 'tWood', 319, 130, 10, 62); R(LIT, 328, 130, 1, 62);
+    beam(R, 320, 20, 8, 112); shell(R, 15, 450); stairs(R, 30, 26, 10, 1);
     // 大門和踏墊
-    R('#d8a670', 236, 190, 26, 11); R('#c18d58', 236, 197, 26, 1); R(INK, 235, 192, 1, 9); R(INK, 262, 192, 1, 9); slab(R, 238, 180, 22, 10, '#c5655a', '#e08a7c'); R('#ffe2b8', 246, 184, 6, 1); R('#ffe2b8', 247, 185, 4, 1); R('#ffe2b8', 248, 186, 2, 1);
-    // 地毯
-    oval(R, '#9d86c9', 122, 142, 28, 16); oval(R, '#c4b1e4', 122, 142, 25, 13); oval(R, '#efe4fa', 122, 142, 14, 7);
-    slab(R, 208, 88, 82, 68, '#cf6f66', '#e08a7c'); R('#f4c9a8', 211, 91, 76, 62); R('#e59a86', 214, 94, 70, 56); for (let x = 220; x < 282; x += 12) for (let y = 100; y < 148; y += 12) R('#f4c9a8', x, y, 2, 2);
+    R('#c98450', 236, 191, 26, 10); R('#a8613b', 236, 197, 26, 1); R(EDGE, 235, 191, 1, 10); R(EDGE, 262, 191, 1, 10); put(k, 'matD', 234, 180);
+    put(k, 'rugB', 118, 92); put(k, 'rugR', 224, 92); put(k, 'potA', 160, 32); put(k, 'knife', 392, 30); put(k, 'potB', 442, 30);
     // 牆上的照片
     [[192, 32, 11, 12, '#8fb4e6'], [206, 29, 9, 9, '#f7b6b0'], [206, 41, 12, 9, '#ffd58a']].forEach(([x, y, w, h, q]) => { slab(R, x, y, w, h, '#fffaf0'); R(q, x + 2, y + 2, w - 4, h - 4); R('#d95f50', x + w / 2 - 1.5 | 0, y + h / 2 - 1 | 0, 3, 2); });
     // 野餐墊
@@ -50,23 +59,24 @@ const Home = (() => {
     for (let x = 2; x < W; x += 12) { R(INK, x, 384, 8, 13); R('#fff6e6', x + 1, 385, 6, 11); R('#e3d2b4', x + 5, 386, 2, 10); } R(INK, 0, 388, W, 5); R('#fff6e6', 0, 389, W, 3);
     for (const x of [1, 473]) { R(INK, x, 204, 6, 184); R('#fff6e6', x + 1, 204, 4, 184); for (let y = 208; y < 384; y += 12) R('#e3d2b4', x + 1, y, 4, 2); }
   });
+  // 2 樓：臥室和廁所
+  upper = art(UW, UH, (R, k) => {
+    room(R, k, 24, 192, 'wVine', 'tWood'); room(R, k, 224, 112, 'wPlain', 'tBlue'); tile(k, 'tWood', 215, 84, 10, 46); R(LIT, 224, 84, 1, 46);
+    tile(k, 'tCream', 298, 61, 38, 46); R('#64708f', 297, 61, 1, 47); R('#64708f', 297, 107, 39, 1);
+    beam(R, 216, 20, 8, 66); beam(R, 216, 130, 8, 62); shell(R, 15, 330); stairs(R, 176, 142, 8, -1);
+    put(k, 'rugR', 64, 114); put(k, 'mirror', 266, 25); put(k, 'paper', 249, 38); put(k, 'matY', 257, 92); put(k, 'matB', 303, 112); put(k, 'shower', 311, 28);
+  });
+  roof = art(32, 16, R => { R('#7d3a2c', 0, 0, 32, 16); for (const y of [0, 8]) { R('#6a2d24', 0, y + 7, 32, 1); R('#8c4634', 0, y, 32, 1); R('#6a2d24', y ? 8 : 0, y, 1, 8); R('#6a2d24', y ? 24 : 16, y, 1, 8); } });
+  }
 
   /* ───────── 家具 ─────────  x 是左邊，y 是腳底；hit 是擋路的範圍 [左, 上, 右, 下] */
-  const A = {
-    bed: art(56, 68, R => { slab(R, 0, 0, 56, 14, '#a3663f', '#c98855'); slab(R, 1, 12, 54, 54, '#fff6ea'); for (const x of [5, 30]) { slab(R, x, 15, 21, 13, '#ffffff', 0, '#e3dcf0'); } slab(R, 1, 32, 54, 34, '#7f93d6', '#a9b9ec', '#6175bb'); R('#fff6ea', 2, 33, 52, 5); for (const [x, y] of [[10, 46], [26, 52], [42, 45], [16, 58], [40, 57]]) { R('#ffd58a', x, y, 3, 3); R('#a9b9ec', x + 6, y + 3, 1, 1); } }),
-    lamp: art(14, 26, R => { slab(R, 0, 12, 14, 14, '#b9794a', '#d99a62', '#8f5636'); R(INK, 5, 19, 4, 1); R('#8f5636', 6, 8, 2, 4); R(INK, 2, 0, 10, 9); R('#ffe2a0', 3, 1, 8, 7); R('#fff6d8', 4, 1, 3, 6); }),
-    closet: art(32, 46, R => { slab(R, 0, 0, 32, 46, '#b9794a', '#d99a62', '#8f5636'); slab(R, 3, 5, 13, 34, '#cf925c', '#e3b683'); slab(R, 16, 5, 13, 34, '#cf925c', '#e3b683'); R('#ffd58a', 13, 21, 2, 4); R('#ffd58a', 18, 21, 2, 4); R('#d95f50', 14, 1, 1, 1); R('#d95f50', 16, 1, 1, 1); R('#d95f50', 14, 2, 3, 1); R('#d95f50', 15, 3, 1, 1); }),
-    desk: art(32, 24, R => { slab(R, 0, 6, 32, 10, '#c98855', '#e3b683'); R(INK, 1, 16, 30, 8); R('#8f5636', 2, 16, 28, 7); slab(R, 4, 17, 11, 5, '#b9794a'); slab(R, 17, 17, 11, 5, '#b9794a'); slab(R, 7, 2, 18, 11, '#d95f50'); R('#fffaf0', 9, 4, 6, 7); R('#fffaf0', 17, 4, 6, 7); R('#8fb4e6', 10, 5, 4, 3); R('#f7b6b0', 18, 5, 4, 3); }),
+  const A = {}, craft = () => ({
+    ...Object.fromEntries('bed lamp closet desk books hearth armR floorlamp sofa sun fern palm grass aloe counter fridge table chairL chairR stool toilet vanity towel'.split(' ').map(k => [k, piece(k)])),
+    curtain: art(40, 78, R => { R('#8c5a34', 0, 2, 40, 2); for (let i = 0; i < 4; i++) { R(i % 2 ? '#f6e0b4' : '#e8a450', 1 + i * 4, 4, 4, 70); R('#b9743a', 4 + i * 4, 4, 1, 70); } R('#83381f', 1, 73, 16, 1); }),
+    curtainOn: art(40, 78, R => { R('#8c5a34', 0, 2, 40, 2); for (let i = 0; i < 7; i++) { R(i % 2 ? '#f6e0b4' : '#e8a450', 1 + i * 5.5, 4, 6, 70); R('#b9743a', 6 + i * 5.5, 4, 1, 70); } R('#83381f', 1, 73, 38, 1); }),
     guitar: art(14, 32, R => { R(INK, 5, 0, 4, 18); R('#6b3f2b', 6, 1, 2, 17); oval(R, INK, 7, 25, 6, 6); oval(R, '#dc9a4c', 7, 25, 5, 5); oval(R, INK, 7, 18, 5, 3); oval(R, '#dc9a4c', 7, 18, 4, 3); oval(R, '#4a2f3a', 7, 22, 2, 2); R('#fff0d0', 6, 12, 1, 14); R('#8f5636', 4, 28, 7, 1); }),
-    tv: art(52, 38, R => { slab(R, 0, 26, 52, 12, '#b9794a', '#d99a62', '#8f5636'); R(INK, 25, 28, 1, 8); R('#ffd58a', 21, 31, 2, 1); R('#ffd58a', 28, 31, 2, 1); R(INK, 5, 0, 42, 25); R('#2a2438', 6, 1, 40, 23); R(INK, 20, 24, 12, 3); }),
-    sofa: art(60, 28, R => { slab(R, 0, 4, 10, 24, '#5f9f8a', '#8cc4ae', '#467d6b'); slab(R, 50, 4, 10, 24, '#5f9f8a', '#8cc4ae', '#467d6b'); slab(R, 7, 0, 46, 27, '#6fb09a', '#9ed3bf', '#4f8a77'); R('#5f9f8a', 29, 3, 1, 21); R(INK, 3, 27, 5, 1); R(INK, 52, 27, 5, 1); }),
+    tv: art(52, 38, R => { slab(R, 0, 26, 52, 12, '#974b2a', '#b8683c', '#64261a'); R(INK, 25, 28, 1, 8); R('#ffd58a', 21, 31, 2, 1); R('#ffd58a', 28, 31, 2, 1); R(INK, 5, 0, 42, 25); R('#2a2438', 6, 1, 40, 23); R(INK, 20, 24, 12, 3); }),
     xtree: art(26, 42, (R, k) => { R(INK, 10, 34, 6, 7); R('#8f5636', 11, 34, 4, 6); [[8, 14, 6], [16, 10, 9], [25, 6, 12]].forEach(([y, , w]) => { for (let j = 0; j < 10; j++) { const q = Math.round(w * (j + 2) / 11); R(INK, 13 - q - 1, y + j - 3, q * 2 + 2, 1); R(j > 7 ? '#3f7a5a' : '#559a6d', 13 - q, y + j - 3, q * 2, 1); } }); R('#ffd76a', 11, 0, 4, 4); R('#ffd76a', 10, 1, 6, 2); }),
-    counter: art(78, 36, R => { slab(R, 0, 10, 78, 26, '#e8c49a', '#fff0d8', '#c99a68'); R('#fbf4e8', 1, 11, 76, 9); R(INK, 0, 20, 78, 1); for (const x of [2, 21, 59]) { slab(R, x, 23, 17, 10, '#f3d8b4'); R('#a3663f', x + 7, 25, 3, 1); } slab(R, 39, 10, 20, 26, '#7a7488', '#a19bb0'); R('#2b2838', 42, 24, 14, 7); R('#f0904a', 44, 28, 10, 2); slab(R, 7, 12, 18, 6, '#b9c9d4'); R('#8fa3b2', 9, 14, 14, 3); R('#8a8496', 15, 6, 2, 7); R('#8a8496', 15, 6, 5, 2); oval(R, '#3a3444', 44, 14, 3, 1); oval(R, '#3a3444', 53, 14, 3, 1); R(INK, 48, 6, 11, 8); R('#d95f50', 49, 7, 9, 6); R('#f08a7a', 49, 7, 9, 1); R(INK, 52, 4, 3, 2); slab(R, 64, 5, 9, 9, '#ffe2a0'); R('#d95f50', 66, 7, 5, 1); }),
-    fridge: art(24, 50, R => { slab(R, 0, 0, 24, 50, '#d9ecf2', '#ffffff', '#a9c4d0'); R(INK, 1, 18, 22, 1); R('#8fa3b2', 3, 8, 2, 7); R('#8fa3b2', 3, 23, 2, 10); R('#d95f50', 12, 6, 3, 2); R('#d95f50', 13, 8, 1, 1); R('#ffd58a', 11, 23, 8, 8); R('#a3663f', 12, 25, 6, 1); R('#a3663f', 12, 27, 4, 1); }),
-    table: art(42, 26, R => { slab(R, 0, 0, 42, 18, '#d99a62', '#f0c08c', '#b9794a'); R(INK, 3, 18, 5, 8); R('#8f5636', 4, 18, 3, 7); R(INK, 34, 18, 5, 8); R('#8f5636', 35, 18, 3, 7); R('#fffaf0', 14, 1, 14, 14); R('#ec8f80', 14, 1, 1, 14); R('#ec8f80', 27, 1, 1, 14); }),
-    chairL: art(15, 26, R => { slab(R, 0, 0, 4, 26, '#b9794a', '#d99a62'); slab(R, 0, 13, 15, 5, '#ec8f80', '#f7b6b0'); R(INK, 11, 18, 3, 8); R('#b9794a', 12, 18, 1, 7); }),   // 側面的椅子，椅背朝外
-    chairR: art(15, 26, R => { slab(R, 11, 0, 4, 26, '#b9794a', '#d99a62'); slab(R, 0, 13, 15, 5, '#ec8f80', '#f7b6b0'); R(INK, 1, 18, 3, 8); R('#b9794a', 2, 18, 1, 7); }),
-    plant: art(16, 28, R => { [[8, 6, 5], [4, 10, 4], [12, 10, 4], [8, 13, 6]].forEach(([x, y, r]) => { oval(R, INK, x, y, r + 1 > 7 ? 7 : r + 1, r); oval(R, '#5f9f62', x, y, r - 1, r - 1); oval(R, '#7fbb75', x - 1, y - 1, r - 3, r - 3); }); slab(R, 3, 18, 10, 10, '#d9805c', '#f0a585', '#b8603f'); }),
     sakura: art(76, 86, R => { R(INK, 32, 52, 12, 34); R('#8f5a48', 33, 52, 10, 33); R('#a87360', 34, 52, 3, 33); [[38, 24, 24], [18, 34, 17], [58, 34, 17], [28, 46, 17], [50, 46, 17]].forEach(([x, y, r]) => oval(R, '#a8546e', x, y, r, Math.round(r * .85))); [[38, 24, 23], [18, 34, 16], [58, 34, 16], [28, 45, 16], [50, 45, 16]].forEach(([x, y, r]) => oval(R, '#ee9fb4', x, y, r, Math.round(r * .82))); [[34, 18, 15], [15, 30, 10], [55, 30, 10], [26, 41, 9], [48, 40, 9]].forEach(([x, y, r]) => oval(R, '#f9c6d1', x, y, r, Math.round(r * .7))); for (let i = 0; i < 30; i++) R('#fff0f4', 8 + Math.floor(rnd() * 58), 8 + Math.floor(rnd() * 44), 2, 1); }),
     swing: art(56, 46, R => { slab(R, 0, 0, 56, 5, '#b9794a', '#d99a62'); for (const x of [1, 51]) { R(INK, x, 4, 4, 42); R('#b9794a', x + 1, 4, 2, 41); } }),
     post: art(14, 26, R => { R(INK, 5, 12, 4, 14); R('#b9794a', 6, 12, 2, 13); slab(R, 0, 0, 14, 13, '#d95f50', '#f08a7a', '#a8453a'); R('#4a2f3a', 3, 4, 8, 2); R('#ffd58a', 11, 1, 2, 5); }),
@@ -76,31 +86,50 @@ const Home = (() => {
     basket: art(16, 12, R => { R(INK, 3, 0, 10, 2); slab(R, 0, 3, 16, 9, '#c98855', '#e3b683', '#a3663f'); R('#ec8f80', 2, 3, 12, 3); }),
     logs: art(22, 10, R => { slab(R, 0, 3, 22, 6, '#8f5636', '#b9794a'); slab(R, 5, 0, 12, 6, '#a3663f', '#c98855'); R('#8f8a94', 0, 8, 3, 2); R('#8f8a94', 9, 8, 4, 2); R('#8f8a94', 19, 8, 3, 2); }),
     stump: art(16, 10, R => { slab(R, 0, 2, 16, 8, '#8f5636', 0, '#6b3f2b'); oval(R, INK, 8, 3, 7, 3); oval(R, '#e3b683', 8, 3, 6, 2); }),
-  };
-  Object.assign(A, HomeProps(art, slab, oval, INK));
+  });
   const F = [
-    ['bed', 34, 124, [34, 56, 90, 122]], ['lamp', 94, 74, [94, 56, 108, 74]], ['closet', 122, 76, [122, 56, 154, 76]], ['desk', 28, 180, [24, 164, 60, 180]],
-    ['guitar', 174, 80, [170, 56, 188, 80]], ['tv', 222, 78, [222, 56, 274, 78]], ['sofa', 218, 148, [218, 128, 278, 148]], ['xtree', 293, 96, [296, 84, 318, 96]], ['plant', 302, 188, [302, 180, 320, 192]],
-    ['counter', 332, 80, [330, 56, 412, 80]], ['fridge', 416, 80, [412, 56, 442, 80]], ['chairL', 353, 148, [353, 134, 368, 148]], ['chairR', 416, 148, [416, 134, 431, 148]], ['table', 371, 150, [371, 130, 413, 150]], ['plant', 438, 188, [438, 180, 456, 192]],
+    // 1 樓
+    ['books', 72, 78, [72, 56, 118, 76]], ['hearth', 124, 80, [124, 56, 156, 78]], ['guitar', 174, 80, [170, 56, 188, 80]], ['tv', 222, 78, [222, 56, 274, 78]], ['xtree', 293, 96, [296, 84, 318, 96]],
+    ['floorlamp', 70, 118, [70, 108, 83, 118]], ['armR', 86, 126, [86, 108, 108, 124]], ['sofa', 220, 148, [218, 128, 278, 148]], ['fern', 26, 189, [24, 180, 42, 190]], ['palm', 302, 189, [302, 180, 320, 192]],
+    ['counter', 332, 80, [330, 56, 412, 80]], ['fridge', 419, 82, [416, 56, 438, 80]], ['chairL', 352, 150, [352, 136, 367, 148]], ['chairR', 418, 150, [418, 136, 432, 148]], ['table', 367, 152, [367, 130, 417, 150]], ['grass', 440, 189, [438, 180, 456, 192]],
+    // 2 樓
+    ['bed', UP + 62, 109, [UP + 62, 56, UP + 114, 107]], ['lamp', UP + 44, 78, [UP + 44, 56, UP + 60, 76]], ['lamp', UP + 116, 78, [UP + 116, 56, UP + 132, 76]], ['closet', UP + 150, 78, [UP + 150, 56, UP + 196, 76]],
+    ['desk', UP + 27, 152, [UP + 24, 126, UP + 60, 150]], ['stool', UP + 35, 170, [UP + 35, 156, UP + 51, 168]], ['sun', UP + 148, 189, [UP + 146, 180, UP + 164, 192]],
+    ['toilet', UP + 231, 90, [UP + 230, 56, UP + 246, 88]], ['vanity', UP + 256, 86, [UP + 254, 56, UP + 290, 84]], ['curtain', UP + 297, 110, [UP + 298, 56, UP + 337, 108]], ['towel', UP + 228, 188, [UP + 224, 178, UP + 240, 192]], ['aloe', UP + 323, 189, [UP + 322, 180, UP + 337, 192]],
+    // 院子
     ['sakura', 36, 294, [66, 284, 82, 294]], ['swing', 114, 300, [114, 288, 170, 300]], ['post', 204, 232, [204, 224, 218, 232]], ['scope', 314, 256, [316, 248, 336, 256]], ['bedf', 378, 244, [376, 228, 456, 244]], ['dog', 160, 246, [160, 228, 194, 246]],
     ['basket', 258, 318, [258, 310, 274, 318]], ['logs', 139, 366, [138, 358, 162, 366]], ['stump', 108, 368, [108, 362, 124, 368]], ['stump', 178, 368, [178, 362, 194, 368]],
-  ].map(([k, x, y, hit]) => ({ k, x, y, hit, img: A[k] }));
-  const WINDOWS = [[95, 29], [284, 29], [345, 29]];
+  ].map(([k, x, y, hit]) => ({ k, x, y, hit, img: null }));
+  const WINDOWS = [[284, 29], [345, 29], [UP + 26, 29], [UP + 76, 28]];
+  /* 第一次開家裡才畫，平常看故事時不佔時間和記憶體 */
+  let built = false; addEventListener('load', () => { sheet.src = 'home.png?v=42'; });
+  const ready = () => built || sheet.complete && sheet.naturalWidth > 0 && build();
+  function build() { paintLand(); Object.assign(A, craft(), HomeProps(art, slab, oval, INK)); for (const f of F) { f.img = A[f.k]; f.h = f.k === 'xtree' ? 60 : f.img.height; f.sort = [f.y, () => furniture(f)]; } return built = true; }
 
   /* ───────── 找路 ───────── */
-  const Q = 6, GW = W / Q, GH = Math.floor(H / Q), solid = new Uint8Array(GW * GH);
-  const walls = [[0, 0, W, 62], [0, 0, 24, 200], [456, 0, W, 200], [160, 0, 168, 132], [320, 0, 328, 132], [0, 192, 235, 200], [263, 192, W, 200], [0, 382, W, H], [0, 200, 8, H], [472, 200, W, H]];
+  const Q = 6, GW = WW / Q, GH = Math.floor(H / Q), solid = new Uint8Array(GW * GH);
+  const walls = [[0, 0, W, 62], [0, 0, 24, 200], [456, 0, W, 200], [24, 0, 68, 84], [320, 0, 328, 132], [0, 192, 235, 200], [263, 192, W, 200], [0, 382, W, H], [0, 200, 8, H], [472, 200, W, H],
+    [W, 0, WW, 62], [W, 0, UP + 24, H], [UP + 336, 0, WW, H], [W, 192, WW, H], [UP + 216, 0, UP + 224, 86], [UP + 216, 130, UP + 224, 200], [UP + 172, 142, UP + 212, 200]];
   for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
     const x = i * Q + Q / 2, y = j * Q + Q / 2;
     if ([...walls, ...F.map(f => f.hit)].some(([a, b, d, e]) => x > a - 6 && x < d + 6 && y > b - 2 && y < e + 3) || ((x - 396) / 60) ** 2 + ((y - 330) / 32) ** 2 < 1) solid[j * GW + i] = 1;
+    if (x > 33 && x < 59 && y > 62 && y < 90 || x > UP + 179 && x < UP + 205 && y > 136 && y < 172) solid[j * GW + i] = 2;   // 樓梯：方向鍵走得進去，找路時不當地板
   }
+  const FOOT = [46, 94], TOP = [46, 60], HEAD = [UP + 192, 132], DOWN = [UP + 192, 176];   // 樓下的樓梯口、樓下看得到的最上面、樓上的樓梯口、樓上看得到的最下面
+  const wall = (x, y) => solid[cell(x, y)] === 1;
   const cell = (x, y) => lim(Math.floor(y / Q), 0, GH - 1) * GW + lim(Math.floor(x / Q), 0, GW - 1), mid = n => [n % GW * Q + Q / 2, Math.floor(n / GW) * Q + Q / 2];
   function freeAt(x, y) {
     const s = cell(x, y); if (!solid[s]) return s;
-    let best = s, d = 1e9; for (let n = 0; n < solid.length; n++) if (!solid[n]) { const [a, b] = mid(n), e = (a - x) ** 2 + (b - y) ** 2; if (e < d) { d = e; best = n; } } return best;
+    let best = s, d = 1e9; for (let n = 0; n < solid.length; n++) if (!solid[n] && n % GW * Q > 520 === x > 520) { const [a, b] = mid(n), e = (a - x) ** 2 + (b - y) ** 2; if (e < d) { d = e; best = n; } } return best;
   }
   const clear = (a, b, x, y) => { const n = Math.ceil(Math.hypot(x - a, y - b) / 3); for (let i = 0; i <= n; i++) if (solid[cell(a + (x - a) * i / n, b + (y - b) * i / n)]) return false; return true; };
+  /* 不同樓層就先走到樓梯，爬上去再接著走。多兩個數字的點表示走到這裡會換到另一層 */
   function route(x0, y0, x1, y1) {
+    const a = x0 > 520, b = x1 > 520; if (a === b) return leg(x0, y0, x1, y1);
+    const on = solid[cell(x0, y0)] === 2;   // 已經在樓梯上就不用再走回樓梯口
+    return a ? [...on ? [] : leg(x0, y0, ...HEAD), [...DOWN, ...TOP], FOOT, ...leg(...FOOT, x1, y1)] : [...on ? [] : leg(x0, y0, ...FOOT), [...TOP, ...DOWN], HEAD, ...leg(...HEAD, x1, y1)];
+  }
+  function leg(x0, y0, x1, y1) {
     const s = freeAt(x0, y0), e = freeAt(x1, y1), from = new Int32Array(solid.length).fill(-1), q = [s]; from[s] = s;
     for (let h = 0; h < q.length && from[e] < 0; h++) { const n = q[h], i = n % GW; for (const m of [i ? n - 1 : -1, i < GW - 1 ? n + 1 : -1, n - GW, n + GW]) if (m >= 0 && m < solid.length && !solid[m] && from[m] < 0) { from[m] = n; q.push(m); } }
     if (from[e] < 0) return [];
@@ -120,7 +149,7 @@ const Home = (() => {
   /* ───────── 狀態 ───────── */
   const P = [0, 1].map(who => ({ who, x: who ? 262 : 234, y: 170, dir: 'd', path: null, t: rand(0, 9), hold: 0, rest: who ? 3 : 2, z: 0 }));
   const PETS = [['tiger', 300, 300], ['lamb', 80, 330], ['shiba', 250, 226]].map(([k, x, y], i) => ({ k, i, x, y, tx: x, ty: y, rest: rand(1, 5), flip: false, t: rand(0, 9), happy: 0 }));
-  let on = false, me = 1, together = false, T = 0, last = 0, drawn = 0, raf = 0, VW = 200, VH = 300, Z = 2, K = 2, camX = 240, camY = 140, fx = [], duoIn = 9, clock = 8, date = HomeDate.today(), fest = HomeDate.of(date), festNews = '', lampOn = true, dish = 0, tv = 0, fire = false, talkP = null, talkT = 0, seq = 0, hintT = 0, back = null, hover = null, darkness = 0;
+  let on = false, me = 1, together = false, T = 0, last = 0, drawn = 0, raf = 0, VW = 200, VH = 300, Z = 2, K = 2, camX = 240, camY = 140, fx = [], duoIn = 9, clock = 8, date = HomeDate.today(), fest = HomeDate.of(date), festNews = '', lampOn = true, bath = false, camUp = false, fade = 0, intro = -1, dish = 0, tv = 0, fire = false, talkP = null, talkT = 0, seq = 0, hintT = 0, back = null, hover = null, darkness = 0;
   /* 很快的時鐘：1 秒 = 6 分鐘，4 分鐘過完一天；晚上一起睡著時更快 */
   const HOUR_PER_SEC = .1, hour = () => clock >= 6 && clock < 17 ? 'day' : clock >= 17 && clock < 19 || clock >= 5 && clock < 6 ? 'dusk' : 'night';
   const nightAt = h => h < 5 ? 1 : h < 7 ? 1 - (h - 5) / 2 : h < 16.5 ? 0 : h < 19.5 ? (h - 16.5) / 3 : 1;
@@ -161,7 +190,7 @@ const Home = (() => {
   function* meet(a, b, gap) {
     b.path = null; let best = null;
     for (const s of [Math.sign(a.x - b.x) || 1, -Math.sign(a.x - b.x) || -1]) if (!solid[cell(b.x + s * 24, b.y)]) { best = s; break; }
-    if (!best) { const [x, y] = b.y < 200 ? [122, 142] : [249, 280]; yield* goBoth(a, x + 14, y, 'l', b, x - 14, y, 'r'); best = 1; }
+    if (!best) { const [x, y] = up(b) ? [UP + 112, 154] : b.y < 200 ? [150, 146] : [249, 280]; yield* goBoth(a, x + 14, y, 'l', b, x - 14, y, 'r'); best = 1; }
     else { a.path = route(a.x, a.y, b.x + best * 24, b.y); while (a.path) { b.dir = Math.abs(a.x - b.x) > 10 ? a.x > b.x ? 'r' : 'l' : b.dir; yield; } }
     const cx = (a.x + b.x) / 2, y = b.y; a.dir = best > 0 ? 'l' : 'r'; b.dir = best > 0 ? 'r' : 'l';
     const s1 = slide(a, cx + best * gap / 2, y), s2 = slide(b, cx - best * gap / 2, y); let d1, d2; for (;;) { const dt = yield; d1 = s1.next(dt).done; d2 = s2.next(dt).done; if (d1 && d2) break; }
@@ -210,7 +239,7 @@ const Home = (() => {
       yield* talk(next('f_' + k), .35); heart(298, 72, 8); yield* wait(.8); if (fest.cake) yield* SPOTS.table.duo(); else yield* DUO[Math.random() < .5 ? 'hug' : 'kiss'](a, b);
     },
     *dance(a, b) {
-      const inside = a.y < 200, x = inside ? 122 : 249, y = inside ? 144 : 270; yield* goBoth(P[0], x - 12, y, 'r', P[1], x + 12, y, 'l'); yield* talk(next('dance'));
+      const inside = a.y < 200, x = up(a) ? UP + 112 : inside ? 150 : 249, y = up(a) ? 156 : inside ? 146 : 270; yield* goBoth(P[0], x - 12, y, 'r', P[1], x + 12, y, 'l'); yield* talk(next('dance'));
       for (let i = 0; i < 16; i++) { const s = i % 8 < 4 ? 1 : -1; P[0].x = x - 11 * s + Math.sin(i) * 3; P[1].x = x + 11 * s + Math.sin(i) * 3; P[0].dir = s > 0 ? 'r' : 'l'; P[1].dir = i % 8 === 3 ? 'd' : s > 0 ? 'l' : 'r'; P[i % 2].hop = 1; puff('note', x + rand(-22, 22), y - 38, pick(HEART)); yield* wait(.38); }
       P[0].z = P[1].z = 0; heart(x, y - 38, 8); yield* wait(.5);
     },
@@ -219,24 +248,30 @@ const Home = (() => {
   /* ───────── 可以點的東西 ─────────  hit：點的範圍；duo：兩個人一起做；solo：只有點的時候 */
   const seated = (p, x, y, dir, extra = {}) => Object.assign(p, { x, y, dir, path: null, ...extra });
   const SPOTS = {
-    bed: { name: '床', hit: [34, 54, 90, 124], *duo() {
-      const [he, she] = P, night = hour() === 'night'; yield* goBoth(he, 98, 100, 'l', she, 98, 114, 'l');
+    bed: { name: '床', hit: [UP + 62, 44, UP + 114, 109], *duo() {
+      const [he, she] = P, night = hour() === 'night', X = UP + 88; yield* goBoth(he, X + 38, 88, 'l', she, X + 38, 102, 'l');
       // 先坐在床上抱著
-      seated(he, 48, 110, 'r', { sit: true, onBed: true }); seated(she, 76, 110, 'l', { sit: true, onBed: true }); yield* wait(.7);
-      const lean = function* (gap, s) { const a = slide(he, 62 - gap / 2, 110, s), b = slide(she, 62 + gap / 2, 110, s); for (;;) { const dt = yield; const d = a.next(dt).done; if (b.next(dt).done && d) return; } };
-      yield* lean(9, .8); he.hug = she.hug = he.shut = she.shut = true; for (let i = 0; i < 5; i++) { heart(62, 72, 2); Music.blip(pick(['E5', 'G5', 'C6']), .05); yield* wait(.45); }
-      yield* talk(next('bedhug'), .5); yield* talk(next('bed'), .4); heart(62, 72, 4); yield* wait(1.2);
+      seated(he, X - 14, 96, 'r', { sit: true, onBed: true }); seated(she, X + 14, 96, 'l', { sit: true, onBed: true }); yield* wait(.7);
+      const near = function* (gap, y, s) { const a = slide(he, X - gap / 2, y, s), b = slide(she, X + gap / 2, y, s); for (;;) { const dt = yield; const d = a.next(dt).done; if (b.next(dt).done && d) return; } };
+      yield* near(9, 96, .8); he.hug = she.hug = he.shut = she.shut = true; for (let i = 0; i < 5; i++) { heart(X, 58, 2); Music.blip(pick(['E5', 'G5', 'C6']), .05); yield* wait(.45); }
+      yield* talk(next('bedhug'), .5); yield* talk(next('bed'), .4); heart(X, 58, 4); yield* wait(1.2);
       he.hug = she.hug = he.shut = she.shut = false; for (const p of P) p.sit = p.onBed = false;
-      seated(he, 49, 122, 'd', { bed: true }); seated(she, 75, 122, 'd', { bed: true }); if (night) Music.play('lullaby'); yield* wait(1);
+      seated(he, X - 13, 107, 'd', { bed: true }); seated(she, X + 13, 107, 'd', { bed: true }); if (night) Music.play('lullaby'); yield* wait(1);
       // 轉過來面對面，慢慢靠近，窩在一起
-      he.dir = 'r'; she.dir = 'l'; yield* wait(.8); const near = function* (gap, s) { const a = slide(he, 62 - gap / 2, 122, s), b = slide(she, 62 + gap / 2, 122, s); for (;;) { const dt = yield; const d = a.next(dt).done; if (b.next(dt).done && d) return; } };
-      yield* near(20, .9); yield* talk(next('cuddle'), .5); he.shut = she.shut = true; yield* near(16, .5); he.blush = she.blush = true; Music.blip('C6', .08);
-      fx.push({ k: 'heart', x: 62, y: 58, vx: 0, vy: -6, l: 2.2, c: '#ec7f6c', huge: true }); yield* wait(1); for (let i = 0; i < 5; i++) { heart(62, 60, 2); yield* wait(.45); }
-      for (let i = 0; i < (night ? 8 : 4); i++) { puff('z', pick([50, 74]), 62, '#fff6e6'); yield* wait(1.3); if (i % 3 === 1) heart(62, 60, 2); }
-      he.blush = she.blush = false; P[0].shut = P[1].shut = false; yield* talk(next('wake')); P[0].bed = P[1].bed = false; seated(P[0], 98, 100, 'd'); seated(P[1], 98, 116, 'd'); } },
-    lamp: { name: '檯燈', hit: [92, 48, 110, 74], *solo(p) { yield* go(p, 102, 84, 'u'); lampOn = !lampOn; Music.blip(lampOn ? 'E5' : 'C5'); yield* talk([(p.who ? '她：' : '他：') + (lampOn ? '開燈，亮亮的' : '關燈，噓…')]); } },
-    closet: { name: '衣櫃', hit: [122, 30, 154, 76], *solo(p) { yield* go(p, 138, 86, 'u'); yield* talk([(p.who ? '她' : '他') + '：今天穿什麼好呢？']); const was = [wearOf(0), wearOf(1)]; Closet.open(was[p.who], p.who); yield* until(() => !$('#closet').open, 1e9); const he = wearOf(0) !== was[0], she = wearOf(1) !== was[1]; p.dir = 'd'; if (he || she) heart(...above(p), 6); yield* talk(he && she ? ['他：我們都換好了', '她：這樣好配'] : she ? ['他：好看！'] : he ? ['她：很帥耶'] : [(p.who ? '她' : '他') + '：還是穿這套好了']); } },
-    album: { name: '相簿', hit: [28, 154, 60, 182], *duo(a, b, tapped) { yield* goBoth(P[0], 72, 172, 'l', P[1], 72, 186, 'l'); if (tapped) { Album.open(); yield* until(() => !Album.on, 1e9); } yield* talk(next('album')); heart(72, 136, 4); yield* wait(.5); } },
+      he.dir = 'r'; she.dir = 'l'; yield* wait(.8);
+      yield* near(20, 107, .9); yield* talk(next('cuddle'), .5); he.shut = she.shut = true; yield* near(16, 107, .5); he.blush = she.blush = true; Music.blip('C6', .08);
+      fx.push({ k: 'heart', x: X, y: 44, vx: 0, vy: -6, l: 2.2, c: '#ec7f6c', huge: true }); yield* wait(1); for (let i = 0; i < 5; i++) { heart(X, 46, 2); yield* wait(.45); }
+      for (let i = 0; i < (night ? 8 : 4); i++) { puff('z', X + pick([-12, 12]), 47, '#fff6e6'); yield* wait(1.3); if (i % 3 === 1) heart(X, 46, 2); }
+      he.blush = she.blush = false; P[0].shut = P[1].shut = false; yield* talk(next('wake')); P[0].bed = P[1].bed = false; seated(P[0], X + 38, 88, 'd'); seated(P[1], X + 38, 104, 'd'); } },
+    lamp: { name: '檯燈', hit: [UP + 114, 42, UP + 134, 78], *solo(p) { yield* go(p, UP + 126, 86, 'u'); lampOn = !lampOn; Music.blip(lampOn ? 'E5' : 'C5'); yield* talk([(p.who ? '她：' : '他：') + (lampOn ? '開燈，亮亮的' : '關燈，噓…')]); } },
+    closet: { name: '衣櫃', hit: [UP + 150, 26, UP + 196, 80], *solo(p) { yield* go(p, UP + 173, 88, 'u'); yield* talk([(p.who ? '她' : '他') + '：今天穿什麼好呢？']); const was = [wearOf(0), wearOf(1)]; Closet.open(was[p.who], p.who); yield* until(() => !$('#closet').open, 1e9); const he = wearOf(0) !== was[0], she = wearOf(1) !== was[1]; p.dir = 'd'; if (he || she) heart(...above(p), 6); yield* talk(he && she ? ['他：我們都換好了', '她：這樣好配'] : she ? ['他：好看！'] : he ? ['她：很帥耶'] : [(p.who ? '她' : '他') + '：還是穿這套好了']); } },
+    album: { name: '相簿', hit: [UP + 26, 116, UP + 60, 152], *duo(a, b, tapped) { yield* goBoth(P[0], UP + 72, 144, 'l', P[1], UP + 72, 158, 'l'); if (tapped) { Album.open(); yield* until(() => !Album.on, 1e9); } yield* talk(next('album')); heart(UP + 72, 110, 4); yield* wait(.5); } },
+    vanity: { name: '洗手台', hit: [UP + 254, 24, UP + 290, 88], *duo() { yield* goBoth(P[0], UP + 263, 97, 'u', P[1], UP + 281, 97, 'u'); const L = talk(next('brush'), .5); let t = 0, n = 0; for (;;) { const dt = yield; if ((t += dt) > .28) { t = 0; n++; puff('steam', UP + pick([263, 281]) + rand(-4, 4), 72, '#fff'); if (n % 3 === 0) Music.blip('A5', .03); } if (L.next(dt).done && n > 8) break; } P[0].dir = 'r'; P[1].dir = 'l'; heart(UP + 272, 60, 4); yield* wait(.6); } },
+    shower: { name: '淋浴間', hit: [UP + 298, 28, UP + 337, 110], *solo(p) { yield* go(p, UP + 317, 118, 'u'); yield* slide(p, UP + 317, 100, .5); p.dir = 'd'; bath = true; Music.blip('G5', .06); const L = talk([(p.who ? '她：' : '他：') + next(p.who ? 'showerShe' : 'showerHe')], .5); let t = 0, n = 0; for (;;) { const dt = yield; if ((t += dt) > .22) { t = 0; n++; puff('steam', UP + rand(303, 332), rand(28, 40), '#fff'); if (n % 4 === 0) puff('note', UP + rand(304, 330), 26, pick(HEART)); } if (L.next(dt).done && n > 16) break; } bath = false; Music.blip('C6', .06); yield* slide(p, UP + 317, 118, .5); yield* talk([(p.who ? '她' : '他') + '：洗好了，香香的']); } },
+    toilet: { name: '馬桶', hit: [UP + 229, 52, UP + 250, 92], *solo(p) { yield* go(p, UP + 238, 98, 'd'); yield* talk([(p.who ? '她' : '他') + '：轉過去，不可以看']); seated(p, UP + 238, 90, 'd', { sit: true }); yield* wait(2.2); p.sit = false; seated(p, UP + 238, 98, 'u'); for (let i = 0; i < 6; i++) { fx.push({ k: 'drop', x: UP + 238 + rand(-4, 4), y: 74, vx: rand(-8, 8), vy: rand(6, 16), l: .5, c: '#8fc8ee' }); Music.blip(['G5', 'E5', 'C5'][i % 3], .03); yield* wait(.12); } p.dir = 'd'; yield* talk([(p.who ? '她' : '他') + '：好了，去洗手']); } },
+    stairs: { get name() { return up(P[me]) ? '下樓' : '上樓'; }, *solo(p) { if (up(p)) yield* go(p, 60, 134, 'd'); else yield* go(p, UP + 176, 128, 'd'); } },
+    books: { name: '書櫃', hit: [72, 26, 118, 78], *solo(p) { yield* go(p, 95, 88, 'u'); yield* wait(.5); yield* talk([(p.who ? '她：' : '他：') + next('books')]); } },
+    hearth: { name: '壁爐', hit: [124, 36, 156, 82], *duo() { yield* goBoth(P[0], 133, 110, 'u', P[1], 151, 110, 'u'); P[0].sit = P[1].sit = true; yield* wait(.8); yield* talk(next('hearth'), .6); yield* slide(P[1], 147, 110, .5); heart(140, 66, 5); yield* wait(1.8); } },
     guitar: { name: '吉他', hit: [170, 46, 190, 82], *duo() { yield* go(P[0], 190, 90, 'u'); yield* goBoth(P[0], 186, 110, 'd', P[1], 206, 116, 'l'); P[0].guitar = true; const L = talk(next('guitar'), 1); L.next(); const N = ['C5', 'E5', 'G5', 'A5', 'G5', 'E5', 'F5', 'D5']; let i = 0, t = 0, end = false; while (!end || i < 22) { const dt = yield; t += dt; if (!end) end = L.next(dt).done; if (t > .34) { t = 0; Music.blip(N[i++ % 8], .1); puff('note', P[0].x + rand(-10, 10), P[0].y - 38, pick(HEART)); } } P[0].guitar = false; heart(196, 74, 7); yield* wait(.6); } },
     tv: { name: '一起唱歌', hit: [222, 38, 274, 80], *duo() { yield* goBoth(P[0], 236, 106, 'd', P[1], 260, 106, 'd'); tv = 2; P[0].mic = P[1].mic = true; Music.play('sweet'); const L = talk(next('sing'), .8); L.next(); let end = false; for (let i = 0, t = 0; i < 16 || !end;) { const dt = yield; t += dt; if (!end) end = L.next(dt).done; if (t > .45) { t = 0; i++; P[i % 2].hop = 1; puff('note', rand(226, 270), 68, pick(HEART)); } } P[0].z = P[1].z = 0; tv = 0; heart(248, 68, 6); Music.play('love'); } },
     sofa: { name: '沙發', hit: [218, 118, 278, 150], *duo() { yield* goBoth(P[0], 238, 122, 'u', P[1], 258, 122, 'u'); seated(P[0], 239, 140, 'u'); seated(P[1], 257, 140, 'u'); tv = 1; yield* wait(1.5); yield* talk(next('movie'), .8); yield* slide(P[1], 252, 140, .5); heart(246, 98, 4); yield* wait(3); tv = 0; seated(P[0], 238, 122, 'd'); seated(P[1], 258, 122, 'd'); } },
@@ -244,7 +279,7 @@ const Home = (() => {
     window: { name: '窗戶', hit: [0, 0, 0, 0], *solo(p, at) { yield* go(p, at + 11, 88, 'u'); const now = hour() === 'day' ? 'dusk' : clock >= 17 && clock < 19 ? 'night' : 'day'; clock = { day: 7, dusk: 17.6, night: 20.5 }[now]; Music.blip('G5'); yield* wait(.5); yield* talk([(p.who ? '她：' : '他：') + { day: '天亮了，太陽好大', dusk: '夕陽好漂亮', night: '月亮出來了' }[now]]); } },
     stove: { name: '廚房', hit: [332, 42, 412, 82], *duo() { yield* goBoth(P[0], 356, 90, 'u', P[1], 380, 90, 'u'); const L = talk(next('cook'), .4); let t = 0, n = 0; for (const d of [L]) for (;;) { const dt = yield; t += dt; if (t > .3) { t = 0; n++; puff('steam', 385 + rand(-3, 3), 50, '#fff'); } if (d.next(dt).done && n > 8) break; } dish = 1 + Math.floor(Math.random() * 3); Music.blip('C6'); yield* SPOTS.table.duo(); } },
     fridge: { name: '冰箱', hit: [414, 30, 442, 82], *duo() { yield* goBoth(P[1], 428, 90, 'u', P[0], 408, 96, 'r'); yield* wait(.5); yield* talk(next('fridge')); } },
-    table: { name: '餐桌', hit: [354, 118, 430, 152], *duo() { if (!dish) dish = 1 + Math.floor(Math.random() * 3); yield* goBoth(P[0], 361, 158, 'r', P[1], 423, 158, 'l'); seated(P[0], 362, 137, 'r', { sit: true, chair: true }); seated(P[1], 422, 137, 'l', { sit: true, chair: true }); yield* wait(.8); yield* talk(next('eat'), .6); heart(392, 116, 5); yield* wait(1); dish = 0; for (const p of P) p.sit = p.chair = false; seated(P[0], 361, 156, 'r'); seated(P[1], 423, 156, 'l'); } },
+    table: { name: '餐桌', hit: [354, 118, 430, 152], *duo() { if (!dish) dish = 1 + Math.floor(Math.random() * 3); yield* goBoth(P[0], 361, 158, 'r', P[1], 423, 158, 'l'); seated(P[0], 361, 138, 'r', { sit: true, chair: true }); seated(P[1], 424, 138, 'l', { sit: true, chair: true }); yield* wait(.8); yield* talk(next('eat'), .6); heart(392, 116, 5); yield* wait(1); dish = 0; for (const p of P) p.sit = p.chair = false; seated(P[0], 361, 156, 'r'); seated(P[1], 423, 156, 'l'); } },
     tree: { name: '櫻花樹', hit: [36, 206, 112, 294], *duo() { yield* goBoth(P[0], 58, 304, 'u', P[1], 88, 304, 'u'); for (let i = 0; i < 26; i++) fx.push({ k: 'petal', x: rand(34, 116), y: rand(214, 262), vx: rand(-7, 7), vy: rand(12, 24), l: rand(2, 3.4), c: pick(['#f9c6d1', '#ee9fb4', '#fff0f4']) }); yield* wait(.8); P[0].dir = 'r'; P[1].dir = 'l'; yield* talk(next('tree')); } },
     swing: { name: '鞦韆', hit: [114, 254, 170, 302], *duo() { yield* goBoth(P[0], 132, 310, 'u', P[1], 152, 310, 'u'); for (const p of P) seated(p, p.who ? 151 : 133, 297, 'd', { sit: true, swing: true }); yield* wait(1.2); yield* talk(next('swing'), .8); heart(142, 256, 4); yield* wait(3); seated(P[0], 132, 310, 'd'); seated(P[1], 152, 310, 'd'); } },
     post: { name: '信箱', hit: [202, 204, 220, 234], *duo(a, b) { yield* goBoth(P[0], 202, 240, 'u', P[1], 220, 240, 'u'); yield* talk([a.who ? '她：我們的信都收在這裡' : '他：我們的信都收在這裡']); Words.open(); yield* until(() => !Words.on && !$('#mail').open, 1e9); if (Words.last) { yield* talk(WORDS_TALK[Words.last]); yield* DUO.hug(a, b); } } },
@@ -269,7 +304,7 @@ const Home = (() => {
   const calmDown = p => { Object.assign(p, { path: null, hug: false, shut: false, blush: false, sit: false, onBed: false, chair: false, bed: false, swing: false, guitar: false, mic: false, pat: false, z: 0, hop: 0, job: null }); };
   function stop(p) {
     const j = p.job; if (!j) return;
-    for (const q of j.who) calmDown(q); PETS.forEach(q => { q.held = false; }); tv = 0; if (Music.debug().song !== 'love') Music.play('love');
+    for (const q of j.who) calmDown(q); PETS.forEach(q => { q.held = false; }); tv = 0; bath = false; if (Music.debug().song !== 'love') Music.play('love');
     if (talkP && j.who.includes(talkP)) { talkP = null; talkT = 0; bub.hidden = true; }
   }
   function start(gen, who, byUser) { who.forEach(stop); const j = { gen, who, byUser }; for (const p of who) { calmDown(p); p.job = j; } gen.next(); duoIn = rand(5, 11); return j; }
@@ -278,7 +313,7 @@ const Home = (() => {
   function use(k, extra) { const s = SPOTS[k]; discover(k); if (s.solo) start(s.solo(P[me], extra), [P[me]], true); else both((a, b) => s.duo(a, b, true), true); }
 
   function* wander(p) {
-    const inside = Math.random() < (wx.rain > .3 ? 1 : .55), x = inside ? rand(34, 446) : rand(20, 460), y = inside ? rand(90, 186) : rand(212, 376);
+    const high = Math.random() < (up(p) ? .7 : .1), inside = high || Math.random() < (wx.rain > .3 ? 1 : .55), x = high ? UP + rand(66, 330) : inside ? rand(34, 446) : rand(20, 460), y = inside ? rand(90, 186) : rand(212, 376);
     yield* go(p, x, y, pick(['d', 'd', 'l', 'r'])); yield* wait(rand(.8, 2.5));
     if (Math.random() < .4) yield* talk([(p.who ? '她：' : '他：') + next(p.who ? 'soloShe' : 'soloHe')]);
   }
@@ -307,11 +342,11 @@ const Home = (() => {
     const kx = (keys.ArrowRight || 0) - (keys.ArrowLeft || 0), ky = (keys.ArrowDown || 0) - (keys.ArrowUp || 0);
     for (const p of P) if (p.hop > 0) { p.hop = Math.max(0, p.hop - dt * 4); p.z = Math.sin(p.hop * Math.PI) * 2; }   // 輕輕跳一下就落地
     m.byKey = false;
-    if (kx || ky) { stop(m); m.path = null; m.hold = 6; if (solid[cell(m.x, m.y)]) [m.x, m.y] = mid(freeAt(m.x, m.y)); const v = 62 * dt / Math.hypot(kx, ky); if (!solid[cell(m.x + kx * v, m.y)]) m.x += kx * v; if (!solid[cell(m.x, m.y + ky * v)]) m.y += ky * v; m.dir = kx ? kx > 0 ? 'r' : 'l' : ky > 0 ? 'd' : 'u'; m.byKey = true; m.t += dt; }
+    if (kx || ky) { stop(m); m.path = null; m.hold = 6; if (wall(m.x, m.y)) [m.x, m.y] = mid(freeAt(m.x, m.y)); const v = 62 * dt / Math.hypot(kx, ky); if (!wall(m.x + kx * v, m.y)) m.x += kx * v; if (!wall(m.x, m.y + ky * v)) m.y += ky * v; if (up(m) ? ky > 0 && solid[cell(m.x, m.y)] === 2 && m.y > 158 : ky < 0 && solid[cell(m.x, m.y)] === 2 && m.y < 74) [m.x, m.y] = up(m) ? FOOT : HEAD; m.dir = kx ? kx > 0 ? 'r' : 'l' : ky > 0 ? 'd' : 'u'; m.byKey = true; m.t += dt; }
     for (const p of P) if (p.path) {
       if (!p.path.length) { p.path = null; continue; }
       let left = (p.job?.byUser || p.hold > 0 || together ? 64 : 44) * dt;
-      while (left > 0 && p.path?.length) { const [x, y] = p.path[0], dx = x - p.x, dy = y - p.y, d = Math.hypot(dx, dy); if (d > .5) p.dir = Math.abs(dx) > Math.abs(dy) * .8 ? dx > 0 ? 'r' : 'l' : dy > 0 ? 'd' : 'u'; if (d <= left) { p.x = x; p.y = y; left -= d; p.path.shift(); } else { p.x += dx / d * left; p.y += dy / d * left; left = 0; } }
+      while (left > 0 && p.path?.length) { const [x, y] = p.path[0], dx = x - p.x, dy = y - p.y, d = Math.hypot(dx, dy); if (d > .5) p.dir = Math.abs(dx) > Math.abs(dy) * .8 ? dx > 0 ? 'r' : 'l' : dy > 0 ? 'd' : 'u'; if (d <= left) { p.x = x; p.y = y; left -= d; const s = p.path.shift(); if (s.length > 2) { p.x = s[2]; p.y = s[3]; } } else { p.x += dx / d * left; p.y += dy / d * left; left = 0; } }
       p.t += dt; if (!p.path.length) p.path = null;
     }
     for (const j of new Set(P.map(p => p.job))) if (j && j.gen.next(dt).done) { stop(j.who[0]); j.who.forEach(p => { p.rest = rand(1, 3); }); }
@@ -322,16 +357,17 @@ const Home = (() => {
       const dx = q.tx - q.x, dy = q.ty - q.y, d = Math.hypot(dx, dy); q.moving = d > 1;
       if (q.moving) { const v = Math.min(d, (q.k === 'shiba' ? 40 : 24) * dt); q.x += dx / d * v; q.y += dy / d * v; if (Math.abs(dx) > 1) q.flip = dx < 0; }
       else if (q.k === 'shiba' && !q.way?.length && q.nap > 0) q.nap -= dt;
-      else if ((q.rest -= dt) < 0) { q.rest = rand(2, 8); if (q.k === 'shiba') { if (q.way?.length) { [q.tx, q.ty] = q.way.shift(); q.rest = 0; continue; } const m = pick(P), [x, y] = Math.random() < .6 ? [m.x + pick([-26, 26]), m.y + 6] : pick([[122, 150], [300, 150], [350, 170], [249, 230], [80, 260]]); q.way = route(q.x, q.y, x, y); q.rest = q.way.length ? 0 : 2; q.nap = rand(3, 8); continue; } for (let i = 0; i < 8; i++) { const x = q.x + rand(-70, 70), y = q.y + rand(-45, 45); if (y > 206 && !solid[cell(x, y)] && clear(q.x, q.y, x, y)) { q.tx = x; q.ty = y; break; } } }
+      else if ((q.rest -= dt) < 0) { q.rest = rand(2, 8); if (q.k === 'shiba') { if (q.way?.length) { [q.tx, q.ty] = q.way.shift(); q.rest = 0; continue; } const m = pick(P), [x, y] = !up(m) && Math.random() < .6 ? [m.x + pick([-26, 26]), m.y + 6] : pick([[140, 150], [300, 150], [350, 170], [249, 230], [80, 260]]); q.way = route(q.x, q.y, x, y); q.rest = q.way.length ? 0 : 2; q.nap = rand(3, 8); continue; } for (let i = 0; i < 8; i++) { const x = q.x + rand(-70, 70), y = q.y + rand(-45, 45); if (y > 206 && !solid[cell(x, y)] && clear(q.x, q.y, x, y)) { q.tx = x; q.ty = y; break; } } }
     }
     for (const f of fx) { f.x += f.vx * dt; f.y += f.vy * dt; f.l -= dt; } fx = fx.filter(f => f.l > 0);
     if (together && !m.job && Math.random() < dt * .7) heart((P[0].x + P[1].x) / 2, m.y - 40);
     if (hour() === 'day' && wx.rain < .3 && Math.random() < dt * (.8 + wx.wind * 5)) fx.push({ k: 'petal', x: rand(40, 110), y: rand(230, 262), vx: rand(2, 9) + wx.wind * rand(30, 60), vy: rand(7, 13), l: 4, c: '#f9c6d1' });
     if (Math.random() < wx.wind * dt * 9) { const [vx, vy] = view(); fx.push({ k: 'leaf', x: vx - 4, y: Math.max(206, vy + rand(0, VH)), vx: rand(60, 100), vy: rand(4, 16), l: 7, c: pick(['#8cc46f', '#e8a24a', '#f9c6d1', '#d9c46a']) }); }
-    const j = m.job && m.job.who.length > 1, tx = j ? (P[0].x + P[1].x) / 2 : m.x, ty = (j ? (P[0].y + P[1].y) / 2 : m.y) - 20, k = Math.min(1, dt * 3.2);
+    if (up(m) !== camUp) { camUp = up(m); camX = m.x; camY = m.y - 20; fade = 1; } fade = Math.max(0, fade - dt * 2.6);   // 換樓層：鏡頭直接過去，淡入
+    const j = m.job && m.job.who.length > 1 && up(P[0]) === up(P[1]), tx = j ? (P[0].x + P[1].x) / 2 : m.x, ty = (j ? (P[0].y + P[1].y) / 2 : m.y) - 20, k = Math.min(1, dt * 3.2);
     camX += (tx - camX) * k; camY += (ty - camY) * k;
   }
-  const view = () => [W + 16 <= VW ? (W - VW) / 2 : lim(camX - VW / 2, -8, W + 8 - VW), H + 78 <= VH ? (H - VH) / 2 : lim(camY - VH / 2, -112 / Z, H + 44 - VH)];
+  const view = () => { const x = camUp ? UP : 0, w = camUp ? UW : W, h = camUp ? UH : H; return [w + 16 <= VW ? x + (w - VW) / 2 : lim(camX - VW / 2, x - 8, x + w + 8 - VW), h + 78 <= VH ? (h - VH) / 2 : lim(camY - VH / 2, -112 / Z, h + 44 - VH)]; };
 
   /* ───────── 畫 ───────── */
   const R = (q, x, y, w, h) => box(c, q, x, y, w, h);
@@ -340,7 +376,7 @@ const Home = (() => {
     const sway = p.swing ? Math.sin(T * 2.2) * 1.5 : 0, x = Math.round(p.x * 2) / 2, y = Math.round((p.y - p.z) * 2) / 2 + sway;
     if (p.bed) {   // 躺在床上：只看得到頭，被子蓋在上面
       const turn = p.dir === 'l' || p.dir === 'r'; c.save(); c.translate(x, 0); if (p.dir === 'l') c.scale(-1, 1);
-      const k = turn ? 'r' : 'd'; People.draw(c, suit, p.who, k, 0, 0, 106, { smooth, from: -8, to: foot[k] - 19 }); lids(s, p, 106, turn); c.restore(); return;
+      const k = turn ? 'r' : 'd'; People.draw(c, suit, p.who, k, 0, 0, 85, { smooth, from: -8, to: foot[k] - 19 }); lids(s, p, 85, turn); c.restore(); return;
     }
     if (p.onBed) { c.fillStyle = 'rgba(40,24,70,.22)'; c.fillRect(x - 9, p.y - 1, 18, 3); }   // 棉被上壓出的影子
     else if (!p.swing && !p.chair) { c.fillStyle = 'rgba(40,24,40,.22)'; c.fillRect(x - 8, p.y - 1, 16, 2); c.fillRect(x - 6, p.y - 2, 12, 4); }
@@ -375,14 +411,22 @@ const Home = (() => {
     const dog = Sprites.shiba, img = q.k !== 'shiba' ? Sprites.pets[q.i][f] : f ? dog.walk[f - 1] : dog[q.happy > 0 ? 'happy' : 'idle'][Math.floor(q.t * (q.happy > 0 ? 9 : 4)) % 2], flip = q.k === 'lamb' && !f ? !q.flip : q.flip;   // 小羊站著的圖朝左
     c.save(); c.translate(x, y - Math.round(hop)); if (flip) c.scale(-1, 1); c.drawImage(img, -16, -31, 32, 31); c.restore();
   }
+  function furniture(f) {
+    const { k, x, y } = f;
+    if (k === 'swing') { live(f); c.drawImage(f.img, x, y - f.h); if (wx.frost > .05) { c.globalAlpha = wx.frost; R('#ffffff', x + 1, y - 46, 54, 2); c.globalAlpha = 1; } return; }
+    const img = k === 'xtree' ? A[corner()] : k === 'curtain' && bath ? A.curtainOn : f.img;
+    if (k !== 'guitar' || !P[0].guitar) c.drawImage(img, x, y - img.height); live(f);
+    if (wx.frost > .05 && y > 203 && k !== 'logs') { c.globalAlpha = wx.frost; c.drawImage(snowTop(k), x, y - f.h); c.globalAlpha = 1; }
+  }
   function live(f) {   // 會動的家具
-    const { k, x, y } = f, t = T;
-    if (k === 'bed') { if (P.some(p => p.bed)) { P.forEach(p => p.bed && person(p)); c.drawImage(A.bed, 0, 32, 56, 36, x, y - 36, 56, 36); } }
-    if (k === 'lamp' && !lampOn) R('#a3927a', x + 3, y - 25, 8, 7);
+    const k = f.k, t = T; let { x, y } = f;
+    if (k === 'bed') { if (P.some(p => p.bed)) { P.forEach(p => p.bed && person(p)); c.drawImage(A.bed, 0, 20, 52, 39, x, y - 39, 52, 39); } }
+    if (k === 'lamp' && !lampOn) { c.globalAlpha = .55; R('#5a4636', x + 3, y - 35, 11, 10); c.globalAlpha = 1; }
+    if (k === 'hearth') { const n = Math.floor(t * 7); R('#e2622a', x + 10, y - 13, 12, 5); R('#f7a63a', x + 12, y - 15 + n % 2, 8, 7 - n % 2); R('#ffe08a', x + 14, y - 12 + n % 3 % 2, 4, 4 - n % 3 % 2); }
     if (k === 'tv' && tv) { const a = Math.floor(t * 2); if (tv === 2) { R('#5a3f8f', x + 7, y - 36, 38, 21); for (let i = 0; i < 4; i++) Pixel.note(c, x + 11 + i * 9, y - 30 + (a + i) % 3 * 2, HEART[(i + a) % 3]); R('#fff6e6', x + 12, y - 18, 28, 1); R('#ec7f6c', x + 12, y - 18, t * 9 % 28, 1); } else { R(['#6fa8d8', '#e8a27c', '#7a6bb0'][Math.floor(t / 3) % 3], x + 7, y - 36, 38, 21); R('#7fbb75', x + 7, y - 21, 38, 6); R('#fff6d8', x + 34, y - 33, 5, 5); Pixel.heart(c, x + 20, y - 30 + a % 2, '#fff6e6'); } }
     if (k === 'xtree' && corner() === 'xtree') [[8, 14], [17, 13], [12, 20], [6, 24], [19, 23], [10, 29], [17, 30], [3, 31], [22, 31]].forEach(([a, b], i) => R((i + Math.floor(t * 2)) % 3 ? ['#d95f50', '#ffd76a', '#8fb4ff'][i % 3] : '#fff6d8', x + a, y - 42 + b, 2, 2));
-    if (k === 'table' && dish) { for (const a of [5, 29]) { R('#fffaf0', x + a, y - 22, 9, 5); R(['#e8a27c', '#ffd58a', '#8cc46f'][dish - 1], x + a + 2, y - 23, 5, 4); } if (!fest.cake) R('#d95f50', x + 19, y - 24, 4, 5); if (Math.floor(t * 2) % 2) R('#ffffffaa', x + 9, y - 28, 1, 3); else R('#ffffffaa', x + 33, y - 28, 1, 3); }
-    if (k === 'table' && fest.cake) A.cake(R, x + 12, y - 17, t);
+    if (k === 'table' && dish) { x += 4; y -= 3; for (const a of [5, 29]) { R('#fffaf0', x + a, y - 22, 9, 5); R(['#e8a27c', '#ffd58a', '#8cc46f'][dish - 1], x + a + 2, y - 23, 5, 4); } if (!fest.cake) R('#d95f50', x + 19, y - 24, 4, 5); if (Math.floor(t * 2) % 2) R('#ffffffaa', x + 9, y - 28, 1, 3); else R('#ffffffaa', x + 33, y - 28, 1, 3); x -= 4; y += 3; }
+    if (k === 'table' && fest.cake) A.cake(R, x + 16, y - 19, t);
     if (k === 'swing') { const s = P.some(p => p.swing) ? Math.sin(t * 2.2) * 1.5 : 0; for (const a of [7, 48]) R('#8a8496', x + a, y - 41, 1, 24 + s); R(INK, x + 5, y - 18 + s, 46, 7); R('#d99a62', x + 6, y - 17 + s, 44, 5); }
     if (k === 'logs' && (fire || darkness > .5) && wx.rain < .4) for (const [a, w, q, h] of [[4, 14, '#ec7f4c', 13], [6, 10, '#ffb04a', 10], [8, 6, '#fff0a0', 6]]) for (let i = 0; i < w; i += 2) { const z = Math.round(h * (1 - Math.abs(i / w - .45)) * (.75 + Math.sin(t * 9 + i * 1.7) * .25)); R(q, x + a + i, y - 6 - z, 2, z); }
   }
@@ -415,41 +459,53 @@ const Home = (() => {
   }
   $('#homeDate').onclick = openCal; $('#calClose').onclick = () => cal.close(); $('#calToday').onclick = () => jump(HomeDate.today(), {}); $('#calPrev').onclick = () => jump(HomeDate.add(date, -1), {}); $('#calNext').onclick = () => jump(HomeDate.add(date, 1), {}); cal.addEventListener('click', e => { if (e.target === cal) cal.close(); });
 
+  /* 燈光：每種大小和顏色只畫一次，之後直接貼 */
+  const lights = {}, light = (r, q) => lights[r + q] ||= art(r * 2 + 2, r * 2 + 2, (R, k) => { R('#000', 0, 0, r * 2 + 2, r * 2 + 2); k.globalCompositeOperation = 'screen'; k.globalAlpha = .13; for (let i = 1; i <= 4; i++) oval(R, q, r + 1, r + 1, Math.round(r * i / 4), Math.round(r * i / 5)); });
   function draw() {
     face();
     const [vx, vy] = view(), ox = Math.round(vx * 2) / 2, oy = Math.round(vy * 2) / 2;
     c.setTransform(K, 0, 0, K, 0, 0); c.imageSmoothingEnabled = false;
     c.save(); c.translate(-ox, -oy);
-    for (let y = Math.floor(oy / 64) * 64; y < oy + VH; y += 64) for (let x = Math.floor(ox / 64) * 64; x < ox + VW; x += 64) c.drawImage(grass, x, y);
-    c.drawImage(land, 0, 0); if (Sprites.loading) { c.restore(); return; }
-    if (wx.frost > .02) { c.save(); outdoors(ox, oy); c.ellipse(396, 330, 54, 29, 0, 0, 7); c.clip('evenodd'); c.globalAlpha = wx.frost * .8; R('#f4f8ff', ox, oy, VW + 1, VH + 1); c.globalAlpha = wx.frost; for (let i = 0; i < 60; i++) R('#d5e0f2', i * 83 % 474, 206 + i * 47 % 188, 4, 1); c.restore(); }
-    if (wx.bow > .03) { c.save(); outdoors(ox, oy); c.clip('evenodd');
+    const seen = (x, y, w, h) => x < ox + VW && x + w > ox && y < oy + VH && y + h > oy;   // 畫面外的不畫
+    if (camUp) { for (let y = Math.floor(oy / 16) * 16; y < oy + VH; y += 16) for (let x = Math.floor(ox / 32) * 32; x < ox + VW; x += 32) if (y < 16 || y > 190 || x < UP + 16 || x > UP + 300) c.drawImage(roof, x, y); c.drawImage(upper, UP, 0); }
+    else {
+    if (ox < 0 || oy < 0 || ox + VW > W || oy + VH > H) for (let y = Math.floor(oy / 64) * 64; y < oy + VH; y += 64) for (let x = Math.floor(ox / 64) * 64; x < ox + VW; x += 64) c.drawImage(grass, x, y);
+    c.drawImage(land, 0, 0); } if (Sprites.loading) { c.restore(); return; }
+    if (wx.frost > .02 && !camUp) { c.save(); outdoors(ox, oy); c.ellipse(396, 330, 54, 29, 0, 0, 7); c.clip('evenodd'); c.globalAlpha = wx.frost * .8; R('#f4f8ff', ox, oy, VW + 1, VH + 1); c.globalAlpha = wx.frost; for (let i = 0; i < 60; i++) R('#d5e0f2', i * 83 % 474, 206 + i * 47 % 188, 4, 1); c.restore(); }
+    if (wx.bow > .03 && !camUp) { c.save(); outdoors(ox, oy); c.clip('evenodd');
     if (wx.bow > .03) ['#ec7f6c', '#f3a85a', '#ffe08a', '#8cc46f', '#7fb0ee', '#b79be6'].forEach((q, i) => { c.globalAlpha = wx.bow * .5; c.strokeStyle = q; c.lineWidth = 5; c.beginPath(); c.arc(240, 420, 206 - i * 5, Math.PI, 0); c.stroke(); }); c.globalAlpha = 1;
     c.restore(); }
     const mode = hour(), glass = { day: ['#9fd4f0', '#d8f0f4'], dusk: ['#ee8b78', '#ffd07f'], night: ['#1c2650', '#3a4680'] }[mode].map((q, i) => wx.cloud > .4 ? mode === 'night' ? ['#232a44', '#3b4460'][i] : ['#8fa0b2', '#b9c4cc'][i] : q);
-    for (const [x, y] of WINDOWS) { R(INK, x, y, 24, 20); R('#fffaf0', x + 1, y + 1, 22, 18); R(glass[0], x + 3, y + 3, 18, 14); R(glass[1], x + 3, y + 11, 18, 6); if (wx.bow > .5) ['#ec7f6c', '#ffd58a', '#8cc46f', '#8fb4ff'].forEach((q, i) => R(q, x + 3, y + 6 + i, 18, 1)); if (wx.cloud > .4) { if (sky !== 'cloud') for (let i = 0; i < 5; i++) R(sky === 'snow' ? '#fff' : '#dcebfa', x + 4 + i * 4, y + 3 + Math.floor(T * (sky === 'snow' ? 6 : 26) + i * 5) % (sky === 'snow' ? 13 : 11), 1, sky === 'snow' ? 1 : 3); } else if (mode === 'night') { R('#fff0b8', x + 14, y + 5, 4, 4); R('#fff', x + 6, y + 6, 1, 1); R('#fff', x + 9, y + 10, 1, 1); } else R('#fff3b0', x + 14, y + (mode === 'day' ? 5 : 10), 4, 4); R('#fffaf0', x + 11, y + 2, 2, 16); R('#e59a86', x - 1, y - 1, 5, 16); R('#e59a86', x + 20, y - 1, 5, 16); R('#c98d6b', x - 2, y - 2, 28, 2); }
+    for (const [x, y] of WINDOWS) if (seen(x - 2, y - 2, 28, 24)) { R(INK, x, y, 24, 20); R('#fffaf0', x + 1, y + 1, 22, 18); R(glass[0], x + 3, y + 3, 18, 14); R(glass[1], x + 3, y + 11, 18, 6); if (wx.bow > .5) ['#ec7f6c', '#ffd58a', '#8cc46f', '#8fb4ff'].forEach((q, i) => R(q, x + 3, y + 6 + i, 18, 1)); if (wx.cloud > .4) { if (sky !== 'cloud') for (let i = 0; i < 5; i++) R(sky === 'snow' ? '#fff' : '#dcebfa', x + 4 + i * 4, y + 3 + Math.floor(T * (sky === 'snow' ? 6 : 26) + i * 5) % (sky === 'snow' ? 13 : 11), 1, sky === 'snow' ? 1 : 3); } else if (mode === 'night') { R('#fff0b8', x + 14, y + 5, 4, 4); R('#fff', x + 6, y + 6, 1, 1); R('#fff', x + 9, y + 10, 1, 1); } else R('#fff3b0', x + 14, y + (mode === 'day' ? 5 : 10), 4, 4); R('#fffaf0', x + 11, y + 2, 2, 16); R('#e8a450', x - 1, y - 1, 5, 16); R('#e8a450', x + 20, y - 1, 5, 16); R('#c98d6b', x - 2, y - 2, 28, 2); }
+    if (!camUp) {
     if (fest.flags) A.flags(R, fest.flags); if (fest.hang) A.hang(R, fest.hang, T);
     if (fest.key === 'moon' && mode === 'night' && wx.cloud < .5) { oval(R, '#ffe9a0', 392, 332, 11, 9); oval(R, '#fff6d0', 390, 330, 7, 5); }   // 池塘裡的滿月
     R(INK, 243, 27, 12, 12); R('#fffaf0', 244, 28, 10, 10); for (const [a, l, q] of [[clock / 12, 2.6, INK], [clock, 4, '#d95f50']]) for (let i = 0; i <= l; i++) R(q, Math.round(248.5 + Math.sin(a * Math.PI * 2) * i), Math.round(32.5 - Math.cos(a * Math.PI * 2) * i), 1, 1);
     // 池塘裡的魚和水光
     for (let i = 0; i < 4; i++) { const a = T * (.3 + i * .05) + i * 1.7, x = Math.round(394 + Math.cos(a) * (18 + i * 5)), y = Math.round(332 + Math.sin(a) * (7 + i * 2)), l = Math.sin(a) > 0 ? 1 : -1; R(['#f0904a', '#fff6e6', '#ec7f6c', '#ffd58a'][i], x - 2, y, 5, 2); R('#fff6e6', x + l * -4 + (l < 0 ? 1 : 0), y, 2, 2); } for (let i = 0; i < 5; i++) if (Math.floor(T * 1.5 + i * 2) % 3) R('#c4e6f4', 366 + i * 13, 324 + i * 7 % 17, 5, 1);
-    const list = [...F.map(f => [f.y, () => { if (f.k === 'swing') { live(f); c.drawImage(f.img, f.x, f.y - f.img.height); if (wx.frost > .05) { c.globalAlpha = wx.frost; R('#ffffff', f.x + 1, f.y - 46, 54, 2); c.globalAlpha = 1; } } else { const img = f.k === 'xtree' ? A[corner()] : f.img; if (f.k !== 'guitar' || !P[0].guitar) c.drawImage(img, f.x, f.y - img.height); live(f); if (wx.frost > .05 && f.y > 203 && f.k !== 'logs') { c.globalAlpha = wx.frost; c.drawImage(snowTop(f.k), f.x, f.y - f.img.height); c.globalAlpha = 1; } } }]), ...P.filter(p => !p.bed).map(p => [p.y + (p.chair ? 12 : p.onBed ? 15 : p.swing ? 5 : p.sit && p.y < 200 ? 3 : 0) + p.who * .1, () => person(p)]), ...PETS.map(q => [q.y, () => pet(q)])];
+    }
+    const list = []; for (const f of F) if (seen(f.x - 4, f.y - f.h - 6, 90, f.h + 12)) list.push(f.sort);
+    for (const p of P) if (!p.bed && up(p) === camUp && seen(p.x - 24, p.y - 56, 48, 70)) list.push([p.y + (p.chair ? 12 : p.onBed ? 15 : p.swing ? 5 : p.sit && p.y < 200 ? 3 : 0) + p.who * .1, () => person(p)]);
+    if (!camUp) for (const q of PETS) if (seen(q.x - 18, q.y - 36, 36, 40)) list.push([q.y, () => pet(q)]);
     if (P.some(p => (p.hug || p.pat) && !p.path)) list.push([Math.max(P[0].y, P[1].y) + (P[0].onBed ? 15.5 : .5), arms]);
     // 節日的東西：門口兩邊、院子、氣球
+    if (!camUp) {
     if (fest.door) for (const x of [227, 271]) list.push([214, () => { const i = A[fest.door]; c.drawImage(i, x - i.width / 2, 214 - i.height); }]);
     if (fest.yard) { const i = A[fest.yard]; if (fest.yard === 'arch') { list.push([292, () => c.drawImage(i, 223, 292 - i.height)]); } else list.push([306, () => { c.fillStyle = 'rgba(40,24,40,.2)'; c.fillRect(300, 304, 20, 3); c.drawImage(i, 297, 306 - i.height + (fest.yard === 'ghost' ? Math.round(Math.sin(T * 2) * 2) - 4 : 0)); }]); }
     if (fest.balloon) [[212, 104], [286, 108], [346, 128], [440, 128], [112, 92], [118, 95]].forEach(([x, y], i) => list.push([y, () => A.balloon(R, x, y, fest.balloon[i % fest.balloon.length], T, i)]));
+    }
     // 在院子淋到雨就撐傘，靠近時一起撐一把
     if (wx.rain > .25) { const out = P.filter(p => p.y > 203 && !p.bed), up = (x, y) => list.push([y + .7, () => Pixel.umbrella(c, Math.round(x), Math.round(y) - 45, lim(wx.rain * 1.5, 0, 1))]); if (out.length === 2 && Math.abs(P[0].x - P[1].x) < 32 && Math.abs(P[0].y - P[1].y) < 14) up((P[0].x + P[1].x) / 2, Math.max(P[0].y, P[1].y)); else out.forEach(p => up(p.x, p.y)); }
     list.sort((a, b) => a[0] - b[0]).forEach(l => l[1]());
-    for (let i = 0; i < 3; i++) if (mode !== 'night' && wx.rain + wx.snow + wx.wind < .4) Pixel.butterfly(c, Math.round(414 + Math.sin(T * .7 + i * 2) * 26), Math.round(212 + Math.sin(T * 1.6 + i) * 9), ['#8fb4ff', '#ffd58a', '#f3a3b5'][i], Math.floor(T * 6 + i) % 2);
+    for (let i = 0; i < 3; i++) if (!camUp && mode !== 'night' && wx.rain + wx.snow + wx.wind < .4) Pixel.butterfly(c, Math.round(414 + Math.sin(T * .7 + i * 2) * 26), Math.round(212 + Math.sin(T * 1.6 + i) * 9), ['#8fb4ff', '#ffd58a', '#f3a3b5'][i], Math.floor(T * 6 + i) % 2);
     // 晚上：整個變暗，燈和火的旁邊亮
-    weather(ox, oy);
+    if (!camUp) weather(ox, oy);
     { const m3 = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), k = darkness, day = [255, 255, 255], warm = [246, 194, 172], blue = [161, 166, 215], g = 1 - wx.cloud * .17, q = (k < .5 ? m3(day, warm, k * 2) : m3(warm, blue, k * 2 - 1)).map((v, i) => Math.round(v * (i === 2 ? (1 + g) / 2 : g)));
       if (k > .01 || wx.cloud > .02) { c.globalCompositeOperation = 'multiply'; R(`rgb(${q})`, ox, oy, VW + 1, VH + 1); c.globalCompositeOperation = 'source-over'; } }
-    if (darkness > .02) {      c.globalCompositeOperation = 'screen'; const glow = (x, y, r, q) => { for (let i = 1; i <= 4; i++) { c.globalAlpha = .13 * darkness; oval((z, a, b, w, h) => R(z, a, b, w, h), q, x, y, Math.round(r * i / 4), Math.round(r * i / 5)); } c.globalAlpha = 1; };
-      if (lampOn) glow(101, 62, 52, '#c98a3c'); glow(249, 96, 74, '#b87a3a'); glow(392, 100, 62, '#b88a4a'); if (fest.key === 'moon' && wx.cloud < .5) glow(391, 331, 24, '#c8a850'); if (corner() === 'xtree') glow(306, 80, 24, '#b86a4a'); if (fest.hang === 'lantern' || fest.door === 'pumpkin') { glow(227, 206, 20, '#c8642c'); glow(271, 206, 20, '#c8642c'); } if (wx.rain < .4) glow(150, 356, 46 + Math.round(Math.sin(T * 7)), '#d0702c');
-      c.globalCompositeOperation = 'source-over'; if (mode === 'night' && wx.rain + wx.snow < .4) for (let i = 0; i < 12; i++) { const a = Math.sin(T * 1.3 + i * 2.1); if (a > 0) { c.globalAlpha = a; R('#f4ff9a', Math.round(40 + i * 36 + Math.sin(T * .5 + i) * 14), Math.round(250 + i * 47 % 120 + Math.cos(T * .6 + i) * 9), 2, 2); } } c.globalAlpha = 1;
+    if (darkness > .02) { c.globalCompositeOperation = 'screen'; const glow = (x, y, r, q) => { if (seen(x - r, y - r, r * 2, r * 2)) { c.globalAlpha = darkness; c.drawImage(light(r, q), x - r - 1, y - r - 1); c.globalAlpha = 1; } };
+      if (camUp) { if (lampOn) { glow(UP + 124, 50, 46, '#c98a3c'); glow(UP + 52, 50, 46, '#c98a3c'); } glow(UP + 280, 92, 58, '#b88a4a'); } else {
+      glow(140, 72, 50 + Math.round(Math.sin(T * 6)), '#d07a34'); glow(76, 94, 34, '#b87a3a'); glow(249, 96, 74, '#b87a3a'); glow(392, 100, 62, '#b88a4a'); if (fest.key === 'moon' && wx.cloud < .5) glow(391, 331, 24, '#c8a850'); if (corner() === 'xtree') glow(306, 80, 24, '#b86a4a'); if (fest.hang === 'lantern' || fest.door === 'pumpkin') { glow(227, 206, 20, '#c8642c'); glow(271, 206, 20, '#c8642c'); } if (wx.rain < .4) glow(150, 356, 46 + Math.round(Math.sin(T * 7)), '#d0702c'); }
+      c.globalCompositeOperation = 'source-over'; if (!camUp && mode === 'night' && wx.rain + wx.snow < .4) for (let i = 0; i < 12; i++) { const a = Math.sin(T * 1.3 + i * 2.1); if (a > 0) { c.globalAlpha = a; R('#f4ff9a', Math.round(40 + i * 36 + Math.sin(T * .5 + i) * 14), Math.round(250 + i * 47 % 120 + Math.cos(T * .6 + i) * 9), 2, 2); } } c.globalAlpha = 1;
     }
     for (const f of fx) {
       c.globalAlpha = lim(f.l * 1.5, 0, 1); const x = Math.round(f.x), y = Math.round(f.y);
@@ -459,14 +515,35 @@ const Home = (() => {
     } c.globalAlpha = 1;
     // 你操控的人頭上有小箭頭；滑鼠指到的家具有框
     const m = P[me]; if (!m.job || m.job.who.length < 2) { const y = Math.round(m.y - (wx.rain > .25 && m.y > 203 ? 50 : 43) + Math.sin(T * 4)); R(INK, m.x - 4 | 0, y - 5, 8, 3); R('#ffd58a', (m.x - 4 | 0) + 1, y - 4, 6, 1); R(INK, (m.x - 4 | 0) + 1, y - 2, 6, 1); R('#ffd58a', (m.x - 4 | 0) + 2, y - 3, 4, 1); R(INK, (m.x - 4 | 0) + 3, y - 1, 2, 1); }
+    if (fade > 0) { c.globalAlpha = fade; R('#2a1614', ox, oy, VW + 1, VH + 1); c.globalAlpha = 1; }
     c.restore();
     // 對話框跟著說話的人
-    if (talkP) { const x = (talkP.x - vx) * Z, top = (talkP.bed ? 60 : talkP.y - talkP.z - (wx.rain > .25 && talkP.y > 203 ? 47 : 40)) - vy, off = x < -20 || x > VW * Z + 20 || top < -20 || top > VH + 20, w = bub.offsetWidth, l = lim(x - w / 2, 10, Math.max(10, dlg.clientWidth - w - 10)); bub.style.visibility = off ? 'hidden' : ''; bub.style.transform = `translate(${l}px, ${Math.max(66 + bub.offsetHeight, top * Z - 9)}px) translateY(-100%)`; bub.style.setProperty('--tail', lim(x - l, 14, w - 14) + 'px'); }
+    if (talkP) { const x = (talkP.x - vx) * Z, top = (talkP.bed ? 46 : talkP.y - talkP.z - (wx.rain > .25 && talkP.y > 203 ? 47 : 40)) - vy, off = x < -20 || x > VW * Z + 20 || top < -20 || top > VH + 20, w = bub.offsetWidth, l = lim(x - w / 2, 10, Math.max(10, dlg.clientWidth - w - 10)); bub.style.visibility = off ? 'hidden' : ''; bub.style.transform = `translate(${l}px, ${Math.max(66 + bub.offsetHeight, top * Z - 9)}px) translateY(-100%)`; bub.style.setProperty('--tail', lim(x - l, 14, w - 14) + 'px'); }
   }
+  /* ───────── 回家：站在房子前面，門打開，走進去 ───────── */
+  const INTRO = 3;
+  function drawIntro() {
+    const t = intro, one = Math.max(1, Math.floor(Math.min(VW / 262, VH / 300, 1.6) * K * 1.25)), s = one / 1.25 / K, w = VW / s, h = VH / s, x0 = Math.round((w - 248) / 2) + 2, y0 = Math.round((h - 300) * .55), px = one / K / s, night = darkness;
+    c.setTransform(K * s, 0, 0, K * s, 0, 0); c.imageSmoothingEnabled = false;
+    const g = c.createLinearGradient(0, 0, 0, y0 + 215), [a, b] = { day: ['#8ec9e8', '#fdeccb'], dusk: ['#8f7fc0', '#ffc98a'], night: ['#1c2650', '#4a5490'] }[hour()]; g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, 0, w + 1, h + 1);
+    if (hour() === 'night') for (let i = 0; i < 40; i++) R('#fff6d8', i * 61.8 % w | 0, i * 37.3 % (y0 + 180) | 0, 1, 1); else for (const [x, y, k] of [[.1, .12, 1], [.72, .05, .8]]) { oval(R, '#fffaf0', x * w | 0, y0 * .5 + y * 200 | 0, 14 * k | 0, 5); oval(R, '#fffaf0', x * w + 10 | 0, y0 * .5 + y * 200 - 4 | 0, 9, 5); }
+    const y = y0 + 212; R('#a9c878', 0, y, w + 1, 22); R('#93b862', 0, y + 20, w + 1, h); for (let i = 0; i < 80; i++) R(i % 3 ? '#86ab58' : '#b3cf7c', i * 53 % w | 0, y + 28 + i * 37 % Math.max(30, h - y - 28) | 0, 3, 1);
+    R('#e6c990', x0 + 58, y + 26, 36, h); for (let i = 0; i < 24; i++) R('#cfa86a', x0 + 60 + i * 13 % 29, y + 32 + i * 23 % Math.max(20, h - y - 32) | 0, 5, 1);
+    const [a1, b1, w1, h1] = PIC.house; if (night > .02) { c.globalAlpha = night * .5; R('#101a48', 0, 0, w + 1, h + 1); c.globalAlpha = 1; } c.drawImage(sheet, a1, b1, w1, h1, x0, y0, w1 * px, h1 * px);
+    // 門往旁邊打開，裡面亮著燈
+    const open = lim((t - 1) / .4, 0, 1), dx = x0 + 51 * px, dy = y0 + 156 * px, dw = 16 * px, dh = 33 * px;
+    if (open > 0) { R('#ffd98a', dx, dy, dw * open, dh); R('#fff0c0', dx, dy + dh * .35, dw * open, dh * .65); c.globalAlpha = .3 * open; R('#ffe6a0', dx - 4, dy + dh, dw + 8, 26); c.globalAlpha = 1; }
+    const go = lim(t / 1.9, 0, 1), in_ = 1 - lim((t - 1.8) / .35, 0, 1), fy = y0 + 292 - go * 50;
+    if (in_ > 0 && !People.loading) { c.globalAlpha = in_; for (const who of [0, 1]) { const x = x0 + 74 + (who ? 1 : -1) * (11 - go * 5); c.fillStyle = 'rgba(40,24,40,.22)'; c.fillRect(x - 7, fy - 1, 14, 3); People.draw(c, wearOf(who), who, 'u', go < 1 ? People.step(t) : 0, x, fy, { smooth: true }); } c.globalAlpha = 1; }
+    if (!Sprites.loading) for (const [i, x, f] of [[0, 128, 1], [1, 154, 0]]) { const q = Sprites.pets[i][0]; c.save(); c.translate(x0 + x, y0 + 276 - Math.abs(Math.sin(t * 6 + i)) * 2); if (f) c.scale(-1, 1); c.drawImage(q, -16, -31, 32, 31); c.restore(); }
+    const dim = lim((t - 2.3) / .6, 0, 1); if (dim > 0) { c.globalAlpha = dim; R('#2a1614', 0, 0, w + 1, h + 1); c.globalAlpha = 1; }
+  }
+  function arrive() { intro = -1; fade = 1; dlg.classList.remove('intro'); tell('點地板走，點家具玩，點樓梯上樓'); start(talk(['她：我們回家了', '他：歡迎回家，北鼻']), P); }
   function size() { const w = dlg.clientWidth, h = dlg.clientHeight; Z = w < 760 || h < 520 ? 2 : 3; VW = Math.ceil(w / Z); VH = Math.ceil(h / Z); K = Z === 3 ? 3 * Math.min(2, Math.ceil(devicePixelRatio || 1)) : 4; cv.width = VW * K; cv.height = VH * K; cv.style.width = VW * Z + 'px'; cv.style.height = VH * Z + 'px'; }
   function loop(now) {
-    if (!on) return; raf = requestAnimationFrame(loop); if (Album.on || Words.on) { last = now; return; }   // 看相簿、看信時家裡先停住，不用畫
+    if (!on) return; raf = requestAnimationFrame(loop); if (Album.on || Words.on) { last = now; return; } if (!ready()) { last = now; return; }   // 看相簿、看信時家裡先停住，不用畫
     let rest = Math.min(.3, (now - last) / 1000 || 0); last = now;
+    if (intro >= 0) { if ((intro += rest) > INTRO) arrive(); else { if (now - drawn > 28) { drawn = now; drawIntro(); } return; } }
     if (cal.open) rest = 0;   // 看月曆時時間先停
     while (rest > 0) { const dt = Math.min(.05, rest); rest -= dt; step(dt); }
     if (now - drawn > 28) { drawn = now; draw(); }
@@ -475,6 +552,7 @@ const Home = (() => {
   /* ───────── 點、鍵盤、按鈕 ───────── */
   function at(e) { const b = cv.getBoundingClientRect(), [vx, vy] = view(), x = (e.clientX - b.left) / Z + vx, y = (e.clientY - b.top) / Z + vy; return [x, y]; }
   function what(x, y) {
+    if (camUp ? x < UP : x > W) return null; if (camUp ? x > UP + 172 && x < UP + 212 && y > 132 && y < 194 : x > 26 && x < 66 && y > 18 && y < 88) return ['stairs'];
     for (const p of P) if (p.who !== me && !p.bed && Math.abs(x - p.x) < 11 && y < p.y + 2 && y > p.y - 38) return ['person'];
     for (const q of PETS) if (Math.abs(x - q.x) < 14 && y < q.y + 4 && y > q.y - 22) return [q.k];
     for (const [a, b] of WINDOWS) if (x > a - 2 && x < a + 26 && y > b - 4 && y < b + 22) return ['window', a];
@@ -482,18 +560,18 @@ const Home = (() => {
     return null;
   }
   cv.addEventListener('pointerdown', e => {
-    if (!on || !e.isPrimary) return; e.preventDefault(); const [x, y] = at(e), w = what(x, y);
+    if (!on || !e.isPrimary) return; e.preventDefault(); if (intro >= 0) { intro = Math.max(intro, 2.3); return; } let [x, y] = at(e); const w = what(x, y); x = camUp ? lim(x, UP + 20, UP + 340) : lim(x, 0, W);
     if (w?.[0] === 'person') { act(pick(['hug', 'kiss', 'chat', 'pat', 'dance'])); return; }
     if (w) { fx.push({ k: 'star', x, y, vx: 0, vy: -6, l: .8, c: '#ffd76a' }); Music.blip('E5', .08); use(...w); return; }
     const p = P[me]; stop(p); calmDown(p); p.path = route(p.x, p.y, x, y); p.hold = 7; fx.push({ k: 'heart', x: x - 2, y: y - 2, vx: 0, vy: -4, l: .7, c: '#fff6e6' });
   });
-  cv.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const w = what(...at(e)), tag = $('#homeTag'); cv.style.cursor = w ? 'pointer' : ''; tag.hidden = !w; if (w) { tag.textContent = w[0] === 'person' ? P[1 - me].who ? '婷' : '誠' : SPOTS[w[0]].name; tag.style.transform = `translate(${lim(e.clientX + 14, 0, innerWidth - 110)}px, ${e.clientY + 16}px)`; } });
+  cv.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || intro >= 0) return; const w = what(...at(e)), tag = $('#homeTag'); cv.style.cursor = w ? 'pointer' : ''; tag.hidden = !w; if (w) { tag.textContent = w[0] === 'person' ? P[1 - me].who ? '婷' : '誠' : SPOTS[w[0]].name; tag.style.transform = `translate(${lim(e.clientX + 14, 0, innerWidth - 110)}px, ${e.clientY + 16}px)`; } });
   cv.addEventListener('pointerleave', () => { $('#homeTag').hidden = true; });
   cv.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
   dlg.addEventListener('contextmenu', e => e.preventDefault());
   const KEY = { w: 'ArrowUp', a: 'ArrowLeft', s: 'ArrowDown', d: 'ArrowRight' };
   dlg.addEventListener('keydown', e => {
-    if (!on || cal.open) return; const k = KEY[e.key.toLowerCase()] || e.key; if (/^Arrow/.test(k)) { e.preventDefault(); keys[k] = 1; return; }
+    if (!on || cal.open || intro >= 0) return; const k = KEY[e.key.toLowerCase()] || e.key; if (/^Arrow/.test(k)) { e.preventDefault(); keys[k] = 1; return; }
     if ((k === 'Enter' || k === ' ') && !e.target.closest('button')) {   // 對最近的東西按 Enter
       e.preventDefault(); const p = P[me]; let best = null, d = 34;
       const near = (n, x, y) => { const q = Math.hypot(x - p.x, y - p.y); if (q < d) { d = q; best = n; } };
@@ -512,8 +590,8 @@ const Home = (() => {
   addEventListener('resize', () => { if (on) size(); });
   dlg.addEventListener('close', () => { on = false; cancelAnimationFrame(raf); release(); P.forEach(stop); bub.hidden = true; $('#homeTag').hidden = true; back?.(); });
   function open(done) {
-    back = done; on = true; news = null; shown = ''; fx = []; P.forEach(p => { stop(p); calmDown(p); p.hold = 0; }); P[0].x = 236; P[1].x = 262; P[0].y = P[1].y = 172; P[0].dir = P[1].dir = 'd'; camX = 249; camY = 150; duoIn = 5;
-    dlg.showModal(); size(); label(); count(); cv.focus({ preventScroll: true }); tell('點地板走過去，點家具一起玩'); start(talk(['她：我們回家了', '他：歡迎回家，北鼻']), P); last = performance.now(); raf = requestAnimationFrame(loop);
+    back = done; on = true; news = null; shown = ''; fx = []; P.forEach(p => { stop(p); calmDown(p); p.hold = 0; }); P[0].x = 236; P[1].x = 262; P[0].y = P[1].y = 172; P[0].dir = P[1].dir = 'd'; camX = 249; camY = 150; camUp = false; bath = false; duoIn = 5; intro = matchMedia('(prefers-reduced-motion: reduce)').matches ? INTRO : 0; dlg.classList.add('intro');
+    dlg.showModal(); size(); label(); count(); cv.focus({ preventScroll: true }); last = performance.now(); raf = requestAnimationFrame(loop);
   }
-  return { open, get on() { return on; }, debug: { P, PETS, SPOTS, DUO, step, draw, use, act, start, route, solid, cell, wx, setSky, setDate, firework, get date() { return date; }, get fest() { return fest; }, get clock() { return clock; }, get sky() { return sky; }, set time(v) { clock = { day: 12, dusk: 18, night: 22 }[v] ?? v; darkness = nightAt(clock); }, view } };
+  return { open, get on() { return on; }, debug: { ready, arrive, get intro() { return intro; }, set intro(v) { intro = v; }, get camUp() { return camUp; }, get size() { return [VW, VH, Z, K]; }, P, PETS, SPOTS, DUO, step, draw, use, act, start, route, solid, cell, wx, setSky, setDate, firework, get date() { return date; }, get fest() { return fest; }, get clock() { return clock; }, get sky() { return sky; }, set time(v) { clock = { day: 12, dusk: 18, night: 22 }[v] ?? v; darkness = nightAt(clock); }, view } };
 })();
