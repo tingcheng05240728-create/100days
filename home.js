@@ -521,7 +521,7 @@ const Home = (() => {
     if (fade > 0) { c.globalAlpha = fade; R('#2a1614', ox, oy, VW + 1, VH + 1); c.globalAlpha = 1; }
     c.restore();
     // 對話框跟著說話的人
-    if (talkP) { const x = (talkP.x - vx) * Z, top = (talkP.bed ? 46 : talkP.y - talkP.z - (wx.rain > .25 && talkP.y > 203 ? 47 : 40)) - vy, off = x < -20 || x > VW * Z + 20 || top < -20 || top > VH + 20, w = bub.offsetWidth, l = lim(x - w / 2, 10, Math.max(10, dlg.clientWidth - w - 10)); bub.style.visibility = off ? 'hidden' : ''; bub.style.transform = `translate(${l}px, ${Math.max(66 + bub.offsetHeight, top * Z - 9)}px) translateY(-100%)`; bub.style.setProperty('--tail', lim(x - l, 14, w - 14) + 'px'); }
+    if (talkP) { const x = (talkP.x - vx) * Z, top = (talkP.bed ? 46 : talkP.y - talkP.z - (wx.rain > .25 && talkP.y > 203 ? 60 : 40)) - vy, off = x < -20 || x > VW * Z + 20 || top < -20 || top > VH + 20, w = bub.offsetWidth, l = lim(x - w / 2, 10, Math.max(10, dlg.clientWidth - w - 10)); bub.style.visibility = off ? 'hidden' : ''; bub.style.transform = `translate(${l}px, ${Math.max(66 + bub.offsetHeight, top * Z - 9)}px) translateY(-100%)`; bub.style.setProperty('--tail', lim(x - l, 14, w - 14) + 'px'); }
   }
   /* ───────── 回家：站在房子前面，門打開，走進去 ───────── */
   const INTRO = 3;
