@@ -591,6 +591,8 @@ const intro = $('#intro');
 let skipIntro = null;
 const dayDate = d => { const t = new Date(START_DATE[0], START_DATE[1] - 1, START_DATE[2] + d - 1); return `${t.getFullYear()}.${String(t.getMonth() + 1).padStart(2, '0')}.${String(t.getDate()).padStart(2, '0')}`; };
 const tossed = [];
+// 開場倒數會疊三十幾張照片：手機（直放、橫放都算）用小圖，省下載和記憶體；平板和電腦用原圖
+const introDir = Math.min(screen.width, screen.height) < 600 ? 't/' : '', introSrc = n => src(n, introDir);
 const toss = n => {
   const im = el('img'), pile = $('#pile'), W = pile.clientWidth, H = pile.clientHeight, deg = Math.random() * 20 - 10;
   const w = clamp(Math.sqrt(W * H) * .215, 104, 250), h = w * 1.1;
@@ -605,11 +607,11 @@ const toss = n => {
   }
   if (!best) return;
   tossed.push(best);
-  im.src = src(n); im.alt = '';
+  im.src = introSrc(n); im.alt = '';
   im.style.cssText = `width:${w}px;height:${h}px;left:${best[0] - w / 2}px;top:${best[1] - h / 2}px;rotate:${deg.toFixed(1)}deg`;
   pile.append(im); if (pile.children.length > 46) pile.firstChild.remove();
 };
-const preload = Promise.all([...INTRO_PICS, 23, 29].map(n => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = src(n); })));
+const preload = Promise.all([...INTRO_PICS, 23, 29].map(n => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = introSrc(n); })));
 
 const setDay = (a, b, c = '') => { $('#dayDate').textContent = a; $('#dayNum').textContent = b; $('#dayNote').textContent = c; };
 
