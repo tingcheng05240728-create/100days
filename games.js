@@ -88,7 +88,7 @@ const Games = (() => {
           c.globalAlpha = o.rest ? clamp(o.rest * 2, 0, 1) : 1; const x = Math.round(o.x), y = Math.round(o.y);
           if (o.k === 'heart') heart(x, y - 7, '#ec7f6c');
           else if (o.k === 'star') { c.fillStyle = '#ffd76a'; [[-1, -16, 2, 4], [-3, -12, 6, 2], [-9, -10, 18, 4], [-6, -6, 12, 3], [-7, -3, 5, 3], [2, -3, 5, 3]].forEach(r => c.fillRect(x + r[0], y + r[1], r[2], r[3])); c.fillStyle = '#fff6d8'; c.fillRect(x - 3, y - 10, 2, 2); }
-          else { c.save(); c.translate(x, y); c.scale(2, 2); Deco.item(o.k, c, 0, 0, g.t); c.restore(); }
+          else { c.save(); c.translate(x, y); Deco.item(o.k, c, 0, 0, g.t); c.restore(); }
           c.globalAlpha = 1;
         }
       },
