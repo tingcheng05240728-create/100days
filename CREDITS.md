@@ -4,7 +4,8 @@
 |---|---|---|---|
 | `people.png` | 誠和婷 | 用 [PixelLab](https://www.pixellab.ai/) 依自己的插畫生成 | 衣服和配件由 `people.js` 改色、加畫 |
 | `pets.png` | 老虎、小羊、柴犬 | 用 [PixelLab](https://www.pixellab.ai/) 依文字描述生成 | 搖尾巴、瞇眼笑、翻肚由 `sprites.js` 組合 |
-| `plane.png` | 飛機 | [Airplane Pixel Picture](https://www.summerengine.com/asset-store/airplane-pixel-picture-3c89d3eb)，Gavin Hampstead-Payne，Summer Engine（頁面標示 Free） | 縮小、改色、加愛心 |
+| `plane.png` | 飛機 | 用 [PixelLab](https://www.pixellab.ai/) 依文字描述生成 | 左右翻、上翼抬高，座位放 `pets.png` 的老虎和小羊 |
+| `props.png` 的正面柴犬、望遠鏡、鞦韆架、野餐墊、花拱門、「100」、粽子、兔子燈、砂拉越州議會大廈、湖心亭、柳樹荷花 | 家裡和回憶頁 | 用 [PixelLab](https://www.pixellab.ai/) 依文字描述生成 | 鞦韆架、野餐墊、花拱門接長；柳樹修邊、加湖水 |
 | `home.png` 的家具、地板、壁紙 | 家裡的室內 | [Cosy Cabin Tileset](https://marie-pepo.itch.io/cosy-cabin)，Marie Pepo（可免費使用和修改，需標示作者，不可轉賣） | 改色、裁切、重新組合 |
 | `home.png` 的房子 | 房子外觀 | [Pixel art house](https://ipixl.itch.io/pixel-art-house)，iPixl，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | 改色 |
 | `props.png` 的草地、步道、池塘、柵欄、信箱、花、灌木、石頭、營火、綠樹、楓樹、房子 | 院子和回憶頁 | [Serene Village – revamped](https://limezu.itch.io/serenevillagerevamped)，LimeZu，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | 改色、裁切、放大、重新組合 |
@@ -19,7 +20,7 @@
 | `props.png` 的浴缸 | 家裡 | [Pixel Interior – Bathroom](https://bitglow.itch.io/pixelinterior-bathroom)，Bitglow（同上） | 改色、裁切；泡泡和小鴨由 `home.js` 畫 |
 | `props.png` 的向日葵 | 回憶頁 | [Farming Crops 16x16](https://opengameart.org/node/87885)，josehzz，CC0 | 放大、改色 |
 | `props.png` 的咖啡廳、咖啡桌 | 回憶頁 | 用上面 Serene Village 的房子和 Cosy Cabin 的餐桌改的 | 屋頂改棕色，加遮雨棚、招牌和杯子 |
-| `props.png` 的狗屋 | 家裡 | [Top-Down Pet Props](https://revouger.itch.io/pet-props)，Revouger（頁面標示可完全免費使用） | 裁切、改色 |
+| `props.png` 的狗屋 | 家裡 | [Top-Down Pet Props](https://revouger.itch.io/pet-props)，Revouger（頁面標示可完全免費使用） | 裁切、改色、縮小 |
 | `props.png` 的金桔樹、竹子、鞭炮、小羊燈籠 | 家裡 | [Lunar New Year Pixel Asset Pack](https://zy-lovechinaculture.itch.io/lunar-new-year)，ZY（可免費使用和修改，不可單獨轉放素材） | 縮小、改色，加竿子和許願紙條 |
 | `props.png` 的南瓜燈、鬼 | 家裡 | [Pixel Halloween Pack Lite](https://willosuna.itch.io/pixel-halloween-pack-lite)，Willosuna（同上） | 改色 |
 | `props.png` 的野餐籃 | 家裡 | [Pixel Picnic & Park Icons](https://reodesuxz.itch.io/free-pixel-picnic-park-icons-32x32)，reodesuxz（同上） | 縮小、改色 |

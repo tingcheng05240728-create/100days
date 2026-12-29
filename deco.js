@@ -5,7 +5,7 @@ const DECO = {
   chat:    { sky: ['chat'], ground: 'flower@.04 flower@.2 tree@.32 flower@.47 flower@.63 tree@.8 flower@.95' },
   party:   { sky: ['bunting', 'balloons'], ground: 'gift@.04 gift2@.3 cake@.44 gift@.6 gift2@.78 gift@.96' },
   bday:    { sky: ['bunting', 'balloons', 'confetti'], ground: 'gift@.04 flower@.3 gift2@.36 gift@.88 gift2@.96' },
-  taiwan:  { sky: [], ground: 'turbine@.05 pavilion@.18 flower@.29 turbine@.56 tree@.67 tree@.76 turbine@.88 flower@.95' },
+  taiwan:  { sky: [], ground: 'turbine@.05 pavilion@.18 flower@.29 turbine@.54 willow@.65 tree@.78 turbine@.88 flower@.95' },
   flying:  { sky: ['clouds'], ground: 'wave@.06 wave@.2 wave@.34 wave@.48 wave@.62 wave@.78 wave@.93' },
   malaysia:{ sky: ['hearts'], ground: 'palm@.03 dun@.17 flower@.27 cafe@.59 cat@.77 palm@.88 flower@.95' },
   sunny:   { sky: ['rainbow'], ground: 'hydrangea@.04 sunflower@.1 tree@.24 hydrangea@.36 sunflower@.66 tree@.8 hydrangea@.95' },
@@ -62,15 +62,8 @@ const Deco = (() => {
     table(c, x, g, t) { const f = Math.floor(t * 3) % 4; Props.stand(c, 'table', x, g, 1); Props.put(c, 'cup' + f, x - 10, g - 28); Props.put(c, 'cup' + (f + 2) % 4, x + 2, g - 26); },
     // 咖啡廳：小木屋換棕色屋頂，加遮雨棚和咖啡招牌；招牌上的杯子會冒煙
     cafe(c, x, g, t) { Props.stand(c, 'cafe', x, g, 2); const k = Math.floor(t * 2) % 2; R(c, '#c9a58c', x - 2 + k, g - 49, 1, 1); R(c, '#c9a58c', x + 1 - k, g - 49, 1, 1); },
-    // 台中公園湖心亭
-    pavilion(c, x, g) {
-      R(c, '#5f97c4', x - 15, g - 2, 31, 3); R(c, 'rgba(255,255,255,.6)', x - 12, g - 1, 5, 1); R(c, 'rgba(255,255,255,.6)', x + 6, g, 6, 1);
-      for (const d of [-6, 6]) {
-        R(c, '#fff6e6', x + d - 5, g - 4, 11, 2); for (const p of [-5, -1, 1, 5]) R(c, '#f1dcc0', x + d + p, g - 11, 1, 7); R(c, '#7a4a38', x + d - 4, g - 6, 9, 1);
-        for (let j = 0; j < 5; j++) R(c, j === 4 ? '#8f3d38' : '#c8604a', x + d - 2 - j, g - 16 + j, 5 + j * 2, 1);
-        R(c, '#f1dcc0', x + d - 2, g - 18, 5, 2); for (let j = 0; j < 4; j++) R(c, j === 3 ? '#8f3d38' : '#d97358', x + d - j, g - 22 + j, 1 + j * 2, 1); R(c, '#ffd76a', x + d, g - 24, 1, 2);
-      }
-    },
+    // 台中公園的湖心亭，還有湖邊的柳樹和荷花
+    pavilion: stand('pavilion', 2), willow: stand('willow', 2),
     // 高美濕地的風車
     turbine(c, x, g, t) {
       R(c, '#eef2f6', x, g - 30, 2, 30); R(c, '#c5d0da', x + 1, g - 30, 1, 30);
@@ -78,12 +71,7 @@ const Deco = (() => {
       R(c, '#9fb0bf', x, g - 32, 2, 2);
     },
     // 古晉的砂拉越州議會大廈：金色傘形屋頂
-    dun(c, x, g) {
-      R(c, '#fff0d2', x - 13, g - 5, 27, 5); R(c, '#e6cfa4', x - 13, g - 5, 27, 1); for (let i = -11; i < 13; i += 4) R(c, '#b98a4a', x + i, g - 3, 2, 3);
-      R(c, '#fff6e6', x - 9, g - 11, 19, 6); for (let i = -7; i < 9; i += 3) R(c, '#ffe39a', x + i, g - 10, 1, 4);
-      for (let j = 0; j < 13; j++) { const w = Math.round(11 * (j / 12) ** 1.35); R(c, j % 4 === 3 ? '#c98a2c' : '#f0b941', x - w, g - 24 + j, w * 2 + 1, 1); }
-      R(c, '#fff0b8', x - 1, g - 21, 1, 4); R(c, '#c98a2c', x, g - 30, 1, 6); R(c, '#ffe39a', x, g - 31, 1, 1);
-    },
+    dun: stand('hall', 1),
     // 貓城古晉的招財貓雕像，會揮手
     cat(c, x, g, t) { Props.stand(c, Math.floor(t * 2.4) % 2 ? 'catA' : 'catB', x, g, 1); },
     wave(c, x, g, t) { const s = Math.round(Math.sin(t * 1.4) * 2); R(c, 'rgba(255,255,255,.75)', x - 7 + s, g - 1, 6, 1); R(c, 'rgba(255,255,255,.75)', x - 4 + s, g - 2, 3, 1); R(c, 'rgba(255,255,255,.5)', x + 4 - s, g + 2, 7, 1); },

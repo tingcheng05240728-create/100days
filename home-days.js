@@ -53,19 +53,18 @@ const HomeDate = (() => {
 
 /* 節日擺設的像素圖；R、oval、slab、art 是 home.js 的畫圖工具 */
 const HomeProps = (art, slab, oval, INK) => {
-  const rose = (R, x, y, q = '#d95f50') => { oval(R, INK, x, y, 3, 3); oval(R, q, x, y, 2, 2); R('#f7b6b0', x - 1, y - 1, 2, 1); };
   const lant = (R, x, y) => { R('#ffd58a', x - 2, y - 6, 5, 1); oval(R, INK, x, y, 6, 5); oval(R, '#d9403a', x, y, 5, 4); R('#f08a6a', x - 3, y - 2, 1, 5); R('#f08a6a', x + 3, y - 2, 1, 5); R('#ffd58a', x, y - 2, 1, 4); R('#ffd58a', x - 1, y, 3, 1); R('#ffd58a', x - 2, y + 6, 5, 1); R('#ffd58a', x, y + 7, 1, 4); };
   return {
     // put 是把 props.png 裡的素材貼上來
     vase: art(32, 34, (R, k) => { Props.put(k, 'tableO', 0, 18); Props.put(k, 'vaseA', 2, 8); Props.put(k, 'vaseB', 17, 5); }),
     gifts: art(30, 40, (R, k) => { Props.put(k, 'giftU', 12, 21); Props.put(k, 'bear', 6, 2); Props.put(k, 'giftR', 0, 23); }),
-    n100: art(26, 42, R => { slab(R, 2, 30, 22, 11, '#fffaf0', 0, '#e6d3b8'); const q = '#ffc94a', b = (x, w) => { R(INK, x, 8, w, 17); R(q, x + 1, 9, w - 2, 15); R('#fff0b8', x + 1, 9, 1, 8); }; b(0, 6); for (const x of [6, 16]) { b(x, 10); R(INK, x + 3, 12, 4, 9); R('#c4b1e4', x + 4, 13, 2, 7); } R('#d95f50', 11, 33, 2, 1); R('#d95f50', 14, 33, 2, 1); R('#d95f50', 11, 34, 5, 2); R('#d95f50', 12, 36, 3, 1); R('#d95f50', 13, 37, 1, 1); for (const x of [3, 11, 21]) R('#8a8496', x, 25, 1, 5); }),
+    n100: art(44, 31, (R, k) => Props.put(k, 'n100', 0, 0)),
     rosebig: art(26, 42, (R, k) => { Props.put(k, 'bouquetD', 2, 4); slab(R, 7, 25, 12, 16, '#fffaf0', 0, '#e6d3b8'); R('#ec7f6c', 8, 31, 10, 2); }),
     orange: art(29, 35, (R, k) => Props.put(k, 'orangeT', 0, 0)),
     goat: art(31, 46, (R, k) => { slab(R, 1, 1, 18, 3, '#b9794a'); slab(R, 1, 1, 4, 44, '#b9794a'); R(INK, 0, 43, 9, 3); Props.put(k, 'goatL', 5, 4); }),
-    zong: art(26, 42, R => { R(INK, 1, 3, 24, 3); R('#b9794a', 2, 4, 22, 1); R(INK, 2, 3, 3, 38); R('#b9794a', 3, 4, 1, 36); R(INK, 21, 3, 3, 38); R('#b9794a', 22, 4, 1, 36); for (const [x, y] of [[8, 13], [17, 13], [12, 24]]) { R('#fff0d0', x, 6, 1, y - 9); for (let i = 0; i < 9; i++) { R(INK, x - (i >> 1) - 1, y - 4 + i, (i >> 1) * 2 + 3, 1); R(i % 3 ? '#6a9a4a' : '#8cb862', x - (i >> 1), y - 4 + i, (i >> 1) * 2 + 1, 1); } R('#fff0d0', x - 3, y + 1, 7, 1); } }),
+    zong: art(40, 34, (R, k) => Props.put(k, 'zong', 0, 0)),
     bamboo: art(29, 37, (R, k) => { Props.put(k, 'bambooC', 0, 2); for (const [x, y, q] of [[4, 11, '#ec7f6c'], [22, 9, '#8fb4ff'], [9, 19, '#ffd58a'], [20, 20, '#f7b6b0'], [14, 12, '#c4b1e4']]) { R(INK, x - 1, y, 5, 8); R(q, x, y + 1, 3, 6); } }),
-    rabbit: art(26, 42, R => { slab(R, 2, 28, 22, 13, '#b9794a', '#d99a62', '#8f5636'); for (const x of [6, 14]) { slab(R, x, 24, 7, 5, '#e8b45a', '#ffd98a'); } oval(R, INK, 13, 16, 8, 7); oval(R, '#fff6e6', 13, 16, 7, 6); for (const x of [8, 14]) { R(INK, x, 1, 5, 11); R('#fff6e6', x + 1, 2, 3, 10); R('#f7b6b0', x + 2, 4, 1, 6); } R(INK, 10, 14, 2, 2); R(INK, 15, 14, 2, 2); R('#ec7f6c', 13, 17, 1, 1); R('#f7b6b0', 8, 17, 2, 1); R('#f7b6b0', 17, 17, 2, 1); }),
+    rabbit: art(29, 43, (R, k) => Props.put(k, 'rabbit', 0, 0)),   // 肚子晚上會發光
     pumpkins: art(30, 41, (R, k) => { Props.put(k, 'jackB', 0, 14); Props.put(k, 'jackS', 5, 4); }),
     giftS: art(18, 17, (R, k) => Props.put(k, 'giftR', 0, 0)),
     rose: art(16, 29, (R, k) => { Props.put(k, 'roseD', 2, 0); slab(R, 4, 19, 8, 10, '#d9805c', '#f0a585', '#b8603f'); }),
@@ -74,7 +73,7 @@ const HomeProps = (art, slab, oval, INK) => {
     snowman: art(26, 36, R => { oval(R, '#8fa3bd', 13, 26, 10, 9); oval(R, '#ffffff', 13, 26, 9, 8); oval(R, '#8fa3bd', 13, 12, 7, 7); oval(R, '#ffffff', 13, 12, 6, 6); oval(R, '#dbe6f4', 15, 28, 6, 5); R(INK, 7, 4, 13, 2); R('#3a3444', 9, 0, 9, 5); R('#d95f50', 9, 3, 9, 1); R(INK, 10, 11, 2, 2); R(INK, 15, 11, 2, 2); R('#f39a3a', 12, 13, 4, 1); R('#d95f50', 7, 17, 13, 3); R('#d95f50', 17, 19, 3, 6); R(INK, 13, 24, 1, 1); R(INK, 13, 28, 1, 1); R('#8f5636', 0, 20, 5, 1); R('#8f5636', 21, 20, 5, 1); }),
     ghost: art(26, 26, (R, k) => Props.put(k, 'ghostG', 0, 0)),
     cracker: art(31, 47, (R, k) => { slab(R, 21, 0, 10, 3, '#b9794a'); slab(R, 27, 0, 4, 46, '#b9794a'); R(INK, 23, 44, 8, 3); Props.put(k, 'crackC', 0, 2); }),
-    arch: art(52, 54, R => { for (let a = 0; a <= 60; a++) { const t = a / 60 * Math.PI, x = Math.round(26 - Math.cos(t) * 21), y = Math.round(25 - Math.sin(t) * 20); R(INK, x - 2, y - 2, 5, 5); R('#7fb25a', x - 1, y - 1, 3, 3); } for (const x of [3, 45]) { R(INK, x, 25, 5, 29); R('#7fb25a', x + 1, 25, 3, 28); } for (let i = 0; i < 24; i++) { const t = i / 14 * Math.PI, side = i > 14, x = side ? (i % 2 ? 5 : 47) : Math.round(26 - Math.cos(t) * 21), y = side ? 26 + (i - 15) * 3 : Math.round(25 - Math.sin(t) * 20); rose(R, x, y, ['#ec7f6c', '#fff6e6', '#ee9fb4', '#ffd58a'][i % 4]); } }),
+    arch: art(43, 54, (R, k) => Props.put(k, 'arch', 0, 0)),
     /* 牆上掛的東西，每一間都掛一排 */
     hang(R, kind, T) {
       const spots = [70, 96, 122, 150, 176, 228, 270, 308, 334, 378, 408, 448];

@@ -17,7 +17,7 @@ const Sprites = (() => {
     S.plane.getContext('2d').drawImage(img, 0, 0);
     ready++;
   };
-  img.src = 'plane.png?v=39';
+  img.src = 'plane.png?v=52';
   const smile = (c, dx, dy) => { const R = (q, x, y, w, h) => { c.fillStyle = q; c.fillRect(x + dx, y + dy, w, h); }; R('#e29934', 43, 32, 4, 5); for (const [x, y] of [[43, 35], [44, 34], [45, 34], [46, 35]]) R('#33182a', x, y, 1, 1); R('#f0907c', 41, 37, 3, 1); };   // 柴犬瞇眼笑
   const sheet = new Image();
   sheet.onload = () => {
