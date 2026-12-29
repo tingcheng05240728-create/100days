@@ -27,7 +27,7 @@ const People = (() => {
     sing: [{ top: '#7a44b4', low: '#2c2440', shoe: '#1d1730', on: [['tux', '#ffffff', '#f7dc6a', '#251b3a']], pat: 'glitter' }, { top: '#c9a4f2', low: '#8f5fd6', shoe: '#ffffff', in: '#fffaff', skirt: 39, flare: 2, tier: '#f7dc6a', bare: true, sock: '#5a3f94', on: [['bows', '#f7c23f'], ['sash', '#f7c23f']] }],
     travel: [{ top: '#3aa796', low: '#c8ab80', shoe: '#7a5338', in: '#f4ecd4', short: true, shorts: true, on: [['pack', '#c9703f'], ['brim', '#b79568', '#7d5c3c']] }, { top: '#fffaf0', low: '#a9694a', shoe: '#f4f0ea', in: '#a9694a', short: true, shorts: true, sock: '#fffaf0', on: [['bib', '#a9694a'], ['band', '#e07a4a']] }],
     sea: [{ top: '#4fb3e0', low: '#fff3d8', shoe: '#c98a52', in: '#ffffff', short: true, shorts: true, open: true, pat: 'floral' }, { top: '#6fbfe8', low: '#6fbfe8', shoe: '#e9b27a', in: '#6fbfe8', skirt: 38, flare: 2, bare: true, pat: 'dots', on: [['trim', '#ffffff'], ['brim', '#f3e0b0', '#e06a58']] }],
-    home: [{ top: '#9aa6b8', low: '#59607a', shoe: '#f0d9b8', on: [['tee', '#c3ccd8'], ['stripe', '#e8ecf2']] }, { top: '#cdbcf0', low: '#8f95b4', shoe: '#f7b6b0', in: '#cdbcf0', shorts: true, on: [['long'], ['badge', '#fff3df'], ['bun', '#f7b6b0']] }],
+    home: [{ top: '#9aa6b8', low: '#59607a', shoe: '#f0d9b8', on: [['tee', '#c3ccd8'], ['stripe', '#e8ecf2']] }, { top: '#cdbcf0', low: '#8f95b4', shoe: '#f7b6b0', in: '#cdbcf0', shorts: true, on: [['long'], ['bun', '#f7b6b0']] }],
     forest: [{ top: '#f4ead2', low: '#7f5a3a', shoe: '#4f3426', pat: 'check', on: [['overall', '#f2c24a']] }, { top: '#fff6e6', low: '#6f8f4a', shoe: '#6b4230', in: '#6f8f4a', skirt: 40, on: [['trim', '#fff6e6'], ['cape', '#d23a3f']] }],
     rain: [{ top: '#f3b92e', low: '#4a5674', shoe: '#3f6fae', in: '#fff0b0', coat: 41, on: [['coat'], ['brim', '#f3b92e', '#d9942a']] }, { top: '#f7c84a', low: '#f7c84a', shoe: '#e2465a', in: '#f7c84a', skirt: 39, on: [['buttons', '#ffffff']] }],
     apart: [{ top: '#3f62ac', low: '#c0a071', shoe: '#4a3a3a', on: [['collar', '#ffffff'], ['phones', '#ec7f6c']] }, { top: '#ffffff', low: '#3b558f', shoe: '#5a3a30', in: '#ffffff', skirt: 38, sock: '#2c3350', on: [['sailor', '#3b558f', '#e2465a'], ['phones', '#ec7f6c']] }],
@@ -136,20 +136,28 @@ const People = (() => {
           for (let x = a; x <= b; x++) { const c = cls(x, y); if (!c || c === 'h' || c === 'k' || c === 's' && dir === 'd') put(x, y, tone(top, x > b - 3 ? -1 : dir === 'u' && (x === a + 4 || x === b - 4) && y > t + 25 ? -.8 : 0), 't'); }
         };
         for (let y = 34; y < 48; y++) for (let x = 0; x < W; x++) if (cls(x, y) === 'h') put(x, y, INK, 'k');
+        // 上衣：站著時兩手在前面交握，走路時一手往外擺、一手彎在前面
+        const TOP = dir === 'u' ? ['....obbbbbbbo....', '..ooabbbbbbbcoo..', '.oabbbbbbbbbbbco.', '.oabdbbbbbbbdbco.', 'oabbdbbbbbbbdbbco', 'oabbdbbbbbbbdbbco', 'oabcdbbbbbbbdbcco', '.oocdbbbdbbbdcoo.', '.occbbbbdbbbbcco.']
+          : n ? ['....oabbccbbco....', '..ooabbbbbbbbcoo..', '.oaabbhbbhbbbbcco.', 'oaabdbhhhhbbdbbco.', 'oabbdbbhhbbbdbbcco', 'oabdbbbbbbbdbbbcco', 'ossobbbbbbdbbbcco.', '.oo.obbbbsscccoo..', '..occbbbssbbbcco..']
+          : ['....oabbccbbco....', '..ooabbbbbbbbcoo..', '.oaabbhbbhbbbbcco.', '.oabbbhhhhbbbbbco.', 'oaabdbbhhbbbbdbcco', 'oaabbdbbbbbbdbbcco', 'oabbbbddssddbbbcco', '.occbbbbssbbbbcco.', '..oocccbbbbcccoo..'];
+        const body = (y0, a, b) => {
+          const x0 = 15, turn = dir === 'd' && n > 3;
+          TOP.forEach((row, j) => { cut(y0 + j, W, -1); [...row].forEach((c, i) => { const p = { o: INK, a: tone(top, turn ? -1 : 1), b: top, c: tone(top, turn ? 1 : -1), d: tone(top, -2), s: SKIN, h: hex('#fff3df') }[c]; if (p) put(x0 + (turn ? row.length - 1 - i : i), y0 + j, p, c === 'o' ? 'k' : c === 's' ? 's' : 't'); }); });
+          for (let x = a; x < b; x++) if (cls(x, y0 + 9) !== 'p') put(x, y0 + 9, tone(top, x > b - 3 ? -1 : 0), 't');
+          for (const y of [y0 + 9, y0 + 10]) line(y, a, b);
+        };
         if (dir === 'd') {
           for (const y of [13, 14, 15]) line(y, 14, 33);
           [[14, 33], [14, 33], [14, 33], [14, 33], [14, 33], [15, 32], [16, 31], [18, 29], [19, 28], [21, 26]].forEach(([a, b], j) => line(16 + j, a, b));
           for (const y of [19, 20]) for (const x of [15, 16, 31, 32]) put(x, y, x === 16 || x === 31 ? NECK : SKIN, 's');
           for (let x = 22; x < 26; x++) put(x, 25, NECK, 's');
-          [[17, 30], [15, 32], [14, 33], [13, 34], [13, 34], [13, 34]].forEach(([a, b], j) => { cut(26 + j, a, b); cover(26 + j, a, b); line(26 + j, a, b); });
-          for (let y = 32; y < 34; y++) for (let x = 0; x < W; x++) if (cls(x, y) === 'h') put(x, y, INK, 'k');
+          body(26, 16, 31);
+          for (const [x, y] of [[17, 22], [17, 23], [18, 24], [30, 22], [30, 23], [29, 24]]) put(x, y, y < 24 ? HAIR : INK, 'h');   // 臉旁兩撮碎髮
         } else if (dir === 'u') {
           [[13, 33], [13, 33], [12, 34], [12, 34], [12, 34], [14, 32], [15, 31], [17, 29], [19, 27], [20, 26]].forEach(([a, b], j) => { const y = 14 + j; for (let x = a; x <= b; x++) put(x, y, tone(HAIR, (x - 23) % 4 === 0 ? -.8 : 0), 'h'); line(y, a, b); });
           for (const y of [16, 17, 18]) for (const x of [13, 33]) put(x, y, y > 17 ? NECK : SKIN, 's');
           for (const y of [22, 23]) for (let x = 21; x < 26; x++) put(x, y, y > 22 ? NECK : SKIN, 's');
-          [[18, 28], [16, 30], [14, 32], [13, 33], [12, 34], [12, 34], [12, 34]].forEach(([a, b], j) => { cut(24 + j, a, b); cover(24 + j, a, b); line(24 + j, a, b); });
-          for (let y = 31; y < 33; y++) { let a = 0, b = W - 1; while (!has(a, y)) a++; while (!has(b, y)) b--; cover(y, a + 1, b - 1); }
-          for (let x = 20; x < 27; x++) put(x, 24, tone(top, -1), 't');
+          body(24, 15, 31);
         } else {
           [13, 13, 14, 14, 15, 16, 17, 18, 20].forEach((a, j) => { const y = 14 + j; cut(y, a, W); put(a, y, INK, 'k'); });
           for (let y = 20; y < 23; y++) for (let x = 18 + (y > 21 ? 3 : y - 20); x < 24; x++) if (cls(x, y) === 'k') put(x, y, HAIR, 'h');
