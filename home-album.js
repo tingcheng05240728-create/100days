@@ -55,7 +55,7 @@ const Album = (() => {
   }
   // 疊好第 i 張紙：上面是第 i 頁，底下是第 i+1 頁
   function stack(i) {
-    k = i; const more = i + 1 < pages, R = wide ? 'R' : 'all', use = (q, c) => { q.className = `pg ${q.classList[1]} ${c}`; q.inert = c !== 'top' && c !== 'left'; q.style.clipPath = ''; return q; };
+    k = i; const more = i + 1 < pages, R = wide ? 'R' : 'all', use = (q, c) => { q.className = `pg ${q.classList[1]} ${c}`; q.inert = c !== 'top' && c !== 'left'; q.style.clipPath = q.style.translate = ''; return q; }; leaf.classList.remove('pan');
     top = use(sheet(i, R), 'top'); flap.replaceChildren(...(more && wide ? [use(sheet(i + 1, 'L'), 'back')] : []), sheen);
     leaf.replaceChildren(...[wide && use(sheet(i, 'L'), 'left'), more && use(sheet(i + 1, R), 'under'), shade, top, cast, flap].filter(Boolean));
   }
@@ -101,13 +101,22 @@ const Album = (() => {
   function chat() { const own = pics(page).map(q => ALBUM_TALK[q.n]).filter(Boolean); script = own.length ? [...own[Math.floor(Math.random() * own.length)]] : [...any()]; line(); }
   const gone = ms => glide(1, 0, ms, 0, out, () => { land(k + 1); p = l = 0; draw(); curl(); });   // 翻過去
   const back = ms => glide(...rest(), ms, 0, out, () => { land(k); draw(); });                     // 翻回來
+  /* 手機往回看：不翻紙，畫面平移到左邊那一頁。q 是移了多少（0 還在這頁、1 到左邊那頁） */
+  let q = 0;
+  function slide(v) { q = v; top.style.translate = `${(v - 1) * 100}% 0`; leaf.querySelector(".under").style.translate = `${v * 100}% 0`; }
+  function pan() { cancelAnimationFrame(raf); stack(page - 1); p = l = 0; draw(); leaf.classList.add("pan"); next.classList.add("busy"); slide(0); }
+  function panTo(to, ms) {
+    cancelAnimationFrame(raf); const q0 = q, t0 = performance.now(); end = { p: 0, l: 0, done: () => { land(to ? k : k + 1); draw(); curl(); } };
+    const step = now => { const u = lim((now - t0) / ms, 0, 1); slide(q0 + (to - q0) * out(u)); if (u < 1) raf = requestAnimationFrame(step); else finish(); }; raf = requestAnimationFrame(step);
+  }
   function turn(d) {
     finish(); if (drag?.on) return; const to = page + d; if (to < 0 || to >= pages) return; Music.blip(d > 0 ? 'E5' : 'C5', .08);
     if (calm.matches) { land(to); [p, l] = rest(); draw(); return; }
+    if (d < 0 && !wide) { pan(); panTo(1, 480); return; }
     const lift = leaf.clientHeight * .2;
     if (d > 0) glide(1, 0, 720, lift, soft, () => { land(k + 1); p = l = 0; draw(); curl(); }); else { stack(to); p = 1; l = 0; draw(); glide(...rest(), 720, lift, soft, () => { land(k); draw(); }); }
   }
-  $('#albumPrev').onclick = () => turn(-1); next.onclick = e => { if (!swiped || !e.detail) turn(1); swiped = false; }; $('#albumClose').onclick = () => dlg.close();
+  $('#albumPrev').onclick = e => { if (!swiped || !e.detail) turn(-1); swiped = false; }; next.onclick = e => { if (!swiped || !e.detail) turn(1); swiped = false; }; $('#albumClose').onclick = () => dlg.close();
   next.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { hover = true; if (!end && !drag) curl(200); } });
   next.addEventListener('pointerleave', () => { if (hover) { hover = false; if (!end && !drag) curl(200); } });
   dlg.addEventListener('keydown', e => { if (!cover.hidden) return; if (e.key === 'ArrowRight') turn(1); else if (e.key === 'ArrowLeft') turn(-1); });
@@ -115,10 +124,10 @@ const Album = (() => {
   /* 用手指翻：紙跟著手指走，放開時看翻了多少、滑多快，決定翻過去還是彈回來 */
   let drag = null, swiped = false;
   function follow() {
-    if (!drag?.on) return; p += (drag.p - p) * .4; l += (drag.l - l) * .4; draw(); raf = requestAnimationFrame(follow);
+    if (!drag?.on) return; if (drag.pan) { slide(q + (drag.q - q) * .5); raf = requestAnimationFrame(follow); return; } p += (drag.p - p) * .4; l += (drag.l - l) * .4; draw(); raf = requestAnimationFrame(follow);
   }
   book.addEventListener('pointerdown', e => {
-    swiped = false; if (!e.isPrimary || e.button || drag || !cover.hidden || e.target.closest('#albumClose, #albumWho')) return;
+    swiped = false; if (!e.isPrimary || e.button || drag || !cover.hidden || e.target.closest('#albumClose')) return;
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, at: e.clientX, t: e.timeStamp, v: 0, on: false };
   });
   addEventListener('pointermove', e => {
@@ -127,14 +136,16 @@ const Album = (() => {
       if (Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(dy)) return;
       finish(); const d = dx < 0 ? 1 : -1; swiped = true; if (page + d < 0 || page + d >= pages || calm.matches) { if (calm.matches) turn(d); drag = null; return; }
       cancelAnimationFrame(raf); drag.on = true; drag.d = d; drag.w = wide ? w * 1.5 : d > 0 ? Math.max(drag.x - leaf.getBoundingClientRect().left, w * .6) : w * .85;
-      if (d < 0) { stack(page - 1); p = 1; l = 0; } raf = requestAnimationFrame(follow);
+      if (d < 0 && !wide) { drag.pan = true; drag.q = 0; pan(); } else if (d < 0) { stack(page - 1); p = 1; l = 0; } raf = requestAnimationFrame(follow);
     }
     const dt = e.timeStamp - drag.t; if (dt > 0) { drag.v = drag.v * .5 + (e.clientX - drag.at) / dt * .5; drag.at = e.clientX; drag.t = e.timeStamp; }
+    if (drag.pan) { drag.q = lim(dx / w, 0, 1); return; }   // 畫面跟著手指走
     const [r] = rest(), q = lim(drag.d > 0 ? r - dx / drag.w : 1 - dx / drag.w, .01, 1); drag.p = q; drag.l = Math.max(0, Math.sin(Math.PI * q) * h * .16 + 24 * (1 - q) - dy * .35);
   });
   function drop(e, cancel) {
     if (!drag || e.pointerId !== drag.id) return; const g = drag; drag = null; if (!g.on) return; cancelAnimationFrame(raf);
-    const v = cancel || e.timeStamp - g.t > 90 ? 0 : g.v, go = cancel ? g.d < 0 : Math.abs(v) > .35 ? v < 0 : g.d > 0 ? p > .3 : p > .7, ms = 240 + 260 * (go ? 1 - p : p);
+    if (g.pan) { const v = e.timeStamp - g.t > 90 ? 0 : g.v, to = !cancel && (Math.abs(v) > .2 ? v > 0 : g.q > .18) ? 1 : 0; if (to) Music.blip('C5', .08); panTo(to, 180 + 260 * Math.abs(to - q)); return; }
+    const v = cancel || e.timeStamp - g.t > 90 ? 0 : g.v, go = cancel ? g.d < 0 : Math.abs(v) > (g.d > 0 ? .35 : .2) ? v < 0 : g.d > 0 ? p > .3 : p > .82, ms = 240 + 260 * (go ? 1 - p : p);
     if (go === g.d > 0) Music.blip(go ? 'E5' : 'C5', .08);
     if (go) gone(ms); else back(ms);
   }
@@ -142,7 +153,7 @@ const Album = (() => {
   leaf.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || swiped || end) { swiped = false; return; } openPhoto(+b.dataset.n, b.firstChild.alt); });
   addEventListener('resize', () => { if (!dlg.open) return; finish(); cancelAnimationFrame(raf); drag = null; lay(); });
   function lay() { if (wide !== wideQ.matches) { wide = wideQ.matches; cache.clear(); } land(page); [p, l] = rest(); draw(); }   // 照現在的畫面大小重新排
-  $('#albumWho').onclick = () => { script = script.length ? script : [...any()]; line(); Music.blip('G5', .06); };   // 點人物：說下一句
+  $('#albumWho').onclick = () => { if (swiped) { swiped = false; return; } script = script.length ? script : [...any()]; line(); Music.blip('G5', .06); };   // 點人物：說下一句
   dlg.addEventListener('close', () => { clearInterval(timer); clearInterval(idle); clearTimeout(lid); cancelAnimationFrame(raf); end = drag = null; hover = false; leaf.replaceChildren(); flap.replaceChildren(); cache.clear(); });   // 關上就把照片放掉
   // 先看到封面，一下子就自己翻開；點一下馬上開
   const cover = $('#albumCover'); let lid = 0; $('#albumSince').textContent = `${START_DATE.join('.')} 開始`;
