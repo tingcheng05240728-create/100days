@@ -285,8 +285,8 @@ const Closet = (() => {
     const c = view.getContext('2d'), t = performance.now() / 1000; c.setTransform(4, 0, 0, 4, 0, 0); c.clearRect(0, 0, 60, 50);
     c.fillStyle = '#e9d2ae'; c.fillRect(0, 44, 60, 6); Pixel.party(c, 30, 45, { alone: true, walking: true, t: t * .8, by: wearing() });
   }
-  function open(nowWear) {
-    page = SUITS[nowWear] ? nowWear : 'daily'; fresh = 0; badge(); build(); dlg.showModal(); grid.scrollTop = 0; draw(); clearInterval(timer); timer = setInterval(draw, 60);
+  function open(nowWear, w = who) {   // w：先換誰的衣服
+    who = w; page = SUITS[nowWear] ? nowWear : 'daily'; fresh = 0; badge(); build(); dlg.showModal(); grid.scrollTop = 0; draw(); clearInterval(timer); timer = setInterval(draw, 60);
   }
   dlg.addEventListener('close', () => clearInterval(timer));
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });

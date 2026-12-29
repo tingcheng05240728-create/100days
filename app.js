@@ -18,6 +18,41 @@ function photo(n, alt, i = 0) {
   b.append(img); return b;
 }
 
+/* ───────── 我們交給彼此的話：兩封信，點了才打開 ───────── */
+const Words = (() => {
+  const dlg = $('#words'), pick = $('#wordsPick'), read = $('#wordsRead'), W = id => WORDS.find(w => w.id === id);
+  let t = 0, now = null, last = null, box = false;   // box：從家裡的信箱打開，收起來會回到信箱
+  function env(w) {
+    const b = el('button', `env ${w.id}`); b.type = 'button'; b.setAttribute('aria-label', `打開「${w.name}」`);
+    b.innerHTML = `<span class="back"></span><span class="card"><i class="heart"></i>${w.name}</span><span class="front"></span><span class="flap"></span><span class="to">給 ${w.to}</span><span class="seal"><i class="heart"></i></span>`; return b;
+  }
+  function pair(go) {
+    const p = el('div', 'pair');
+    for (const w of WORDS) { const d = el('div', 'envbox'), b = env(w); b.onclick = () => go(w.id); d.append(b, el('p', 'name', w.name), el('p', 'date', w.when)); p.append(d); }
+    return p;
+  }
+  function show(id) {
+    const w = W(now = last = id), b = env(w), inner = read.querySelector('.sheet > div'); clearTimeout(t); b.disabled = true;
+    pick.hidden = true; read.hidden = false; read.className = w.id; read.querySelector('.envbox').replaceChildren(b);
+    inner.replaceChildren(el('p', 'when', w.when), el('h2', '', w.name), ...w.text.map(x => el('p', '', x)));
+    $('#wordsOther').textContent = `看「${WORDS.find(x => x !== w).name}」`; $('#wordsRoll').scrollTop = 0;
+    void read.offsetWidth; read.classList.add('open'); Music.chime();
+    t = setTimeout(() => { read.classList.add('opened'); }, calm ? 0 : 2300);
+  }
+  function shelf() { clearTimeout(t); now = null; read.hidden = true; pick.hidden = false; }
+  function open(id) {
+    box = !id; last = null; if (box) { pick.querySelector('.pair').replaceWith(pair(show)); shelf(); }
+    dlg.showModal(); if (id) show(id);
+  }
+  $('#wordsX').onclick = () => box ? shelf() : dlg.close();
+  $('#wordsOther').onclick = () => { show(WORDS.find(w => w.id !== now).id); $('#wordsX').focus({ preventScroll: true }); };
+  $('#wordsWrite').hidden = !MAIL_ENDPOINT; $('#wordsWrite').onclick = () => { last = null; openMail(); dlg.close(); };
+  pick.querySelector('[data-close]').onclick = () => dlg.close();
+  dlg.addEventListener('keydown', e => e.stopPropagation());
+  dlg.addEventListener('close', () => clearTimeout(t));
+  return { open, pair, get on() { return dlg.open; }, get last() { return last; } };
+})();
+
 let reelPics = [];   // 底片四條，各 18 張照片的編號
 const scenes = CHAPTERS.map((c, k) => {
   const s = el('section', `scene ${c.type || ''}${c.cake ? 'cakey' : c.flight ? 'flighty' : ''}${HATS.includes(c.wear) ? ' hatty' : ''}${c.wear === 'xmas' ? ' santa' : ''}`);
@@ -39,6 +74,9 @@ const scenes = CHAPTERS.map((c, k) => {
     const sheet = el('div', 'sheet'), inner = el('div');
     inner.append(el('h2', '', c.title), ...LETTER.map(t => el('p', '', t)));
     sheet.append(inner); s.append(sheet);
+  } else if (c.type === 'words') {
+    const note = el('div', 'note'); note.append(el('p', 'when', c.when), el('h2', '', c.title));
+    s.append(note, Words.pair(id => Words.open(id)), el('p', 'hint', '點一下信封，打開來看'));
   } else if (c.type === 'film') {
     const head = el('div', 'note'); head.append(el('p', 'when', c.when), el('h2', '', c.title));
     const reel = el('div', 'reel'), pool = [...new Set([...WALL_PICS.filter(n => n < 43 || n > 57), ...INTRO_PICS])].sort(() => Math.random() - .5);
@@ -114,7 +152,7 @@ function say(text, sec = 5.5) {
   bubble.firstElementChild.textContent = text; bubble.classList.add('show'); bubbleT = sec;
 }
 /* 對話框會碰到文字時先等一下（換頁滑動中、正在讀卡片），空出來才出現 */
-const TEXTS = scenes.map(s => [...s.querySelectorAll('.note, .sheet, .hint, .end p, .end .btns')]);
+const TEXTS = scenes.map(s => [...s.querySelectorAll('.note, .sheet, .hint, .pair, .end p, .end .btns')]);
 function bubbleBlocked() {
   if (tween) return true;
   const b = bubble.getBoundingClientRect();
@@ -216,7 +254,7 @@ let sticky = 0;
 function autoStep(dt) {
   if (!auto.on || tween || show) return;
   if (cur === LAST) { setAuto(false); return; }
-  if ($('#box').open) return;
+  if ($('#box').open || Words.on) return;
   const c = CHAPTERS[cur], total = dwell(c); auto.t += dt;
   if (c.type === 'letter' && auto.t > 2.2) openEnvelope(scenes[cur]);
   // 比螢幕長的章節（聖誕卡片）會慢慢往下捲
@@ -611,7 +649,19 @@ const toss = n => {
   im.style.cssText = `width:${w}px;height:${h}px;left:${best[0] - w / 2}px;top:${best[1] - h / 2}px;rotate:${deg.toFixed(1)}deg`;
   pile.append(im); if (pile.children.length > 46) pile.firstChild.remove();
 };
-const preload = Promise.all([...INTRO_PICS, 23, 29].map(n => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = introSrc(n); })));
+/* 重要日子：照片放大，輪流貼在天數的上面、下面（橫的畫面貼左邊、右邊），同一邊換新的 */
+const MARKS = { 1: ['在一起的第一天', 20], 32: ['一個月', 32], 62: ['兩個月', 63], 73: ['聖誕快樂', 72], 100: ['我們的第 100 天', 27] };
+let bigs = 0;
+function pin(n, text) {
+  const pile = $('#pile'), W = pile.clientWidth, H = pile.clientHeight, k = $('#counter').getBoundingClientRect(), first = bigs++ % 2 === 0, tall = k.top > 170;
+  const room = tall ? Math.min(k.top, H - k.bottom) - 34 : H - 90, w = clamp(Math.min(room / 1.12, tall ? W * .62 : k.left - 40), 110, 320), h = w * 1.12;
+  const x = tall ? W / 2 : first ? k.left / 2 : (W + k.right) / 2, y = tall ? first ? k.top - h / 2 - 6 : k.bottom + h / 2 + 8 : H / 2;
+  const f = el('div', 'big'), im = el('img'); im.src = src(n); im.alt = ''; f.dataset.t = text; f.append(im);   // 放得比較大，用原圖
+  f.style.cssText = `width:${w}px;height:${h}px;left:${x - w / 2}px;top:${y - h / 2}px;rotate:${first ? -2.5 : 2.5}deg`;
+  const old = pile.querySelectorAll('.big'); if (old.length > 1) setTimeout(() => old[0].remove(), 500);   // 新的貼上去之後才拿掉舊的
+  tossed.push([x, y]); pile.append(f);
+}
+const preload = Promise.all([...INTRO_PICS, 23, 29].map(n => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = Object.values(MARKS).some(m => m[1] === n) ? src(n) : introSrc(n); })));
 
 const setDay = (a, b, c = '') => { $('#dayDate').textContent = a; $('#dayNum').textContent = b; $('#dayNote').textContent = c; };
 
@@ -650,14 +700,14 @@ async function countUp(again) {
   }
   await Promise.race([preload, hold(6000)]); if (stop) return;
   box.classList.remove('words');
-  const marks = { 1: ['在一起的第一天', 20], 32: ['一個月', 32], 62: ['兩個月', 63], 73: ['聖誕快樂', 72], 100: ['我們的第 100 天', 27] };
+  bigs = 0;
   const pool = INTRO_PICS.filter(n => ![20, 32, 63, 72, 27].includes(n)); let k = 0;
   for (let d = 1; d <= 100 && !stop; d++) {
-    const m = marks[d];
+    const m = MARKS[d];
     if (calm && !m) continue;
     set(dayDate(d), `第 ${d} 天`, m?.[0]);
-    if (m) toss(m[1]); else if (d <= 4 || d % 3 === 0) { if (k < pool.length) toss(pool[k++]); }
-    await hold(d === 100 ? 2600 : d === 1 ? 1200 : m ? 950 : d <= 4 ? 700 : d <= 12 ? 230 : d >= 95 ? 130 + (d - 94) * 60 : 95);
+    if (m) { pin(m[1], m[0]); Music.chime(); } else if (d <= 4 || d % 3 === 0) { if (k < pool.length) toss(pool[k++]); }
+    await hold(d === 100 ? 2600 : d === 1 ? 1600 : m ? 1700 : d <= 4 ? 700 : d <= 12 ? 230 : d >= 95 ? 130 + (d - 94) * 60 : 95);
   }
 }
 async function begin(isAuto) {
