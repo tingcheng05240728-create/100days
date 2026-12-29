@@ -12,3 +12,8 @@
 | `props.png` 的椰子樹 | 回憶頁 | [Pixel Tree Pack](https://devkidd.itch.io/pixel-tree-asset-pack)，Devkidd（可免費使用，不可整包轉放） | 縮小、改色、重描外框 |
 | `props.png` 的聖誕樹、雪人、路燈、禮物 | 家裡和回憶頁 | [Christmas Village Asset Pack](https://murphysdad.itch.io/christmas-village-asset-pack)，MurphysDad，CC0 | 改色、放大、加燈 |
 | `props.png` 的木吉他 | 家裡 | [CC0 Music Icons](https://opengameart.org/content/cc0-music-icons)，AntumDeluge，CC0 | 紅色改成褐色 |
+| `props.png` 的蛋糕 | 生日頁的大蛋糕、路邊的小蛋糕 | [9+1 Pixel Cake Variants](https://pentixel.itch.io/cake-assets)，Pentixel（作者在留言區回覆可以隨意使用；頁面註明有 AI 輔助） | 五層蛋糕改成巧克力色、縮小，燭火由 `deco.js` 畫 |
+| `props.png` 的音響 | 回憶頁 | [Hifi System](https://opengameart.org/node/171902)，knekko，CC0 | 縮小、改色、加燈 |
+| `props.png` 的招財貓 | 回憶頁 | [Pixel Statue Pack](https://biruk-okami.itch.io/pixel-statue-pack-tiny-sculptures-for-cozy-2d-games)，Biruk Okami（可免費使用，不用標示作者） | 放大、改成白貓、加項圈和金幣、做揮手 |
+| `props.png` 的向日葵 | 回憶頁 | [Farming Crops 16x16](https://opengameart.org/node/87885)，josehzz，CC0 | 放大、改色 |
+| `props.png` 的咖啡廳、咖啡桌 | 回憶頁 | 用上面 Serene Village 的房子和 Cosy Cabin 的餐桌改的 | 屋頂改棕色，加遮雨棚、招牌和杯子 |

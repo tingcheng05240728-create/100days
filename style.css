@@ -208,7 +208,7 @@ h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 
 
 /* ── 大蛋糕 ── */
 .scene.cakey { padding-bottom: calc(var(--ground) + var(--people) + 84px); --u: min(42vw, 49svh); }
-#cake { position: fixed; z-index: 9; left: 52%; bottom: calc(var(--ground) - 6px); width: 264px; height: 232px; margin-left: -132px; pointer-events: none; opacity: 0; transform-origin: 50% 100%; transition: opacity .35s; }
+#cake { position: fixed; z-index: 9; left: 52%; bottom: calc(var(--ground) - 6px); width: 192px; height: 270px; margin-left: -96px; pointer-events: none; opacity: 0; transform-origin: 50% 100%; transition: opacity .35s; }
 #cake.drop { opacity: 1; animation: drop 1.9s both; }
 @keyframes drop {
   0% { transform: translateY(-115vh) rotate(-7deg); animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
@@ -459,7 +459,7 @@ h1 { font-family: var(--pixel); font-weight: 400; font-size: clamp(44px, 10vw, 1
   #sound:not(.open) #volume { display: none; }
   .scene.cakey { --u: min(74vw, 34svh); }
   :root { --hat: 86px; --santa: 98px; }
-  #cake { width: 165px; height: 145px; left: auto; right: 12px; margin: 0; }
+  #cake { width: 128px; height: 180px; left: auto; right: 12px; margin: 0; }
   body { font-size: 17px; line-height: 1.7; }
   .scene, .scene:nth-child(even) { flex-direction: column; gap: 22px; padding-top: 34px; }
   .note { padding: 16px 20px 18px; }
