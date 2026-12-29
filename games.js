@@ -124,7 +124,7 @@ const Games = (() => {
     shiba: {
       how: '摸摸牠的頭', done: () => '汪！最喜歡妳了',
       start() { g.stroke = 0; g.roll = 0; g.rub = 0; },
-      over(x, y) { return Math.abs(x - W / 2) < 62 && y > G - (g.roll >= 1 ? 170 : 124) && y < G + 8; },
+      over(x, y) { return Math.abs(x - W / 2) < 62 && y > G - 140 && y < G + 8; },
       pet(d) {
         if (g.won || (g.roll > 0 && g.roll < 1)) return;
         g.stroke = .45; g.beat = (g.beat || 0) + d;
@@ -138,17 +138,13 @@ const Games = (() => {
         if (g.roll > 0 && g.roll < 1) { g.roll = Math.min(1, g.roll + dt / .8); if (g.roll === 1) { hint('翻肚肚了！再摸摸肚子'); spark(W / 2, G - 90, 16); } }
       },
       draw() {
-        const x = W / 2, happy = g.stroke > 0 || g.won, r = g.roll, u = 4, f = Math.floor(g.t * (happy ? 9 : 3)) % 2;
+        const x = W / 2, happy = g.stroke > 0 || g.won, r = g.roll, u = 6, f = Math.floor(g.t * (happy ? 9 : 3)) % 2;
         c.fillStyle = 'rgba(40,24,40,.22)'; c.fillRect(x - 46, G, 92, 4);
         c.save(); c.translate(x, G + 2 - Math.round(Math.sin(clamp(r, 0, 1) * Math.PI) * 34) - (g.won ? Math.round(hop()) : 0));
         if (r > 0 && r < 1) { c.translate(0, -60); c.rotate(Math.floor(r * 4) * Math.PI / 2); c.translate(0, 60); }
         if (happy && !(r > 0 && r < 1)) c.scale(1 + Math.sin(g.t * 16) * .012, 1 - Math.abs(Math.sin(g.t * 8)) * .035);
         c.imageSmoothingEnabled = false;
-        if (r >= 1) { const b = belly(f); c.drawImage(b, -16.5 * u, -b.height * u, b.width * u, b.height * u); }
-        else {
-          c.drawImage(Sprites.shibas[f], -16.5 * u, -31 * u, 32 * u, 31 * u);
-          if (happy) smile(c, -16.5 * u, -31 * u, u);
-        }
+        c.drawImage(Sprites.shiba[r >= 1 ? 'belly' : happy || r > 0 ? 'happy' : 'idle'][f], -16 * u, -31 * u, 32 * u, 31 * u);
         c.restore();
       },
     },
@@ -162,31 +158,6 @@ const Games = (() => {
     if (bump) { R('#2b2838', -10, -4, 4, 4); R('#2b2838', 6, -4, 4, 4); R('#2b2838', -2, 2, 4, 4); }
     else { R('#2b2838', -10, -4, 4, 2); R('#2b2838', -8, -2, 4, 4); R('#2b2838', 6, -4, 4, 2); R('#2b2838', 4, -2, 4, 4); R('#2b2838', -4, 5, 8, 2); }
   }
-  /* 柴犬瞇眼笑：蓋掉眼睛，畫兩個 ^；臉頰紅紅的。單位是原圖的 1 格 */
-  function smile(k, x, y, u) {
-    const R = (q, a, b, w, h) => { k.fillStyle = q; k.fillRect(x + a * u, y + b * u, w * u, h * u); };
-    for (const s of [11, 19]) { R('#dc8238', s, 18, 3, 4); R('#2e1e22', s, 20, 1, 1); R('#2e1e22', s + 1, 19, 1, 1); R('#2e1e22', s + 2, 20, 1, 1); }
-    R('#f08a78', 10, 21, 2, 1); R('#f08a78', 21, 21, 2, 1);
-  }
-  /* 翻肚：頭用原圖，身體、肚子和四隻腳另外畫 */
-  const bellies = [];
-  function belly(f) {
-    if (bellies[f]) return bellies[f];
-    const b = Object.assign(document.createElement('canvas'), { width: 33, height: 42 }), k = b.getContext('2d'); k.imageSmoothingEnabled = false;
-    const O = (q, x, y, rx, ry) => { k.fillStyle = q; for (let j = -ry; j <= ry; j++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (j / (ry + .5)) ** 2))); k.fillRect(x - w, y + j, w * 2 + 1, 1); } };
-    const line = '#5e2f18', fur = '#dc8238', lit = '#f0a254', cream = '#fff3dc', tan = '#ffe2b8';
-    const tail = f ? 21 : 12; O(line, tail, 39, 4, 2); O(cream, tail, 39, 3, 1);
-    for (const [x, y] of [[7, 35], [25, 35]]) { O(line, x, y, 4, 4); O(lit, x, y, 3, 3); O(cream, x, y - 1, 2, 1); k.fillStyle = '#e08f80'; k.fillRect(x - 1, y - 1, 1, 1); k.fillRect(x + 1, y - 1, 1, 1); }
-    O(line, 16, 27, 11, 13); O(fur, 16, 27, 10, 12); O(tan, 16, 28, 8, 10); O(cream, 16, 28, 7, 9);
-    k.fillStyle = tan; k.fillRect(16, 33, 1, 2);
-    for (const [x, y] of [[8, 22], [24, 22]]) { O(line, x, y, 3, 4); O(lit, x, y, 2, 3); O(cream, x, y + 2, 1, 1); }
-    // 頭：原圖第 8–25 列，去掉兩邊的腿
-    k.drawImage(Sprites.shibas[0], 16, 16, 36, 28, 8, 1, 18, 14); k.drawImage(Sprites.shibas[0], 22, 44, 22, 6, 11, 15, 11, 3);
-    k.fillStyle = line; k.fillRect(9, 15, 2, 1); k.fillRect(22, 15, 2, 1); k.fillRect(11, 18, 11, 1);
-    smile(k, 0, -7, 1); k.fillStyle = '#ec7f6c'; k.fillRect(16, 17, 1, 2);
-    return bellies[f] = b;
-  }
-
   /* ── 迴圈 ── */
   function size() {
     const w = dlg.clientWidth, h = dlg.clientHeight; P = w < 760 ? 2 : 3; const ow = W, oh = H;

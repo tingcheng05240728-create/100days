@@ -190,7 +190,8 @@ const Home = (() => {
       a.x = cx + s * 12; b.x = cx - s * 12; a.shut = b.shut = false; yield* wait(.4); yield* talk(next('kiss')); yield* wait(.8);
     },
     *forehead() { const he = P[0], she = P[1]; yield* meet(he, she, 24); const cx = (he.x + she.x) / 2, s = Math.sign(he.x - cx); she.shut = true; yield* slide(he, she.x + s * 15, he.y, .4); he.shut = true; she.blush = true; Music.blip('G5', .1); heart(she.x, she.y - 38, 6); yield* wait(1.2); he.shut = false; he.x = she.x + s * 23; she.shut = false; yield* talk(next('forehead')); yield* wait(.5); },
-    *pat() { const he = P[0], she = P[1]; yield* meet(he, she, 16); he.pat = true; she.shut = she.blush = true; for (let i = 0; i < 4; i++) { heart(she.x, she.y - 38, 1); yield* wait(.4); } yield* talk(next('pat')); },
+    *pat() { const he = P[0], she = P[1]; yield* meet(he, she, 15); yield* slide(he, he.x, he.y - 8, .35); he.pat = true;   // 往後站半步，手短短的也摸得到頭
+      she.shut = she.blush = true; for (let i = 0; i < 4; i++) { heart(she.x, she.y - 38, 1); yield* wait(.4); } yield* talk(next('pat')); },
     *chat(a, b) {
       yield* meet(a, b, 27); const pool = HOME_TALK[sky] && Math.random() < .4 ? sky : hour() === 'night' ? 'night' : clock < 10.5 ? 'morning' : 'day';
       const lines = next(Math.random() < .35 ? pool : 'any'); yield* talk(lines, .35);
@@ -365,14 +366,14 @@ const Home = (() => {
   function arms() {
     const [he, she] = P, s = People.tint(0, wearOf(0)), d = he.dir === 'r' ? 1 : -1, x = Math.round(he.x) - d * 2, y = Math.round(he.y) - 14 + (he.onBed ? 6 : 0);
     if (he.path || she.path) return;
-    if (he.pat) arm(s, x, y, d, [0, 1, 1, 1, 0, -1, -3, -5, -8, -11, -13, -15, -16, -16, -16].map((v, i) => i > 10 ? v + Math.round(Math.sin(T * 8)) : v));
+    if (he.pat) arm(s, x, y, d, [0, 1, 1, 1, 1, 1, 0, -1, -3, -4, -5, -5].map((v, i) => i > 8 ? v + Math.round(Math.sin(T * 8)) : v));
     else if (he.hug && she.hug) arm(s, x + d, y + 1, d, [0, 0, 1, 1, 1, 1, 0].map((v, i) => v - Math.round(she.z * i / 14)));   // 短短的手，輕輕搭在她身上
   }
   function pet(q) {
     const x = Math.round(q.x), y = Math.round(q.y); c.fillStyle = 'rgba(40,24,40,.2)'; c.fillRect(x - 9, y - 1, 18, 2);
-    const f = q.moving ? 1 + Math.floor(q.t * 7) % 4 : 0, hop = q.happy > 0 ? Math.abs(Math.sin(q.t * 7)) * 3 : q.k === 'shiba' && q.moving ? Math.abs(Math.sin(q.t * 8)) * 2 : 0;
-    const img = q.k === 'shiba' ? Sprites.shibas[Math.floor(q.t * (q.happy ? 9 : 4)) % 2] : Sprites.pets[q.i][f], cx = q.k === 'tiger' ? 20 : 16.5, flip = q.k === 'tiger' ? q.flip : q.k === 'lamb' ? !q.flip : false;
-    c.save(); c.translate(x, y - Math.round(hop)); if (flip) c.scale(-1, 1); c.drawImage(img, -cx, -31, 32, 31); c.restore();
+    const f = q.moving ? 1 + Math.floor(q.t * 9) % 6 : 0, hop = q.happy > 0 ? Math.abs(Math.sin(q.t * 7)) * 3 : q.k === 'shiba' && q.moving ? Math.abs(Math.sin(q.t * 8)) * 2 : 0;
+    const dog = Sprites.shiba, img = q.k !== 'shiba' ? Sprites.pets[q.i][f] : f ? dog.walk[f - 1] : dog[q.happy > 0 ? 'happy' : 'idle'][Math.floor(q.t * (q.happy > 0 ? 9 : 4)) % 2], flip = q.k === 'lamb' && !f ? !q.flip : q.flip;   // 小羊站著的圖朝左
+    c.save(); c.translate(x, y - Math.round(hop)); if (flip) c.scale(-1, 1); c.drawImage(img, -16, -31, 32, 31); c.restore();
   }
   function live(f) {   // 會動的家具
     const { k, x, y } = f, t = T;

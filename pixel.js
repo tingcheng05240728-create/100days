@@ -1,6 +1,6 @@
 /* 角色的動作與天空。角色的像素圖在 sprites.js。 */
 const Pixel = (() => {
-  const { pets, shibas, faces } = Sprites;
+  const { pets, faces } = Sprites;
   // 角色的格子是場景的兩倍細，所以用一半的大小畫。圖還在載入時先不畫，才不會閃過舊圖
   const draw = (c, s, x, y) => { if (Sprites.loading) return; c.imageSmoothingEnabled = false; c.drawImage(s, x, y, s.width / 2, s.height / 2); };
   // 圖比原本大時，保持左右置中、腳底對齊（w、h 是原本的大小）
@@ -14,18 +14,18 @@ const Pixel = (() => {
 
   /* 謝幕用：who 0 是他、1 是她；f 是走路第幾格；bow 是鞠躬深度 0–5 */
   function actor(c, who, f, x, y, bow) { People.draw(c, 'hundred', who, f ? 'r' : 'd', f, x + HIP[who], y + CH, { pose: bow, flip: f && who }); }
-  const petAt = (c, who, f, x, y) => fit(c, f && who && pets[who][f + 4] || pets[who][f], Math.round(x) - 1 + (who ? G() : -G()), y - 4, 36, 32);
-  const shiba = (c, x, g, t) => fit(c, shibas[Math.floor(t * 4) % 2], x - 10, g - 16, 42, 34);
-  const face = (c, i, x, y) => draw(c, faces[i], x, y);
+  const petAt = (c, who, f, x, y) => fit(c, f && who && pets[who][f + 6] || pets[who][f], Math.round(x) - 1 + (who ? G() : -G()), y - 4, 36, 32);
+  const shiba = (c, x, g, t, run) => fit(c, run ? Sprites.shiba.walk[Math.floor(t * 14) % 6] : Sprites.shiba.idle[Math.floor(t * 4) % 2], x - 10, g - 16, 42, 34);
+  const face = (c, i, x, y) => draw(c, faces[i], Math.round(x - faces[i].width / 4), Math.round(y - faces[i].height / 4));
 
   /* 以 (cx, 地面y) 為中心畫出：老虎 — 情侶 — 小羊 */
   function party(c, cx, gy, o) {
-    const step = o.walking ? People.step(o.t) : 0, trot = o.walking ? 1 + Math.floor(o.t * 8) % 4 : 0;   // 四格一個循環
+    const step = o.walking ? People.step(o.t) : 0, trot = o.walking ? 1 + Math.floor(o.t * 10) % 6 : 0;   // 六格一個循環
     const hop = half(o.jump || 0);
     c.save(); c.translate(Math.round(cx), gy);
     if (o.flip) c.scale(-1, 1);
     c.fillStyle = 'rgba(40,24,40,.22)'; const he = o.look !== 3, she = o.look !== 4;
-    if (he) { c.fillRect(-13, 0, 13, 1); if (!o.alone) c.fillRect(-32 - G(), 0, 14, 1); } if (she) { c.fillRect(2, 0, 12, 1); if (!o.alone) c.fillRect(18 + G(), 0, 14, 1); }
+    if (he) { c.fillRect(-13, 0, 13, 1); if (!o.alone) c.fillRect(-34 - G(), 0, 18, 1); } if (she) { c.fillRect(2, 0, 12, 1); if (!o.alone) c.fillRect(16 + G(), 0, 18, 1); }
     const y = -CH + 1 - hop, by = o.by || [];   // by：他、她各自穿哪一套（沒寫就穿 wear）
     for (const who of [0, 1]) if (who ? she : he) People.draw(c, by[who] || o.wear || 'daily', who, step ? 'r' : 'd', step, HIP[who] - 15, y + CH, { pose: o.look === 2 && !step && 'mic' });
     if (o.alone) { c.restore(); return; }             // 小遊戲裡只畫兩個人
