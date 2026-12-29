@@ -98,7 +98,7 @@ const scenes = CHAPTERS.map((c, k) => {
       if (c.route) {
         const r = el('div', 'route');
         r.innerHTML = '<i></i><b class="heart"></b>';
-        r.firstChild.append(Pixel.jet());
+        r.firstChild.append(el('span', 'jet'));
         note.append(r);
       }
       const pics = el('div', `pics n${c.pics.length}${c.big ? ' big' : ''}`);

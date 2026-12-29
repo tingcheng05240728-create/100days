@@ -24,7 +24,7 @@ const Games = (() => {
     plane: {
       how: '拖著飛機飛，避開烏雲、收集愛心', done: n => `一路收集了 ${n} 顆愛心`,
       start() { Object.assign(g, { x: W * .25, y: H * .45, tx: W * .25, ty: H * .45, list: [], next: .8, hit: 0, land: 0, scroll: 0 }); },
-      drag(dx, dy) { g.tx = clamp(g.tx + dx, 26, W - 26); g.ty = clamp(g.ty + dy, 48, G - 26); },
+      drag(dx, dy) { g.tx = clamp(g.tx + dx, 33, W - 33); g.ty = clamp(g.ty + dy, 48, G - 28); },
       step(dt) {
         g.hit = Math.max(0, g.hit - dt);
         if (g.p < 1) {
@@ -44,7 +44,7 @@ const Games = (() => {
           }
           g.list = g.list.filter(o => !o.gone && o.x > -50);
         } else {
-          g.list = []; g.land += dt; g.tx = W / 2 - 52; g.ty = G - 18;
+          g.list = []; g.land += dt; g.tx = W / 2 - 60; g.ty = G - 26;
           if (g.land > 2.2) win('終於見到妳了！');
         }
         const k = Math.min(1, dt * (g.p < 1 ? 11 : 2.6)); g.vy = (g.ty - g.y) * k; g.x += (g.tx - g.x) * k; g.y += g.vy;
@@ -54,9 +54,9 @@ const Games = (() => {
         const a = clamp((g.p - .92) / .08, 0, 1);
         if (g.won) couple(W / 2, { jump: hop() }); else if (a > 0) couple(W / 2 + (1 - a) * (W / 2 + 40), { look: 3 });
         if (!g.won && !(g.hit > 0 && Math.floor(g.t * 14) % 2)) {
-          const s = Sprites.jet ??= Pixel.jet(), tilt = clamp(g.vy * .12, -.3, .3), sh = g.hit > 0 ? Math.round(Math.sin(g.t * 50) * 2) : 0;
-          for (let i = 0; i < 3 && g.p < 1; i++) { c.fillStyle = `rgba(255,246,230,${.75 - i * .22})`; c.fillRect(Math.round(g.x - 30 - i * 8 - g.t * 30 % 8), Math.round(g.y + 2 - i * tilt * 6), 4, 2); }
-          for (let i = 0; i < 23; i++) c.drawImage(s, i, 0, 1, 15, Math.round(g.x) - 23 + i * 2 + sh, Math.round(g.y) - 15 + Math.round((i - 11) * tilt) * 2, 2, 30);
+          const s = Sprites.plane, tilt = clamp(g.vy * .12, -.3, .3), sh = g.hit > 0 ? Math.round(Math.sin(g.t * 50) * 2) : 0;
+          for (let i = 0; i < 3 && g.p < 1; i++) { c.fillStyle = `rgba(255,246,230,${.75 - i * .22})`; c.fillRect(Math.round(g.x - 38 - i * 8 - g.t * 30 % 8), Math.round(g.y + 2 - i * tilt * 6), 4, 2); }
+          for (let i = 0; i < 62; i += 2) c.drawImage(s, 17 + i, 6, 2, 50, Math.round(g.x) - 31 + i + sh, Math.round(g.y) - 25 + Math.round((i - 31) * tilt), 2, 50);
         }
       },
     },

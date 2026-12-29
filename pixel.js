@@ -65,12 +65,12 @@ const Pixel = (() => {
   function note(c, x, y, col) { c.fillStyle = col; c.fillRect(x + 2, y, 1, 5); c.fillRect(x, y + 4, 3, 2); c.fillRect(x + 3, y, 2, 1); c.fillRect(x + 4, y + 1, 1, 1); }
 
   const HEART = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'];
-  /* 小飛機：卡片虛線和天空用，和大飛機同一款 */
+  /* 天空裡遠遠的小飛機，和 plane.png 同一款 */
   let JET;
-  const JETCOL = { K: '#48323e', R: '#f08076', r: '#cf5f5c', B: '#4a78c4', W: '#fffaf0', S: '#b9dcee', G: '#ffe2b8', g: '#f0c494' };
-  const JETMAP = ['.KKK...................', 'KRRRK......KKKKKK......', 'KRRRRK..KKKWWWWWWKK....', 'KRRRRRKKWWWWWWWKKKKK...', 'KSRRRRWWWWWWWWKBBBBKK..', 'KSWWWWWBBWWBBWKBBBBKRK.', '.KSWWWWBBWWBBWWKKKKWRRK', '.KSSWWWWWWWWWWWWWWWRRRK', '..KSSWWWWKKKKKKWWWWRRRK', '...KSSSWKGGgggKWWWSrrK.', '....KKSKGGgggKSSSSSrK..', '......KKGgggKSSSSKKK...', '......KGGggKKKKKK......', '......KGggK............', '.......KKK.............'];
+  const JETCOL = { K: '#2a1a1c', C: '#f0e4c0', c: '#cdb58a', T: '#7fbccb', t: '#4f8ba0', Y: '#e0b050', O: '#e8862a', W: '#fdf6e6', p: '#f0b090', P: '#a86f4c', H: '#e88468' };
+  const JETMAP = ['.....KKKKKKKKKKKKKKKK...', '....KCCCCCCCCHHHCCCCCK..', '.....KKKKKKKKKKKKKKKK...', '......K.OKO..WWW..K.....', '......KOOOOO.WWWW.K.....', '.KK...KOWKOO.WpKW.K..K..', 'KTTK..KOOWOO.WpppKK..P..', 'KTHTKKKTTTTTTTTTTYYKKP..', 'KTHTTTKTTTTTTTTTTYYYKP..', '.KTTTTKTTTTTTTTTTYYYKCK.', 'KCCCKtKttttttttttYYYKP..', '.KKKKKKttttttttttYYKKP..', '.....KCCCCCCCCCCCKK..P..', '......KKKKKKKKKKK.......', '.........KK..K..........', '........KccK.KK.........', '.........KK.............'];
   function jet() {
-    const cv = Object.assign(document.createElement('canvas'), { width: 23, height: 15 }), c = cv.getContext('2d');
+    const cv = Object.assign(document.createElement('canvas'), { width: 24, height: 17 }), c = cv.getContext('2d');
     JETMAP.forEach((r, y) => [...r].forEach((k, x) => { if (JETCOL[k]) { c.fillStyle = JETCOL[k]; c.fillRect(x, y, 1, 1); } }));
     return cv;
   }
@@ -154,7 +154,7 @@ const Pixel = (() => {
       const u = (t * .045) % 1, X = Math.floor(u * (W + 60)) - 30, Y = Math.floor(H * .13 - Math.sin(u * Math.PI) * H * .07);
       c.globalAlpha = pal.plane; c.fillStyle = '#fff6e6';
       for (let i = 1; i < 12; i++) { const uu = u - i * 6 / (W + 60); c.fillRect(X - 6 - i * 6, Math.floor(H * .13 - Math.sin(uu * Math.PI) * H * .07) + 3, 3, 1); }
-      c.drawImage(JET ??= jet(), X - 4, Y - 4);
+      c.drawImage(JET ??= jet(), X - 5, Y - 6);
       c.globalAlpha = 1;
     }
     Backdrop.city(c, W, hz, pal, scroll, t);
@@ -166,5 +166,5 @@ const Pixel = (() => {
     fall(pal.w.petal, 26, (x, y, p) => { c.fillStyle = p > .5 ? '#f3a3b5' : '#fff3f0'; c.fillRect(Math.floor((x * W + t * (4 + p * 5) + Math.sin(t + p * 9) * 4) % W), Math.floor((y * H + t * (5 + p * 5)) % H), 2, p > .5 ? 1 : 2); });
     fall(pal.w.fly, 14, (x, y, p) => { c.fillStyle = `rgba(255,226,130,${.5 + .5 * Math.sin(t * 2 + p * 20)})`; c.fillRect(Math.floor(x * W + Math.sin(t * .5 + p * 9) * 8), Math.floor(H * (.55 + y * .3) + Math.cos(t * .7 + p * 7) * 5), 1, 1); });
   }
-  return { actor, pet: petAt, shiba, face, duo, party, umbrella, heart, butterfly, note, jet, sky, blend, css, mix };
+  return { actor, pet: petAt, shiba, face, duo, party, umbrella, heart, butterfly, note, sky, blend, css, mix };
 })();
