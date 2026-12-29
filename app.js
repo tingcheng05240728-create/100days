@@ -181,7 +181,7 @@ function enter(i) {
 /* ───────── 謝幕 ───────── */
 let show = null, called = false;
 const stage = $('#stage'), stageC = stage.querySelector('canvas'), credit = $('#credit');
-function sizeStage() { const q = innerWidth < 760 ? 3 : innerHeight < 520 ? 2 : 4; stageC.width = Math.ceil(innerWidth / q); stageC.height = Math.ceil(innerHeight / q); stageC.style.width = stageC.width * q + 'px'; stageC.style.height = stageC.height * q + 'px'; }
+function sizeStage() { const q = innerWidth < 760 ? 3 : innerHeight < 520 ? 2 : 4; const w = Math.ceil(innerWidth / q), h = Math.ceil(innerHeight / q); stageC.fine = 2; stageC.width = w * 2; stageC.height = h * 2; stageC.style.width = w * q + 'px'; stageC.style.height = h * q + 'px'; }
 function curtainCall() {
   if (called) return; called = true;
   if (calm) return;                                            // 使用者關閉動畫時直接看文字
@@ -220,7 +220,7 @@ function dropCake(on) {
   // 落地的瞬間噴出愛心
   if (on) cakeTimer = setTimeout(() => {
     const r = cake.getBoundingClientRect();
-    for (let i = 0; i < 22; i++) hearts.push({ x: (r.left + r.width * Math.random()) / S, y: walkC.height - groundPx / S - Math.random() * 26, v: 8 + Math.random() * 16, l: 1 + Math.random(), c: ['#ec7f6c', '#fff6e6', '#ffd58a', '#8fb4ff'][i % 4] });
+    for (let i = 0; i < 22; i++) hearts.push({ x: (r.left + r.width * Math.random()) / S, y: walkH * S - groundPx / S - Math.random() * 26, v: 8 + Math.random() * 16, l: 1 + Math.random(), c: ['#ec7f6c', '#fff6e6', '#ffd58a', '#8fb4ff'][i % 4] });
   }, 1150);
 }
 
@@ -314,7 +314,7 @@ track.addEventListener('input', () => { manual(); scrollTo(0, yOf(+track.value))
 const skyC = $('#sky'), walkC = $('#walk'), hero = $('#hero');
 const walker = { p: 0, flip: false, walking: false, jump: 0 };
 const HEAD = 76;   // 走路畫布比人物框多出的高度，雨傘和跳起來的頭才不會被切掉（要小於 #world 上方多留的 170px）
-let VW = innerWidth, S = 3, zoom = 1, walkW = 0, walkH = 0, pad = 104, groundPx = 96, hearts = [];
+let VW = innerWidth, S = 3, fine = 3, zoom = 1, walkW = 0, walkH = 0, pad = 104, groundPx = 96, hearts = [];
 function resize() {
   const q = innerWidth < 760 ? 3 : 4;
   skyC.width = Math.ceil(innerWidth / q); skyC.height = Math.ceil(skyC.clientHeight / q);
@@ -324,9 +324,10 @@ function resize() {
   S = $('#couple').offsetHeight < 80 ? 2 : 3;
   zoom = S === 3 ? 4 / 3 : 1;   // 讓角色的一格剛好是整數個像素：電腦 2、手機 1
   walkW = Math.ceil(VW / S); walkH = Math.ceil((groundPx - 4 + $('#couple').offsetHeight + HEAD) / S);
-  walkC.width = walkW * S; walkC.height = walkH * S; walkC.style.width = walkC.width + 'px'; walkC.style.height = walkC.height + 'px';
+  fine = S === 2 ? 4 : 3;   // 手機的畫布畫兩倍細，小人的每一格才會一樣大
+  walkC.width = walkW * fine; walkC.height = walkH * fine; walkC.style.width = walkW * S + 'px'; walkC.style.height = walkH * S + 'px';
   flightC.width = Math.ceil(VW / S); flightC.height = Math.ceil(innerHeight / S); flightC.style.width = flightC.width * S + 'px'; flightC.style.height = flightC.height * S + 'px';
-  hero.width = 208; hero.height = 88;
+  hero.width = 416; hero.height = 176;
   const hs = Math.floor(Math.min(innerWidth * .9 / 104, innerHeight * .3 / 44)); hero.style.width = 104 * hs + 'px';
   if (show) sizeStage();
   Reel.resize();
@@ -359,7 +360,7 @@ const mergeDeco = list => { const m = {}; for (const [k, a] of list) m[k] = (m[k
 let worn, wornAt = -9;
 function drawWalk(t, pal, deco) {
   const c = walkC.getContext('2d'), W = walkW, H = walkH, gy = H - Math.round(groundPx / S);
-  c.setTransform(S, 0, 0, S, 0, 0); c.clearRect(0, 0, W, H);
+  c.setTransform(fine, 0, 0, fine, 0, 0); c.clearRect(0, 0, W, H);
   c.fillStyle = Pixel.css(pal.g); c.fillRect(0, gy, W, H - gy);
   for (let x = 0; x < W; x += 5) c.fillRect(x + (x * 7 % 3), gy - 1, 2, 1);
   c.fillStyle = Pixel.css(pal.k); c.fillRect(0, gy + 13, W, H - gy);
@@ -456,7 +457,7 @@ function frame(now) {
     if (started && (fly > 0 || flying)) { flying = fly > 0 && fly < 1; Deco.flight(flightC.getContext('2d'), flightC.width, flightC.height, flightC.height - Math.round(groundPx / S), fly, T, 30, xOf(walker.p) / S + (VW > 760 ? VW * .25 / S : 30)); }
     if (started || $('#count').hidden) Pixel.sky(skyC, pal, calm ? 3 : T, walker.p * 3 + fly * 9, started && deco);
     if (started) drawWalk(calm ? 3 : T, pal, deco);
-    else if (!$('#title').hidden) { const c = hero.getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 104, 44); Pixel.party(c, 52, 42, { walking: !calm, t: T }); Pixel.butterfly(c, 80, Math.round(13 + Math.sin(T * 2) * 3), '#5f86d8', Math.floor(T * 6) % 2); }
+    else if (!$('#title').hidden) { const c = hero.getContext('2d'); c.setTransform(4, 0, 0, 4, 0, 0); c.clearRect(0, 0, 104, 44); Pixel.party(c, 52, 42, { walking: !calm, t: T }); Pixel.butterfly(c, 80, Math.round(13 + Math.sin(T * 2) * 3), '#5f86d8', Math.floor(T * 6) % 2); }
   }
   requestAnimationFrame(frame);
 }

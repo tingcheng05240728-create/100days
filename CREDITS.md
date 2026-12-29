@@ -1,5 +1,7 @@
 # 素材來源
 
+`people.png` 是誠和婷的小人，用 [PixelLab](https://www.pixellab.ai/) 依自己的插畫生成，衣服和配件由 `people.js` 改色、加畫。
+
 `characters.png` 是這個頁面專用的合成圖，由下列素材改色、修瘦、重新組合而成。請不要把它拆開當成素材再散布。
 
 | 內容 | 作者 | 授權 | 改了什麼 |

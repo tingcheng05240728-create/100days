@@ -111,41 +111,16 @@ const Home = (() => {
     return out;
   }
 
-  /* ───────── 人物的圖：正面、側面用原圖，背面和往下走是從正面改的 ───────── */
-  const CX = [37, 74], EYES = { d: [[[28, 45, 7, 10], [40, 45, 6, 10]], [[64, 45, 7, 10], [77, 45, 7, 10]]], r: [[[37, 46, 8, 10]], [[75, 47, 7, 9]]] };
-  const made = new Map();
-  const dup = (s, f) => { const a = Object.assign(document.createElement('canvas'), { width: 108, height: 90 }), k = a.getContext('2d'); k.imageSmoothingEnabled = false; k.drawImage(s, 0, 0); f(k, a); return a; };
-  function look(suit, who) {
-    const id = suit + who; if (made.has(id)) return made.get(id);
-    const S = (Sprites.suits[suit] || Sprites.suits.daily)[who], front = S[0], x = CX[who];
-    const step = (s, left) => dup(s, k => { const a = left ? x - 18 : x; k.clearRect(a, 82, 18, 8); k.drawImage(s, a, 82, 18, 8, a, 80, 18, 8); });
-    const back = dup(front, k => {
-      const d = k.getImageData(0, 0, 108, 90).data, on = (i, j) => d[(j * 108 + i) * 4 + 3] > 0, q = who ? ['#553a34', '#6a483f', '#4d332e', '#604139'] : ['#2c2428', '#372e32', '#231b1f', '#40363a'];
-      const [l, r, t, b] = who ? [57, 90, 41, 74] : [22, 52, 34, 60];
-      if (!who) k.drawImage(front, 30, 60, 1, 12, 32, 60, 10, 12);   // 背後看不到拉鍊和領帶
-      for (let j = t; j < b; j += 2) for (let i = l + (l + x) % 2; i < r; i += 2) if (on(i, j) && !(j > 63 && (i < 63 || i > 84)) && !(j > b - 5 && (i + j) % 8 < 3)) { k.fillStyle = q[j > b - 6 ? 2 : (Math.floor(i / 2) * 5 + (j % 8 < 2 ? 1 : 0)) % 4]; k.fillRect(i, j, 2, 2); }
-    });
-    // 抱抱用的側面：把垂著的手拿掉，換成旁邊衣服的顏色，手另外畫
-    const bare = dup(S[2], k => {
-      const g = k.getImageData(0, 0, 108, 90), d = g.data, at = (i, j) => (j * 108 + i) * 4, id = n => d[n] << 16 | d[n + 1] << 8 | d[n + 2], skin = new Set();
-      for (let j = 56; j < 62; j++) for (let i = x - 5; i < x + 9; i++) { const n = at(i, j); if (d[n + 3] && d[n] - d[n + 2] > 35 && d[n] > d[n + 1]) skin.add(id(n)); }
-      const flesh = (r, g, b) => skin.has(r << 16 | g << 8 | b) || r > 195 && r - b > 45 && r - b < 125 && g - b > 12 && r - g > 12 && r - g < 90, src = d.slice(), was = (i, j) => { const n = at(i, j); return src[n + 3] && !flesh(src[n], src[n + 1], src[n + 2]) ? n : -1; };
-      for (let j = 64; j < 84; j++) for (let i = x - 16; i < x + 12; i++) { const n = at(i, j); if (!d[n + 3] || !flesh(d[n], d[n + 1], d[n + 2])) continue;
-        let m = -1; for (let q = 1; q < 14 && m < 0; q++) { m = was(i + q, j); if (m < 0) m = was(i - q, j); }
-        if (m >= 0) for (let q = 0; q < 3; q++) d[n + q] = src[m + q]; }
-      k.putImageData(g, 0, 0);
-    });
-    const px = (i, j) => { const p = (j === 50 ? front : S[2]).getContext('2d').getImageData(i, j, 1, 1).data; return `rgb(${p[0]},${p[1]},${p[2]})`; };
-    const clothes = j => { const d = bare.getContext('2d').getImageData(x - 14, j, 24, 1).data, n = {}; for (let i = 0; i < 96; i += 4) if (d[i + 3]) { const q = `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`; n[q] = (n[q] || 0) + 1; } return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || 'rgb(60,50,70)'; };   // 那一列最多的顏色
-    const o = { d: [front, step(front, true), front, step(front, false)], u: [back, step(back, true), back, step(back, false)], r: [S[1 + 1], S[1], S[2], S[3]], skin: px(x, 50), sleeve: px(x - 7, 66), bare, thigh: clothes(76), shin: who ? px(x, 50) : clothes(78), shoe: clothes(88) };
-    if (!Sprites.loading) made.set(id, o); return o;
-  }
+  /* ───────── 人物的圖在 people.js ───────── */
+  // 眼睛和臉頰的位置：離腳底中心多遠
+  const eyeAt = (x, y, w, h) => [(x - 24) * .75, (y - 46) * .75, w * .75, h * .75];
+  const EYES = { d: [[eyeAt(19, 18, 3, 3), eyeAt(25, 18, 3, 3)], [eyeAt(19, 18, 3, 4), eyeAt(25, 18, 3, 4)]], r: [[eyeAt(27, 16, 3, 3)], [eyeAt(28, 17, 3, 3)]] };
   const wearOf = who => Closet.by?.[who] || (clock >= (fest.wear ? 22.5 : 20.5) || clock < 6.5 ? 'pajama' : fest.wear || 'home');
 
   /* ───────── 狀態 ───────── */
   const P = [0, 1].map(who => ({ who, x: who ? 262 : 234, y: 170, dir: 'd', path: null, t: rand(0, 9), hold: 0, rest: who ? 3 : 2, z: 0 }));
   const PETS = [['tiger', 300, 300], ['lamb', 80, 330], ['shiba', 250, 226]].map(([k, x, y], i) => ({ k, i, x, y, tx: x, ty: y, rest: rand(1, 5), flip: false, t: rand(0, 9), happy: 0 }));
-  let on = false, me = 1, together = false, T = 0, last = 0, drawn = 0, raf = 0, VW = 200, VH = 300, Z = 2, camX = 240, camY = 140, fx = [], duoIn = 9, clock = 8, date = HomeDate.today(), fest = HomeDate.of(date), festNews = '', lampOn = true, dish = 0, tv = 0, fire = false, talkP = null, talkT = 0, seq = 0, hintT = 0, back = null, hover = null, darkness = 0;
+  let on = false, me = 1, together = false, T = 0, last = 0, drawn = 0, raf = 0, VW = 200, VH = 300, Z = 2, K = 2, camX = 240, camY = 140, fx = [], duoIn = 9, clock = 8, date = HomeDate.today(), fest = HomeDate.of(date), festNews = '', lampOn = true, dish = 0, tv = 0, fire = false, talkP = null, talkT = 0, seq = 0, hintT = 0, back = null, hover = null, darkness = 0;
   /* 很快的時鐘：1 秒 = 6 分鐘，4 分鐘過完一天；晚上一起睡著時更快 */
   const HOUR_PER_SEC = .1, hour = () => clock >= 6 && clock < 17 ? 'day' : clock >= 17 && clock < 19 || clock >= 5 && clock < 6 ? 'dusk' : 'night';
   const nightAt = h => h < 5 ? 1 : h < 7 ? 1 - (h - 5) / 2 : h < 16.5 ? 0 : h < 19.5 ? (h - 16.5) / 3 : 1;
@@ -360,28 +335,27 @@ const Home = (() => {
   /* ───────── 畫 ───────── */
   const R = (q, x, y, w, h) => box(c, q, x, y, w, h);
   function person(p) {
-    const s = look(wearOf(p.who), p.who), side = p.dir === 'l' || p.dir === 'r', walking = p.path || p.byKey, f = walking ? Math.floor(p.t * 7) % 4 : 0, key = side ? 'r' : p.dir;
-    const bob = walking && f % 2 ? .5 : 0, sway = p.swing ? Math.sin(T * 2.2) * 1.5 : 0, x = Math.round(p.x * 2) / 2, y = Math.round((p.y - p.z - bob) * 2) / 2 + sway;
+    const suit = wearOf(p.who), s = People.tint(p.who, suit), foot = People.FOOT[p.who], side = p.dir === 'l' || p.dir === 'r', walking = p.path || p.byKey, key = side ? 'r' : p.dir, smooth = K % 4 > 0;
+    const sway = p.swing ? Math.sin(T * 2.2) * 1.5 : 0, x = Math.round(p.x * 2) / 2, y = Math.round((p.y - p.z) * 2) / 2 + sway;
     if (p.bed) {   // 躺在床上：只看得到頭，被子蓋在上面
       const turn = p.dir === 'l' || p.dir === 'r'; c.save(); c.translate(x, 0); if (p.dir === 'l') c.scale(-1, 1);
-      c.drawImage(turn ? s.r[0] : s.d[0], 0, 10, 108, 52, -CX[p.who] / 2, 66, 54, 26); lids(s, p, 0, 61, turn); c.restore(); return;
+      const k = turn ? 'r' : 'd'; People.draw(c, suit, p.who, k, 0, 0, 106, { smooth, from: -8, to: foot[k] - 19 }); lids(s, p, 106, turn); c.restore(); return;
     }
     if (p.onBed) { c.fillStyle = 'rgba(40,24,70,.22)'; c.fillRect(x - 9, p.y - 1, 18, 3); }   // 棉被上壓出的影子
     else if (!p.swing && !p.chair) { c.fillStyle = 'rgba(40,24,40,.22)'; c.fillRect(x - 8, p.y - 1, 16, 2); c.fillRect(x - 6, p.y - 2, 12, 4); }
-    const cut = p.onBed || p.chair ? 12 : p.sit ? 8 : 0, drop = p.sit ? (p.swing ? -5 : 0) : 0;
+    const cut = p.onBed || p.chair ? 8 : p.sit ? 5 : 0, drop = p.sit ? (p.swing ? -5 : 0) : 0;
     c.save(); c.translate(x, y + drop); if (p.dir === 'l') c.scale(-1, 1);
-    const img = side && !walking ? p.hug || p.pat ? s.bare : s.r[0] : s[key][f];
-    c.drawImage(img, 0, 0, 108, 90 - cut, -CX[p.who] / 2, -45 + cut / 2, 54, 45 - cut / 2);
+    People.draw(c, suit, p.who, key, walking ? 1 + Math.floor(p.t * 11) % 6 : 0, 0, cut * .75, { smooth, to: foot[key] - cut });   // cut：坐著時不畫腳
     if (p.chair) { R(dark(s.thigh), -4, -1, 11, 3); R(s.thigh, -4, -3, 10, 4); R(dark(s.shin), 4, 1, 1, 7); R(s.shin, 5, 1, 3, 7); R(s.shoe, 4, 8, 6, 2); }   // 側坐：大腿往前、小腿往下
-    c.translate(0, cut / 2); if (p.dir !== 'u') lids(s, p, 0, -45, side);
+    c.translate(0, cut * .75); if (p.dir !== 'u') lids(s, p, 0, side);
     if (p.mic) { R(INK, 5, -17, 3, 6); R('#c9c4d4', 5, -18, 3, 3); }
     if (p.guitar) { c.save(); c.translate(1, -9); c.rotate(-1.15); c.drawImage(A.guitar, -7, -22); c.restore(); R(s.skin, -6 + Math.round(Math.sin(T * 12)), -9, 3, 3); }
     c.restore();
   }
-  function lids(s, p, x, y, side) {
-    const e = EYES[side ? 'r' : 'd'][p.who], o = x - CX[p.who] / 2, blink = p.shut || (T * .9 + p.who * 1.7) % 3.6 < .13;
-    if (blink) for (const [a, b, w, h] of e) { R(s.skin, o + a / 2, y + b / 2, w / 2, h / 2); R('#6b3a2c', o + a / 2, y + b / 2 + h / 4, w / 2, 1); }
-    if (p.blush || p.hug) for (const [a, b, w, h] of e) { c.globalAlpha = .75; R('#f58f8f', o + a / 2 + (side ? -1 : 0), y + b / 2 + h / 2, w / 2, 1.5); c.globalAlpha = 1; }
+  function lids(s, p, y, side) {
+    const e = EYES[side ? 'r' : 'd'][p.who], blink = p.shut || (T * .9 + p.who * 1.7) % 3.6 < .13;
+    if (blink) for (const [a, b, w, h] of e) { R(s.skin, a, y + b, w, h); R('#6b3a2c', a, y + b + h / 2, w, 1); }
+    if (p.blush || p.hug) for (const [a, b, w, h] of e) { c.globalAlpha = .75; R('#f58f8f', a + (side ? -1 : 0), y + b + h, w, 1.5); c.globalAlpha = 1; }
   }
   // 抱抱、摸頭時伸出來的手：從他的肩膀連過去，一格一格彎，只有下緣一條陰影，最後兩格是手掌
   const dark = q => { const v = q.match(/\d+/g).map(n => Math.round(n * .7)); return `rgb(${v})`; };
@@ -389,7 +363,7 @@ const Home = (() => {
     curve.forEach((v, i) => { const q = i > curve.length - 3 ? s.skin : s.sleeve, a = d > 0 ? x + i : x - i - 1, h = i === curve.length - 1 ? 2 : 3 + Math.max(0, (curve[i - 1] ?? v) - v); R(q, a, y + v, 1, h); R(dark(q), a, y + v + h - 1, 1, 1); });
   }
   function arms() {
-    const [he, she] = P, s = look(wearOf(0), 0), d = he.dir === 'r' ? 1 : -1, x = Math.round(he.x) - d * 2, y = Math.round(he.y) - 14 + (he.onBed ? 6 : 0);
+    const [he, she] = P, s = People.tint(0, wearOf(0)), d = he.dir === 'r' ? 1 : -1, x = Math.round(he.x) - d * 2, y = Math.round(he.y) - 14 + (he.onBed ? 6 : 0);
     if (he.path || she.path) return;
     if (he.pat) arm(s, x, y, d, [0, 1, 1, 1, 0, -1, -3, -5, -8, -11, -13, -15, -16, -16, -16].map((v, i) => i > 10 ? v + Math.round(Math.sin(T * 8)) : v));
     else if (he.hug && she.hug) arm(s, x + d, y + 1, d, [0, 0, 1, 1, 1, 1, 0].map((v, i) => v - Math.round(she.z * i / 14)));   // 短短的手，輕輕搭在她身上
@@ -443,7 +417,7 @@ const Home = (() => {
   function draw() {
     face();
     const [vx, vy] = view(), ox = Math.round(vx * 2) / 2, oy = Math.round(vy * 2) / 2;
-    c.setTransform(2, 0, 0, 2, 0, 0); c.imageSmoothingEnabled = false;
+    c.setTransform(K, 0, 0, K, 0, 0); c.imageSmoothingEnabled = false;
     c.save(); c.translate(-ox, -oy);
     for (let y = Math.floor(oy / 64) * 64; y < oy + VH; y += 64) for (let x = Math.floor(ox / 64) * 64; x < ox + VW; x += 64) c.drawImage(grass, x, y);
     c.drawImage(land, 0, 0); if (Sprites.loading) { c.restore(); return; }
@@ -488,7 +462,7 @@ const Home = (() => {
     // 對話框跟著說話的人
     if (talkP) { const x = (talkP.x - vx) * Z, top = (talkP.bed ? 60 : talkP.y - talkP.z - (wx.rain > .25 && talkP.y > 203 ? 47 : 40)) - vy, off = x < -20 || x > VW * Z + 20 || top < -20 || top > VH + 20, w = bub.offsetWidth, l = lim(x - w / 2, 10, Math.max(10, dlg.clientWidth - w - 10)); bub.style.visibility = off ? 'hidden' : ''; bub.style.transform = `translate(${l}px, ${Math.max(66 + bub.offsetHeight, top * Z - 9)}px) translateY(-100%)`; bub.style.setProperty('--tail', lim(x - l, 14, w - 14) + 'px'); }
   }
-  function size() { const w = dlg.clientWidth, h = dlg.clientHeight; Z = w < 760 || h < 520 ? 2 : 3; VW = Math.ceil(w / Z); VH = Math.ceil(h / Z); cv.width = VW * 2; cv.height = VH * 2; cv.style.width = VW * Z + 'px'; cv.style.height = VH * Z + 'px'; }
+  function size() { const w = dlg.clientWidth, h = dlg.clientHeight; Z = w < 760 || h < 520 ? 2 : 3; VW = Math.ceil(w / Z); VH = Math.ceil(h / Z); K = Z === 3 ? 3 * Math.min(2, Math.ceil(devicePixelRatio || 1)) : 4; cv.width = VW * K; cv.height = VH * K; cv.style.width = VW * Z + 'px'; cv.style.height = VH * Z + 'px'; }
   function loop(now) {
     if (!on) return; raf = requestAnimationFrame(loop); if (Album.on || Words.on) { last = now; return; }   // 看相簿、看信時家裡先停住，不用畫
     let rest = Math.min(.3, (now - last) / 1000 || 0); last = now;
@@ -540,5 +514,5 @@ const Home = (() => {
     back = done; on = true; news = null; shown = ''; fx = []; P.forEach(p => { stop(p); calmDown(p); p.hold = 0; }); P[0].x = 236; P[1].x = 262; P[0].y = P[1].y = 172; P[0].dir = P[1].dir = 'd'; camX = 249; camY = 150; duoIn = 5;
     dlg.showModal(); size(); label(); count(); cv.focus({ preventScroll: true }); tell('點地板走過去，點家具一起玩'); start(talk(['她：我們回家了', '他：歡迎回家，北鼻']), P); last = performance.now(); raf = requestAnimationFrame(loop);
   }
-  return { open, get on() { return on; }, debug: { P, PETS, SPOTS, DUO, step, draw, use, act, start, route, solid, cell, wx, setSky, setDate, firework, get date() { return date; }, get fest() { return fest; }, get clock() { return clock; }, get sky() { return sky; }, set time(v) { clock = { day: 12, dusk: 18, night: 22 }[v] ?? v; darkness = nightAt(clock); }, view, look } };
+  return { open, get on() { return on; }, debug: { P, PETS, SPOTS, DUO, step, draw, use, act, start, route, solid, cell, wx, setSky, setDate, firework, get date() { return date; }, get fest() { return fest; }, get clock() { return clock; }, get sky() { return sky; }, set time(v) { clock = { day: 12, dusk: 18, night: 22 }[v] ?? v; darkness = nightAt(clock); }, view } };
 })();

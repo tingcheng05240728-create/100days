@@ -267,7 +267,7 @@ const Closet = (() => {
   const badge = () => { const b = $('#wardrobe'); b.classList.toggle('new', fresh > 0); b.dataset.n = fresh || ''; };
   function collect(k) { if (!k || have.has(k)) return; have.add(k); save('closet', [...have]); fresh++; badge(); }
 
-  const thumb = (k, w) => { const c = Object.assign(document.createElement('canvas'), { width: 50, height: 90 }); const x = c.getContext('2d'); x.drawImage(Sprites.suits[k][w][0], w ? -50 : -8, 0); if (!have.has(k)) { x.globalCompositeOperation = 'source-in'; x.fillStyle = '#cdb9a6'; x.fillRect(0, 0, 50, 90); } return c; };
+  const thumb = (k, w) => { const c = Object.assign(document.createElement('canvas'), { width: 72, height: 102 }); const x = c.getContext('2d'); x.scale(8 / 3, 8 / 3); People.draw(x, k, w, 'd', 0, 13.5, 38.25, { from: -5 }); x.resetTransform(); if (!have.has(k)) { x.globalCompositeOperation = 'source-in'; x.fillStyle = '#cdb9a6'; x.fillRect(0, 0, 72, 102); } return c; };
   const wearing = () => by || [page, page];
   function build() {
     const keep = grid.scrollTop, on = wearing()[who];
