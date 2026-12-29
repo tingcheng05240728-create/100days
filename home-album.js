@@ -40,7 +40,7 @@ const Album = (() => {
      p 是翻了多少（0 沒翻、1 翻到左邊），l 是紙角離桌面多高。手機一次一頁，電腦左右攤開兩頁。 */
   const book = $('#albumBook'), next = $('#albumNext'), wideQ = matchMedia('(min-width: 900px) and (min-height: 600px)'), calm = matchMedia('(prefers-reduced-motion: reduce)');
   const el = (c, ...kids) => { const d = document.createElement('div'); d.className = c; d.append(...kids); return d; };
-  const lim = (v, a, b) => Math.max(a, Math.min(b, v)), cache = new Map(), sheen = el('sheen'), flap = el('flap'), cast = el('cast'), shade = el('shade'), rings = book.querySelector('.rings.over');
+  const lim = (v, a, b) => Math.max(a, Math.min(b, v)), cache = new Map(), sheen = el('sheen'), flap = el('flap'), cast = el('cast'), shade = el('shade');
   let k = 0, p = 0, l = 0, raf = 0, end = null, idle = 0, hover = false, wide = false, top = null;
   function sheet(i, side) {   // side：all 整頁四張、L 左頁、R 右頁
     const key = i + side; if (cache.has(key)) return cache.get(key);
@@ -48,7 +48,7 @@ const Album = (() => {
     if (side !== 'R') { const h = document.createElement('h2'); h.textContent = '我們的相簿'; pg.prepend(h); }
     pics(i).forEach(({ n, note }, j) => {
       if (side === 'L' && j > 1 || side === 'R' && j < 2) return;
-      const b = document.createElement('button'), im = document.createElement('img'), t = document.createElement('span'); b.type = 'button'; b.dataset.n = n; b.className = `k${j + 1}`;
+      const b = document.createElement('button'), im = document.createElement('img'), t = document.createElement('span'); b.type = 'button'; b.dataset.n = n; b.className = `k${j + 1}`; b.style.setProperty('--a1', (i * 3 + j) % 8); b.style.setProperty('--a2', (i * PER + j) % 10);   // 貼紙輪流用
       im.alt = note || '我們的回憶照片'; im.decoding = 'async'; im.draggable = false; im.src = src(n, 't/'); t.textContent = note; b.style.rotate = [-1.2, 1, .8, -1][j] + 'deg'; b.append(im, t); box.append(b);
     });
     cache.set(key, pg); return pg;
@@ -62,12 +62,19 @@ const Album = (() => {
   const px = v => v.toFixed(1) + 'px', poly = a => a.length > 2 ? `polygon(${a.map(q => px(q[0]) + ' ' + px(q[1])).join()})` : 'polygon(0 0)';
   function draw() {
     const w = leaf.clientWidth, h = leaf.clientHeight, x = w - 2 * w * p; l = lim(l, 0, Math.sqrt(Math.max(0, w * w - x * x)) * .98);   // 紙不會被扯離裝訂線
-    const dx = w - x, dy = l, len = Math.hypot(dx, dy), up = len > 1; flap.hidden = cast.hidden = shade.hidden = !up; next.classList.toggle('busy', !!(end || drag)); const near = up ? lim(wide ? (p - .94) / .06 : (p - .86) / .14, 0, 1) : 0; rings.style.opacity = wide ? near : 0; if (!up) { top.style.clipPath = ''; return; }
+    const dx = w - x, dy = l, len = Math.hypot(dx, dy), up = len > 1; flap.hidden = cast.hidden = shade.hidden = !up; next.classList.toggle('busy', !!(end || drag)); const near = up ? lim(wide ? (p - .94) / .06 : (p - .86) / .14, 0, 1) : 0; if (!up) { top.style.clipPath = ''; return; }
     const nx = dx / len, ny = dy / len, mx = (w + x) / 2, my = h - l / 2, m = mx * nx + my * ny, far = q => q[0] * nx + q[1] * ny - m;
-    const half = s => { const out = [], c = [[0, 0], [w, 0], [w, h], [0, h]]; c.forEach((a, i) => { const b = c[(i + 1) % 4], u = far(a) * s, v = far(b) * s; if (u >= 0) out.push(a); if (u * v < 0) { const t = u / (u - v); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } }); return out; };
+    // 摺線切成一格一格的，像像素畫
+    const g = wide ? 4 : 3, stairs = (a, b) => {
+      if (a[0] > b[0] || a[0] === b[0] && a[1] > b[1]) return stairs(b, a).reverse();   // 兩邊的紙用同一條鋸齒，才不會露縫
+      const i = Math.abs(b[0] - a[0]) > Math.abs(b[1] - a[1]) ? 0 : 1, j = 1 - i, d = b[i] - a[i], out = []; let v = Math.round(a[j] / g) * g;
+      for (let t = g; t < Math.abs(d); t += g) { const q = Math.round((a[j] + (b[j] - a[j]) * t / Math.abs(d)) / g) * g; if (q === v) continue; const e = a[i] + Math.sign(d) * t; out.push(i ? [v, e] : [e, v], i ? [q, e] : [e, q]); v = q; }
+      return out;
+    };
+    const half = s => { let cut = -1; const out = [], c = [[0, 0], [w, 0], [w, h], [0, h]]; c.forEach((a, i) => { const b = c[(i + 1) % 4], u = far(a) * s, v = far(b) * s; if (u >= 0) out.push(a); if (u * v < 0) { if (u > 0) cut = out.length; const t = u / (u - v); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } }); if (cut >= 0) out.splice(cut + 1, 0, ...stairs(out[cut], out[(cut + 1) % out.length])); return out; };
     top.style.clipPath = poly(half(-1));
     const a = 2 * nx * nx - 1, b = 2 * nx * ny, mat = `matrix(${a}, ${b}, ${-b}, ${a}, ${2 * m * nx}, ${2 * m * ny})`;
-    flap.style.transform = mat; cast.style.transform = `translate(-5px, 4px) ${mat}`; flap.style.clipPath = cast.style.clipPath = poly(half(1).map(q => [w - q[0], q[1]]));
+    flap.style.transform = mat; cast.style.transform = `translate(-5px, 4px) ${mat}`; flap.style.clipPath = cast.style.clipPath = poly(half(1).map(q => { const u = 2 * far(q), on = Math.abs(u) < g * 3; return on ? [w - q[0] + u * nx, q[1] - u * ny] : [w - q[0], q[1]]; }));   // 摺線上的點畫在原地，兩邊才接得起來
     // 明暗：漸層的方向跟摺線垂直，從摺線開始算
     const light = (e, X, x0) => { e.style.setProperty('--a', Math.atan2(X, -ny) + 'rad'); e.style.setProperty('--s', px((x0 - w / 2) * X + (my - h / 2) * ny + (Math.abs(w * X) + Math.abs(h * ny)) / 2)); e.style.setProperty('--d', px(len / 2)); };
     light(sheen, -nx, w - mx); light(shade, nx, mx); sheen.style.opacity = 1 - p ** 4; cast.style.opacity = wide ? 1 - p ** 4 : 1 - near; flap.style.opacity = wide ? 1 : 1 - near;   // 手機的紙翻到書外面，最後淡掉 shade.style.opacity = 1 - p * .7;

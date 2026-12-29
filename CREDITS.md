@@ -25,3 +25,5 @@
 | `props.png` 的野餐籃 | 家裡 | [Pixel Picnic & Park Icons](https://reodesuxz.itch.io/free-pixel-picnic-park-icons-32x32)，reodesuxz（同上） | 縮小、改色 |
 | `props.png` 的花束、玫瑰、小熊、禮物盒 | 家裡 | [Mega Pack Vol.3](https://haconiq.itch.io/free-pixel-art-pack-11)，Pixel art by Shikumi no Hako（同上；圖由 AI 寫的程式畫出） | 縮小、改色 |
 | `props.png` 的電視、花瓶、小桌子 | 家裡 | 上面 Bitglow 的 Living Room & Kitchen | 改色、裁切；電視畫面由 `home.js` 畫 |
+| `album/` 的書皮、紙張、封面名牌、愛心、虛線 | 家裡的相簿 | [Complete UI Book Styles Pack – Travel Book Lite](https://crusenho.itch.io/complete-ui-book-styles-pack)，Crusenho（可免費使用和修改，需標示作者，不可轉賣） | 裁切、放大；書背、書籤和翻頁由程式畫 |
+| `album/stickers.png` | 相簿的貼紙 | [Pixel Art Cute Pastel Stickers](https://zeeenaab.itch.io/24-pixel-art-pastel-stickers-tileset-16x16)，zeeenaab（可免費使用，需標示作者） | 挑出 18 種重新排列 |
