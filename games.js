@@ -107,16 +107,16 @@ const Games = (() => {
         if (g.p >= 1) win('看，天晴了！');
       },
       draw(pal) {
-        const cx = W / 2, a = g.open, wet = (pal.w.rain || 0) > .05, top = G - 80;
+        const cx = W / 2, a = g.open, wet = (pal.w.rain || 0) > .05, top = G - 87 - Sprites.tall * 2, roof = x => top + 30 * (1 - Math.sqrt(Math.max(0, 1 - ((x - cx) / 52) ** 2)));   // roof：雨打在傘面的高度
         couple(cx + (a < .5 && wet ? Math.round(Math.sin(g.t * 30)) * .5 : 0), { jump: g.won ? hop() : 0 });
         if (a > .1) { c.save(); c.translate(cx, G + 1); c.scale(2, 2); Pixel.umbrella(c, 1, -33 - Sprites.tall, a); c.restore(); }
         c.fillStyle = `rgba(225,238,250,${.75 * clamp(pal.w.rain || 0, 0, 1)})`;
         if (wet) for (let i = 0, n = Math.round(W * .32); i < n; i++) {
           const x = (i * 61.7) % W, y = (i * 47.3 + g.t * (230 + i % 5 * 22)) % (G + 8);
-          if (Math.abs(x - cx) < 50 * a && y > top) continue;
+          if (Math.abs(x - cx) < 51 * a && y > roof(x) - 6) continue;
           if (y > G - 3) c.fillRect(Math.round(x) - 2, G - 1, 5, 1); else c.fillRect(Math.round(x), Math.round(y), 1, 8);
         }
-        if (wet && a > .8) for (let i = 0; i < 7; i++) if (Math.floor(g.t * 9 + i * 3) % 3 === 0) c.fillRect(cx - 42 + i * 14, top - 3 + Math.abs(i - 3), 2, 1);
+        if (wet && a > .8) for (let i = 0; i < 7; i++) if (Math.floor(g.t * 9 + i * 3) % 3 === 0) c.fillRect(cx - 42 + i * 14, Math.round(roof(cx - 42 + i * 14)) - 3, 2, 1);
       },
     },
 
@@ -179,8 +179,7 @@ const Games = (() => {
     const [pal, deco] = sceneAt(g.i, g.shift ? g.p : 1); pal.plane = 0;
     Pixel.sky(skyCv, pal, g.t, g.i * 3 + (g.scroll || 0), deco);
     c.setTransform(P, 0, 0, P, 0, 0); c.clearRect(0, 0, W, H); c.imageSmoothingEnabled = false;
-    c.fillStyle = Pixel.css(pal.g); c.fillRect(0, G, W, H - G); for (let x = 0; x < W; x += 5) c.fillRect(x + x * 7 % 3, G - 1, 2, 1);
-    c.fillStyle = Pixel.css(pal.k); c.fillRect(0, G + 14, W, H); for (let x = 0; x < W; x += 4) c.fillRect(x, G + 13, 2, 1);
+    Backdrop.soil(c, W, G, H, pal, 14, 'game');
     Deco.ground(c, W, G, g.id === 'shiba' ? [['meadow', 1]] : deco, g.t, 2);
     G1.draw(pal);
     for (const f of g.fx) { c.globalAlpha = clamp(f.l * 1.6, 0, 1); if (f.big) heart(f.x, f.y, f.c); else Pixel.heart(c, Math.round(f.x), Math.round(f.y), f.c); } c.globalAlpha = 1;

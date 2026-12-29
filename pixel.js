@@ -33,11 +33,27 @@ const Pixel = (() => {
     if (she) fit(c, pets[1][trot], 16 + G(), -15 - half(hop * .8), 36, 32);
     c.restore();
   }
-  // 兩個人一起撐的傘，a 是撐開的程度
+  /* 兩個人一起撐的透明傘。格子和角色一樣細（場景的兩倍），a 是撐開的程度，每種寬度只畫一次。
+     x 是傘柄，y+4 是傘面的下緣 */
+  const BROLLY = {};
+  function brolly(w) {
+    const cv = Object.assign(document.createElement('canvas'), { width: 112, height: 90 }), c = cv.getContext('2d'), INK = '#33232f', h = 30 + Math.round((52 - w) * .2), top = 44 - h, N = 6;
+    const P = (q, x, y, a = 1, b = 1) => { c.fillStyle = q; c.fillRect(56 + x, y, a, b); };
+    P(INK, -1, top + 4, 4, 82 - top); P('#eef4f8', 0, top + 4, 2, 80 - top);
+    const grip = [[0, 80], [0, 82], [1, 84], [3, 84], [5, 82]]; for (const [x, y] of grip) P(INK, x - 1, y - 1, 4, 4); for (const [x, y] of grip) P('#8fb4d8', x, y, 2, 2);
+    const hw = y => w * Math.sqrt(Math.max(0, 1 - ((h - y) / h) ** 2)), at = u => (Math.asin(Math.max(-1, Math.min(1, u))) + Math.PI / 2) / Math.PI * N;
+    const inside = (x, y) => y >= 0 && Math.abs(x) < w - 1 && Math.abs(x) <= hw(y) && y <= Math.round(h - 5 * Math.sin(at(x / w) % 1 * Math.PI));
+    for (let y = 0; y <= h; y++) for (let x = -w; x <= w; x++) if (inside(x, y)) {
+      const u = x / Math.max(1, hw(y)), th = at(u), k = Math.min(N - 1, Math.floor(th)), rim = !inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1);
+      P(rim ? '#7fa3bd' : th - k < .07 && k && y > 2 ? 'rgba(255,255,255,.9)' : k % 2 ? 'rgba(190,224,244,.5)' : 'rgba(214,238,250,.5)', x, top + y);
+      if (!rim && u < -.4 && u > -.58 && y > 5 && y < 20) P('rgba(255,255,255,.75)', x, top + y);
+    }
+    P(INK, -1, top - 4, 4, 5); P('#eef4f8', 0, top - 3, 2, 3);
+    return cv;
+  }
   function umbrella(c, x, y, a) {
-    const w = Math.round(25 * a); if (w < 3) return;
-    c.fillStyle = '#33232f'; c.fillRect(x, y + 3, 1, 17); c.fillRect(x, y - 2, 1, 2);
-    [[.35, 0], [.62, 1], [.82, 2], [.94, 3], [1, 4]].forEach(([k, j]) => { const q = Math.round(w * k); c.fillStyle = '#33232f'; c.fillRect(x - q - 1, y + j, q * 2 + 3, 1); c.fillStyle = '#ec7f6c'; c.fillRect(x - q, y + j, q * 2 + 1, 1); c.fillStyle = '#ffd9c9'; for (const s of [-.5, .5]) c.fillRect(Math.round(x + q * s) - 1, y + j, 3, 1); });
+    const w = Math.round(52 * a / 4) * 4; if (w < 8) return;
+    const smooth = c.imageSmoothingEnabled; c.imageSmoothingEnabled = false; c.drawImage(BROLLY[w] ??= brolly(w), x - 28, y - 18, 56, 45); c.imageSmoothingEnabled = smooth;
   }
   // 蝴蝶：翅膀開合兩格
   function butterfly(c, x, y, col, open) {
@@ -65,7 +81,7 @@ const Pixel = (() => {
   };
 
   /* ── 天空 ── */
-  // 三段天色、遠山、近山、草地亮/暗；sun/moon 是高度 0–1；city 是城市燈光
+  // 三段天色、遠山、近山、草地亮/暗；sun/moon 是高度 0–1；city 是城市燈光；sea 是海面（沒有草）。雲、城市、山和地面在 backdrop.js
   const SKY = {
     both:   { s: ['#8fb4e6', '#f2d3d6', '#ffecc2'], a: '#b7c2d8', n: '#96b59b', g: '#98c17a', k: '#6f9f5c', sun: .68, moon: .74, star: .25, city: 0 },
     day:    { s: ['#86c4e6', '#bfe3ec', '#fdf0d0'], a: '#a9d3b9', n: '#7fbb93', g: '#93c274', k: '#6a9f57', sun: .75, moon: 0, star: 0, city: 0 },
@@ -80,8 +96,8 @@ const Pixel = (() => {
     xmas:   { s: ['#131a3e', '#2b2f61', '#7a5179'], a: '#8e93bd', n: '#c4cce4', g: '#f2f5fb', k: '#c6d1e6', sun: 0, moon: .5, star: .8, city: 1, w: 'snow' },
   };
   // 只在同一頁變化時使用的天空：高空、海上夕陽、雨過天晴
-  SKY.high = { s: ['#4f93d8', '#8cc4ee', '#dff1f6'], a: '#8fc0dc', n: '#74aace', g: '#6aa3cb', k: '#4c83ae', sun: .8, moon: 0, star: 0, city: 0 };
-  SKY.oversea = { ...SKY.sunset, a: '#8b6f9c', n: '#6b6a9a', g: '#5f7fae', k: '#46628f', city: 0 };
+  SKY.high = { s: ['#4f93d8', '#8cc4ee', '#dff1f6'], a: '#8fc0dc', n: '#74aace', g: '#6aa3cb', k: '#4c83ae', sun: .8, moon: 0, star: 0, city: 0, sea: 1 };
+  SKY.oversea = { ...SKY.sunset, a: '#8b6f9c', n: '#6b6a9a', g: '#5f7fae', k: '#46628f', city: 0, sea: 1 };
   SKY.clearing = { s: ['#88a8c2', '#c2d5d8', '#f6e6c4'], a: '#93b3a6', n: '#739a85', g: '#89b27a', k: '#648d5e', sun: .42, moon: 0, star: 0, city: .2 };
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const mix = (a, b, t) => { const p = Array.isArray(a) ? a : rgb(a), q = Array.isArray(b) ? b : rgb(b); return p.map((v, i) => v + (q[i] - v) * t); };
@@ -90,16 +106,14 @@ const Pixel = (() => {
   function blend(n1, n2, t) {
     const A = SKY[n1] || n1, B = SKY[n2] || n2, o = { s: A.s.map((c, i) => mix(c, B.s[i], t)), w: {} };
     for (const k of 'angk') o[k] = mix(A[k], B[k], t);
-    for (const k of ['sun', 'moon', 'star', 'city']) o[k] = num(A[k], B[k], t);
+    for (const k of ['sun', 'moon', 'star', 'city', 'sea']) o[k] = num(A[k] || 0, B[k] || 0, t);
     for (const [q, m] of [[A, 1 - t], [B, t]]) for (const [k, v] of Object.entries(typeof q.w === 'string' ? { [q.w]: 1 } : q.w || {})) o.w[k] = (o.w[k] || 0) + v * m;
     return o;
   }
 
   const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
   const rnd = seeded(1014), STARS = Array.from({ length: 90 }, () => [rnd(), rnd() * .62, rnd()]);
-  const BUILD = Array.from({ length: 70 }, () => [6 + Math.floor(rnd() * 9), 8 + Math.floor(rnd() * 26), rnd()]);
   const DROPS = Array.from({ length: 70 }, () => [rnd(), rnd(), rnd()]);
-  const CLOUDS = [[.12, .16, 26], [.46, .09, 34], [.78, .24, 28], [1.05, .13, 22]];
 
   function disc(c, x, y, r, col) {
     c.fillStyle = col;
@@ -134,12 +148,7 @@ const Pixel = (() => {
         if (i * i + j * j <= R * R + R * .6 && (i - R * .5) ** 2 + (j + R * .25) ** 2 > r2) c.fillRect(x + i, y + j, 1, 1);
       c.globalAlpha = 1;
     }
-    const ca = .75 - pal.star * .6;
-    c.fillStyle = `rgba(255,252,244,${ca})`;
-    for (const [x, y, w] of CLOUDS) {
-      const X = Math.floor(((x * W + t * 1.2) % (W + 60)) - 40), Y = Math.floor(y * H);
-      c.fillRect(X, Y, w, 4); c.fillRect(X + 4, Y - 3, w * .4, 3); c.fillRect(X + w * .45, Y - 5, w * .32, 5); c.fillRect(X + 3, Y + 4, w - 8, 1);
-    }
+    Backdrop.clouds(c, W, H, pal, t);
     // 飛往對方身邊的飛機
     if (pal.plane > .05) {
       const u = (t * .045) % 1, X = Math.floor(u * (W + 60)) - 30, Y = Math.floor(H * .13 - Math.sin(u * Math.PI) * H * .07);
@@ -148,26 +157,8 @@ const Pixel = (() => {
       c.drawImage(JET ??= jet(), X - 4, Y - 4);
       c.globalAlpha = 1;
     }
-    // 遠方的城市
-    if (pal.city > .02) {
-      let x = -Math.floor(scroll * 10) % 12 - 12; const base = mix(pal.a, pal.s[1], .35);
-      for (let i = 0; x < W; i++) {
-        const [w, h, p] = BUILD[i % BUILD.length], y = hz - h + 6;
-        c.fillStyle = css(base, Math.min(1, pal.city * 1.6)); c.fillRect(x, y, w, h + 30);
-        for (let j = 2; j < h - 2; j += 4) for (let k = 2; k < w - 2; k += 3)
-          if ((i * 7 + j * 3 + k * 5) % 11 < 5) { c.fillStyle = `rgba(255,214,130,${pal.city * (.45 + p * .4)})`; c.fillRect(x + k, y + j, 1, 2); }
-        x += w + 1;
-      }
-    }
-    const hill = (colr, y0, amp, f, sp) => {
-      c.fillStyle = css(colr);
-      for (let x = 0; x < W; x += 2) {
-        const u = (x + scroll * sp) * f, y = Math.floor(y0 - amp * (.5 + .32 * Math.sin(u) + .18 * Math.sin(u * 2.3 + 1)));
-        c.fillRect(x, y, 2, H - y);
-      }
-    };
-    hill(pal.a, hz + 12, H * .11, .021, 14);
-    hill(pal.n, hz + 20, H * .08, .034, 30);
+    Backdrop.city(c, W, hz, pal, scroll, t);
+    Backdrop.hills(c, W, H, hz, pal, scroll);
     if (deco) Deco.sky(cv, deco, t, hz);
     const fall = (al, n, fn) => { if (al > .03) { c.globalAlpha = al; for (let i = 0; i < n; i++) fn(...DROPS[i], i); c.globalAlpha = 1; } };
     fall(pal.w.snow, 70, (x, y, p) => { c.fillStyle = '#fff'; const s = p > .7 ? 2 : 1; c.fillRect(Math.floor((x * W + Math.sin(t * .6 + p * 9) * 5) % W), Math.floor((y * H + t * (7 + p * 8)) % H), s, s); });

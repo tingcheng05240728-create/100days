@@ -361,10 +361,7 @@ let worn, wornAt = -9;
 function drawWalk(t, pal, deco) {
   const c = walkC.getContext('2d'), W = walkW, H = walkH, gy = H - Math.round(groundPx / S);
   c.setTransform(fine, 0, 0, fine, 0, 0); c.clearRect(0, 0, W, H);
-  c.fillStyle = Pixel.css(pal.g); c.fillRect(0, gy, W, H - gy);
-  for (let x = 0; x < W; x += 5) c.fillRect(x + (x * 7 % 3), gy - 1, 2, 1);
-  c.fillStyle = Pixel.css(pal.k); c.fillRect(0, gy + 13, W, H - gy);
-  for (let x = 0; x < W; x += 4) c.fillRect(x, gy + 12, 2, 1);
+  Backdrop.soil(c, W, gy, H, pal);
   Deco.ground(c, W, gy, deco, t, zoom);
   // 小路與每一站的愛心
   const a = Math.round(pad / S), b = Math.round((VW - pad) / S), py = gy + 6;
@@ -389,10 +386,10 @@ function drawWalk(t, pal, deco) {
   const fu = now.flight ? shiftU[cur] ?? 0 : 1, look = fu < .05 ? 4 : fu < .7 ? -1 : fu < 1 ? 3 : 0;
   c.save(); c.translate(Math.round(px), gy + 1); c.scale(zoom, zoom);
   bubble.classList.toggle('over', (pal.w.rain || 0) > .03);   // 撐傘時對話框往上讓一點
-  if ((pal.w.rain || 0) > .03) Pixel.umbrella(c, 1, -33 - (Sprites.tall || 0), clamp(pal.w.rain * 1.8, 0, 1));
   const hat = hatOf(now.wear), dress = Closet.by?.join() || now.wear; bubble.classList.toggle('hat', hat > 0); bubble.classList.toggle('santa', hat > 1);
   if (worn !== dress) { worn = dress; wornAt = t; }   // 走到新的一站就換衣服
   if (look >= 0) Pixel.party(c, 0, 0, { walking: walker.walking, flip: walker.flip, t, look: look || (now.sing && !Closet.by ? 2 : 0), wear: now.wear, by: Closet.by, jump: walker.jump > 0 ? Math.abs(Math.sin(walker.jump * Math.PI * 2)) * 3 : 0 });
+  if ((pal.w.rain || 0) > .03) Pixel.umbrella(c, 1, -33 - (Sprites.tall || 0), clamp(pal.w.rain * 1.8, 0, 1));
   // 換裝時閃一圈小星星
   const w = (t - wornAt) / .8;
   if (w >= 0 && w < 1 && look >= 0) for (let i = 0; i < 14; i++) {
