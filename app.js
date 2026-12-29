@@ -4,7 +4,7 @@ const src = (n, dir = '') => `photos/${dir}p${String(n).padStart(3, '0')}.jpg`;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const LAST = CHAPTERS.length - 1;
-const HATS = ['party', 'sakura', 'sunmoon', 'zodiac', 'sing', 'travel', 'sea', 'shiba', 'winter', 'xmas', 'hundred', 'film'];   // 頭上有帽子或蝴蝶結的衣服
+const HATS = ['party', 'street', 'dusk', 'sakura', 'sunmoon', 'zodiac', 'sing', 'travel', 'sea', 'home', 'rain', 'pajama', 'shiba', 'winter', 'xmas', 'hundred', 'film'];   // 頭上有帽子、髮飾或包頭的衣服
 
 /* ───────── 產生章節 ───────── */
 const story = $('#story');
