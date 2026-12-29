@@ -1,4 +1,4 @@
-/* 我們的家：相簿。一頁四張、可以翻頁，右下角的兩個人會看著照片聊天、做表情。
+/* 我們的家：相簿。一頁四張、可以翻頁，左下角的兩個人會看著照片聊天、做表情。
    對話和表情在 home-talk.js 的 ALBUM_TALK。照片用小圖，一次只放一頁，點了才載入大圖。 */
 const Album = (() => {
   const $ = s => document.querySelector(s), dlg = $('#album'), leaf = $('#albumLeaf'), say = $('#albumSay'), PER = 4;
@@ -7,7 +7,7 @@ const Album = (() => {
   for (const ch of CHAPTERS) for (const n of ch.pics || []) if (!seen.has(n)) { seen.add(n); list.push({ n, note: ch.title }); }
   for (const n of WALL_PICS) if (!seen.has(n)) { seen.add(n); list.push({ n, note: '' }); }
   const pages = Math.ceil(list.length / PER), pics = i => list.slice(i * PER, i * PER + PER);
-  let page = 0, timer = 0, turning = 0, script = [], left = 0, who = 0, mood = '', last = 0;
+  let page = 0, timer = 0, script = [], left = 0, who = 0, mood = '', last = 0;
 
   /* ── 對話：這一頁的照片有專屬的就先說，說完再聊別的 ── */
   const bag = []; const any = () => { if (!bag.length) bag.push(...[...ALBUM_TALK.any].sort(() => Math.random() - .5)); return bag.pop(); };
@@ -18,7 +18,7 @@ const Album = (() => {
     say.firstElementChild.textContent = m[3]; say.className = who ? 'she' : 'he'; say.style.animation = 'none'; void say.offsetWidth; say.style.animation = '';
     face(who, mood, true); face(1 - who, mood === '愛' ? '羞' : '', false);
   }
-  /* ── 右下角的兩個人：半身像，一種表情一張圖（photos/we/） ── */
+  /* ── 左下角的兩個人：半身像，一種表情一張圖（photos/we/） ── */
   const FACE = { 笑: 'smile', 羞: 'shy', 愛: 'love', 驚: 'wow', 哭: 'cry', 想: 'think' }, SIGN = { 笑: '♪', 驚: '！', 想: '？' }, we = ['he', 'she'].map(k => document.querySelector(`#albumWho .${k}`));
   const pic = (p, f) => `photos/we/${p ? 'she' : 'he'}-${f}.webp`;
   function face(p, m, on) {
@@ -34,37 +34,116 @@ const Album = (() => {
     if ((left -= dt) < 0) line();
   }
 
-  /* ── 翻頁 ── */
-  function show() {
-    leaf.replaceChildren(...pics(page).map(({ n, note }, i) => {
-      const b = document.createElement('button'), im = document.createElement('img'), t = document.createElement('span'); b.type = 'button'; b.dataset.n = n;
-      im.alt = note || '我們的回憶照片'; im.decoding = 'async'; im.draggable = false; im.src = src(n, 't/'); t.textContent = note; b.style.rotate = [-1.2, 1, .8, -1][i] + 'deg'; b.append(im, t); return b;
-    }));
-    $('#albumN').textContent = `${page + 1}／${pages}`; $('#albumPrev').disabled = page === 0; $('#albumNext').disabled = page === pages - 1;
-    for (const { n } of pics(page + 1)) new Image().src = src(n, 't/');   // 先備好下一頁
-    const own = pics(page).map(p => ALBUM_TALK[p.n]).filter(Boolean); script = own.length ? [...own[Math.floor(Math.random() * own.length)]] : [...any()]; line();
+  /* ── 翻頁：像真的紙，沿著一條斜的摺線翻過去 ──
+     leaf 是右邊那一頁的範圍，左邊緣就是裝訂線。右下角被拉到 P，摺線是角和 P 的中垂線：
+     摺線外側的紙被掀起來（flap，看到背面），底下露出下一頁（under）。
+     p 是翻了多少（0 沒翻、1 翻到左邊），l 是紙角離桌面多高。手機一次一頁，電腦左右攤開兩頁。 */
+  const book = $('#albumBook'), next = $('#albumNext'), wideQ = matchMedia('(min-width: 900px) and (min-height: 600px)'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const el = (c, ...kids) => { const d = document.createElement('div'); d.className = c; d.append(...kids); return d; };
+  const lim = (v, a, b) => Math.max(a, Math.min(b, v)), cache = new Map(), sheen = el('sheen'), flap = el('flap'), cast = el('cast'), shade = el('shade'), rings = book.querySelector('.rings.over');
+  let k = 0, p = 0, l = 0, raf = 0, end = null, idle = 0, hover = false, wide = false, top = null;
+  function sheet(i, side) {   // side：all 整頁四張、L 左頁、R 右頁
+    const key = i + side; if (cache.has(key)) return cache.get(key);
+    const box = el('mount'), pg = el(`pg ${side}`, box); pg.dataset.i = i;
+    if (side !== 'R') { const h = document.createElement('h2'); h.textContent = '我們的相簿'; pg.prepend(h); }
+    pics(i).forEach(({ n, note }, j) => {
+      if (side === 'L' && j > 1 || side === 'R' && j < 2) return;
+      const b = document.createElement('button'), im = document.createElement('img'), t = document.createElement('span'); b.type = 'button'; b.dataset.n = n; b.className = `k${j + 1}`;
+      im.alt = note || '我們的回憶照片'; im.decoding = 'async'; im.draggable = false; im.src = src(n, 't/'); t.textContent = note; b.style.rotate = [-1.2, 1, .8, -1][j] + 'deg'; b.append(im, t); box.append(b);
+    });
+    cache.set(key, pg); return pg;
   }
+  // 疊好第 i 張紙：上面是第 i 頁，底下是第 i+1 頁
+  function stack(i) {
+    k = i; const more = i + 1 < pages, R = wide ? 'R' : 'all', use = (q, c) => { q.className = `pg ${q.classList[1]} ${c}`; q.inert = c !== 'top' && c !== 'left'; q.style.clipPath = ''; return q; };
+    top = use(sheet(i, R), 'top'); flap.replaceChildren(...(more && wide ? [use(sheet(i + 1, 'L'), 'back')] : []), sheen);
+    leaf.replaceChildren(...[wide && use(sheet(i, 'L'), 'left'), more && use(sheet(i + 1, R), 'under'), shade, top, cast, flap].filter(Boolean));
+  }
+  const px = v => v.toFixed(1) + 'px', poly = a => a.length > 2 ? `polygon(${a.map(q => px(q[0]) + ' ' + px(q[1])).join()})` : 'polygon(0 0)';
+  function draw() {
+    const w = leaf.clientWidth, h = leaf.clientHeight, x = w - 2 * w * p; l = lim(l, 0, Math.sqrt(Math.max(0, w * w - x * x)) * .98);   // 紙不會被扯離裝訂線
+    const dx = w - x, dy = l, len = Math.hypot(dx, dy), up = len > 1; flap.hidden = cast.hidden = shade.hidden = !up; next.classList.toggle('busy', !!(end || drag)); const near = up ? lim(wide ? (p - .94) / .06 : (p - .86) / .14, 0, 1) : 0; rings.style.opacity = wide ? near : 0; if (!up) { top.style.clipPath = ''; return; }
+    const nx = dx / len, ny = dy / len, mx = (w + x) / 2, my = h - l / 2, m = mx * nx + my * ny, far = q => q[0] * nx + q[1] * ny - m;
+    const half = s => { const out = [], c = [[0, 0], [w, 0], [w, h], [0, h]]; c.forEach((a, i) => { const b = c[(i + 1) % 4], u = far(a) * s, v = far(b) * s; if (u >= 0) out.push(a); if (u * v < 0) { const t = u / (u - v); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } }); return out; };
+    top.style.clipPath = poly(half(-1));
+    const a = 2 * nx * nx - 1, b = 2 * nx * ny, mat = `matrix(${a}, ${b}, ${-b}, ${a}, ${2 * m * nx}, ${2 * m * ny})`;
+    flap.style.transform = mat; cast.style.transform = `translate(-5px, 4px) ${mat}`; flap.style.clipPath = cast.style.clipPath = poly(half(1).map(q => [w - q[0], q[1]]));
+    // 明暗：漸層的方向跟摺線垂直，從摺線開始算
+    const light = (e, X, x0) => { e.style.setProperty('--a', Math.atan2(X, -ny) + 'rad'); e.style.setProperty('--s', px((x0 - w / 2) * X + (my - h / 2) * ny + (Math.abs(w * X) + Math.abs(h * ny)) / 2)); e.style.setProperty('--d', px(len / 2)); };
+    light(sheen, -nx, w - mx); light(shade, nx, mx); sheen.style.opacity = 1 - p ** 4; cast.style.opacity = wide ? 1 - p ** 4 : 1 - near; flap.style.opacity = wide ? 1 : 1 - near;   // 手機的紙翻到書外面，最後淡掉 shade.style.opacity = 1 - p * .7;
+  }
+  // 平常右下角微微翹起；最後一頁沒有下一頁，就不翹
+  const rest = () => { if (k >= pages - 1) return [0, 0]; const s = (hover ? 84 : 64) * (leaf.clientHeight < 420 ? .75 : 1); return [s / 2 / leaf.clientWidth, s * .84]; };
+  function glide(p1, l1, ms, bump, ease, done) {   // 從現在的樣子動到 (p1, l1)
+    cancelAnimationFrame(raf); const p0 = p, l0 = l, t0 = performance.now(); end = done ? { p: p1, l: l1, done } : null;
+    const step = now => {
+      const u = lim((now - t0) / ms, 0, 1), e = ease(u); p = p0 + (p1 - p0) * e; l = l0 + (l1 - l0) * e + bump * Math.sin(Math.PI * e);
+      if (u < 1) { draw(); raf = requestAnimationFrame(step); } else if (end) finish(); else draw();
+    }; raf = requestAnimationFrame(step);
+  }
+  const soft = u => u < .5 ? 2 * u * u : 1 - (2 - 2 * u) ** 2 / 2, out = u => 1 - (1 - u) ** 3;
+  function curl(ms = 420) { if (calm.matches) { [p, l] = rest(); draw(); } else glide(...rest(), ms, 0, out); }
+  function breathe() { if (!dlg.open || drag || end || hover || calm.matches || document.hidden || !cover.hidden || $('#box').open || k >= pages - 1) return; const [a, b] = rest(); p = a; l = b; glide(a, b, 900, 16, soft); }
+  function finish() { if (!end) return; cancelAnimationFrame(raf); const f = end; end = null; p = f.p; l = f.l; f.done(); }   // 還在翻就先翻完
+  function land(i) {   // 停在第 i 頁
+    const fresh = i !== page; page = i; stack(i); $('#albumN').textContent = `${page + 1}／${pages}`; $('#albumPrev').disabled = page === 0; next.hidden = page === pages - 1;
+    for (const [key, q] of cache) if (Math.abs(q.dataset.i - i) > 1) cache.delete(key);
+    if (i) for (const s of wide ? ['L', 'R'] : ['all']) sheet(i - 1, s);   // 上一頁也先備好
+    if (fresh) chat();
+  }
+  function chat() { const own = pics(page).map(q => ALBUM_TALK[q.n]).filter(Boolean); script = own.length ? [...own[Math.floor(Math.random() * own.length)]] : [...any()]; line(); }
+  const gone = ms => glide(1, 0, ms, 0, out, () => { land(k + 1); p = l = 0; draw(); curl(); });   // 翻過去
+  const back = ms => glide(...rest(), ms, 0, out, () => { land(k); draw(); });                     // 翻回來
   function turn(d) {
-    const to = page + d; if (to < 0 || to >= pages || turning) return; Music.blip(d > 0 ? 'E5' : 'C5', .08); page = to;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { show(); return; }
-    leaf.className = d > 0 ? 'out' : 'out back'; turning = setTimeout(() => { show(); leaf.className = d > 0 ? 'in' : 'in back'; turning = 0; }, 150);
+    finish(); if (drag?.on) return; const to = page + d; if (to < 0 || to >= pages) return; Music.blip(d > 0 ? 'E5' : 'C5', .08);
+    if (calm.matches) { land(to); [p, l] = rest(); draw(); return; }
+    const lift = leaf.clientHeight * .2;
+    if (d > 0) glide(1, 0, 720, lift, soft, () => { land(k + 1); p = l = 0; draw(); curl(); }); else { stack(to); p = 1; l = 0; draw(); glide(...rest(), 720, lift, soft, () => { land(k); draw(); }); }
   }
-  $('#albumPrev').onclick = () => turn(-1); $('#albumNext').onclick = () => turn(1); $('#albumClose').onclick = () => dlg.close();
+  $('#albumPrev').onclick = () => turn(-1); next.onclick = e => { if (!swiped || !e.detail) turn(1); swiped = false; }; $('#albumClose').onclick = () => dlg.close();
+  next.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { hover = true; if (!end && !drag) curl(200); } });
+  next.addEventListener('pointerleave', () => { if (hover) { hover = false; if (!end && !drag) curl(200); } });
   dlg.addEventListener('keydown', e => { if (!cover.hidden) return; if (e.key === 'ArrowRight') turn(1); else if (e.key === 'ArrowLeft') turn(-1); });
-  let from = null, swiped = false;
-  leaf.addEventListener('pointerdown', e => { if (e.isPrimary) { from = [e.clientX, e.clientY]; swiped = false; } });
-  addEventListener('pointerup', e => { if (!from || !e.isPrimary) return; const x = e.clientX - from[0], y = e.clientY - from[1]; from = null; if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(y) * 1.4) { swiped = true; turn(x < 0 ? 1 : -1); } });
-  addEventListener('pointercancel', () => { from = null; });
-  leaf.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || swiped || turning) { swiped = false; return; } openPhoto(+b.dataset.n, b.firstChild.alt); });
+
+  /* 用手指翻：紙跟著手指走，放開時看翻了多少、滑多快，決定翻過去還是彈回來 */
+  let drag = null, swiped = false;
+  function follow() {
+    if (!drag?.on) return; p += (drag.p - p) * .4; l += (drag.l - l) * .4; draw(); raf = requestAnimationFrame(follow);
+  }
+  book.addEventListener('pointerdown', e => {
+    swiped = false; if (!e.isPrimary || e.button || drag || !cover.hidden || e.target.closest('#albumClose, #albumWho')) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, at: e.clientX, t: e.timeStamp, v: 0, on: false };
+  });
+  addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y, w = leaf.clientWidth, h = leaf.clientHeight;
+    if (!drag.on) {
+      if (Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(dy)) return;
+      finish(); const d = dx < 0 ? 1 : -1; swiped = true; if (page + d < 0 || page + d >= pages || calm.matches) { if (calm.matches) turn(d); drag = null; return; }
+      cancelAnimationFrame(raf); drag.on = true; drag.d = d; drag.w = wide ? w * 1.5 : d > 0 ? Math.max(drag.x - leaf.getBoundingClientRect().left, w * .6) : w * .85;
+      if (d < 0) { stack(page - 1); p = 1; l = 0; } raf = requestAnimationFrame(follow);
+    }
+    const dt = e.timeStamp - drag.t; if (dt > 0) { drag.v = drag.v * .5 + (e.clientX - drag.at) / dt * .5; drag.at = e.clientX; drag.t = e.timeStamp; }
+    const [r] = rest(), q = lim(drag.d > 0 ? r - dx / drag.w : 1 - dx / drag.w, .01, 1); drag.p = q; drag.l = Math.max(0, Math.sin(Math.PI * q) * h * .16 + 24 * (1 - q) - dy * .35);
+  });
+  function drop(e, cancel) {
+    if (!drag || e.pointerId !== drag.id) return; const g = drag; drag = null; if (!g.on) return; cancelAnimationFrame(raf);
+    const v = cancel || e.timeStamp - g.t > 90 ? 0 : g.v, go = cancel ? g.d < 0 : Math.abs(v) > .35 ? v < 0 : g.d > 0 ? p > .3 : p > .7, ms = 240 + 260 * (go ? 1 - p : p);
+    if (go === g.d > 0) Music.blip(go ? 'E5' : 'C5', .08);
+    if (go) gone(ms); else back(ms);
+  }
+  addEventListener('pointerup', e => drop(e)); addEventListener('pointercancel', e => drop(e, true));
+  leaf.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || swiped || end) { swiped = false; return; } openPhoto(+b.dataset.n, b.firstChild.alt); });
+  addEventListener('resize', () => { if (!dlg.open) return; finish(); cancelAnimationFrame(raf); drag = null; lay(); });
+  function lay() { if (wide !== wideQ.matches) { wide = wideQ.matches; cache.clear(); } land(page); [p, l] = rest(); draw(); }   // 照現在的畫面大小重新排
   $('#albumWho').onclick = () => { script = script.length ? script : [...any()]; line(); Music.blip('G5', .06); };   // 點人物：說下一句
-  dlg.addEventListener('close', () => { clearInterval(timer); clearTimeout(turning); clearTimeout(lid); turning = 0; leaf.className = ''; leaf.replaceChildren(); });   // 關上就把照片放掉
+  dlg.addEventListener('close', () => { clearInterval(timer); clearInterval(idle); clearTimeout(lid); cancelAnimationFrame(raf); end = drag = null; hover = false; leaf.replaceChildren(); flap.replaceChildren(); cache.clear(); });   // 關上就把照片放掉
   // 先看到封面，一下子就自己翻開；點一下馬上開
   const cover = $('#albumCover'); let lid = 0; $('#albumSince').textContent = `${START_DATE.join('.')} 開始`;
-  function lift() { clearTimeout(lid); if (cover.className) return; cover.className = 'open'; Music.blip('G5', .08); lid = setTimeout(() => { cover.hidden = true; }, 480); $('#albumNext').focus({ preventScroll: true }); }
+  function lift() { clearTimeout(lid); if (cover.className) return; cover.className = 'open'; Music.blip('G5', .08); lid = setTimeout(() => { cover.hidden = true; }, 480); (next.hidden ? $('#albumClose') : next).focus({ preventScroll: true }); }
   cover.onclick = lift;
   function open() {
     warm(); cover.className = ''; cover.hidden = matchMedia('(prefers-reduced-motion: reduce)').matches; clearTimeout(lid); if (!cover.hidden) lid = setTimeout(lift, 1100);
-    dlg.showModal(); show(); last = performance.now(); clearInterval(timer); timer = setInterval(tick, 200);
+    dlg.showModal(); lay(); chat(); clearInterval(idle); idle = setInterval(breathe, 3600); last = performance.now(); clearInterval(timer); timer = setInterval(tick, 200);
   }
-  return { open, get on() { return dlg.open; }, debug: { list, pages, turn, tick, get page() { return page; }, get mood() { return mood; }, face } };
+  return { open, get on() { return dlg.open; }, debug: { list, pages, turn, tick, pose(a, b) { cancelAnimationFrame(raf); p = a; l = b; draw(); }, get now() { return { k, p, l, busy: !!end, drag: !!drag?.on }; }, get page() { return page; }, get mood() { return mood; }, face } };
 })();
