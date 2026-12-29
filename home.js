@@ -498,7 +498,7 @@ const Home = (() => {
     if (fest.balloon) [[212, 104], [286, 108], [346, 128], [440, 128], [112, 92], [118, 95]].forEach(([x, y], i) => list.push([y, () => A.balloon(R, x, y, fest.balloon[i % fest.balloon.length], T, i)]));
     }
     // 在院子淋到雨就撐傘，靠近時一起撐一把
-    if (wx.rain > .25) { const out = P.filter(p => p.y > 203 && !p.bed), up = (x, y) => list.push([y + .7, () => Pixel.umbrella(c, Math.round(x), Math.round(y) - 45, lim(wx.rain * 1.5, 0, 1))]); if (out.length === 2 && Math.abs(P[0].x - P[1].x) < 32 && Math.abs(P[0].y - P[1].y) < 14) up((P[0].x + P[1].x) / 2, Math.max(P[0].y, P[1].y)); else out.forEach(p => up(p.x, p.y)); }
+    if (wx.rain > .25) { const out = P.filter(p => p.y > 203 && !p.bed), up = (x, y, z) => list.push([y + z, () => Pixel.umbrella(c, Math.round(x), Math.round(y) - 45, lim(wx.rain * 1.5, 0, 1))]); if (out.length === 2 && Math.abs(P[0].x - P[1].x) < 32 && Math.abs(P[0].y - P[1].y) < 14) up((P[0].x + P[1].x) / 2, Math.max(P[0].y, P[1].y), .7); else out.forEach(p => up(p.x, p.y, -.1)); }   // 一個人撐時傘柄在身後，才不會擋到臉
     list.sort((a, b) => a[0] - b[0]).forEach(l => l[1]());
     for (let i = 0; i < 3; i++) if (!camUp && mode !== 'night' && wx.rain + wx.snow + wx.wind < .4) Pixel.butterfly(c, Math.round(414 + Math.sin(T * .7 + i * 2) * 26), Math.round(212 + Math.sin(T * 1.6 + i) * 9), ['#8fb4ff', '#ffd58a', '#f3a3b5'][i], Math.floor(T * 6 + i) % 2);
     // 晚上：整個變暗，燈和火的旁邊亮
