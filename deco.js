@@ -37,6 +37,8 @@ const Deco = (() => {
   const COL = ['#ec7f6c', '#ffd58a', '#8fb4ff', '#f3a3b5', '#8fcf9f'];
   const blink = (t, i) => Math.sin(t * 2.4 + i * 1.9) > -.25;
 
+  // 燭火：會一閃一閃，y 是燭芯
+  const flame = (c, x, y, t, k = 1) => { const f = Math.floor(t * 7) % 2; disc(c, x, y - 2 * k, 3 * k, 'rgba(255,220,120,.35)'); R(c, '#ff9d3c', x - k + 1, y - (3 + f) * k, 2 * k - 1, (3 + f) * k); R(c, '#ffe27a', x, y - 2 * k, k, k); };
   const stand = (k, sink = 0) => (c, x, g) => Props.stand(c, k, x, g, sink);
   // 聖誕樹：近的小一點，遠處森林裡高的用大棵的；燈和星星會閃
   function xtree(c, x, g, t, h = 25) {
@@ -53,16 +55,13 @@ const Deco = (() => {
     pine: stand('pine', 2), palm(c, x, g, t, i = 0) { Props.stand(c, i % 2 ? 'palmB' : 'palmA', x, g, 1); }, snowman: stand('snowman', 1), bench: stand('bench', 3),
     lamp(c, x, g) { disc(c, x, g - 36, 11, 'rgba(255,222,140,.2)'); disc(c, x, g - 36, 7, 'rgba(255,222,140,.2)'); Props.stand(c, 'lamp', x, g, 1); },
     flower(c, x, g, t, i = 0) { Props.stand(c, ['flR', 'flY', 'flW', 'flB'][i % 4], x, g, 1); Props.stand(c, 'daisy', x + (i % 2 ? 11 : -11), g); },
-    sunflower(c, x, g) { R(c, '#4f8a55', x, g - 14, 1, 14); R(c, '#4f8a55', x + 1, g - 7, 3, 1); R(c, '#4f8a55', x - 3, g - 5, 3, 1); disc(c, x, g - 17, 4, '#ffc53d'); disc(c, x, g - 17, 2, '#7a4a28'); },
+    sunflower: stand('sunflower', 1),
     hydrangea(c, x, g) { Props.stand(c, 'bush', x, g - 2); Props.stand(c, 'flB', x - 7, g, 1); Props.stand(c, 'flB', x + 7, g, 1); },
-    cake(c, x, g, t) { R(c, '#fff6e6', x - 8, g - 7, 17, 7); R(c, '#f3a3b5', x - 8, g - 7, 17, 2); for (let i = -7; i < 8; i += 4) R(c, '#f3a3b5', x + i, g - 5, 2, 1); R(c, '#fff6e6', x - 5, g - 13, 11, 6); R(c, '#ec7f6c', x - 5, g - 13, 11, 2); R(c, '#8fb4ff', x, g - 17, 1, 4); R(c, '#ffd15a', x, g - 19 - (Math.floor(t * 5) % 2), 1, 2 + (Math.floor(t * 5) % 2)); },
-    speaker(c, x, g, t) { const b = Math.floor(t * 4) % 2; R(c, '#33232f', x - 6, g - 21, 13, 21); R(c, '#54465f', x - 5, g - 20, 11, 19); disc(c, x, g - 7, 4, '#2b1d28'); disc(c, x, g - 7, 1 + b, '#ec7f6c'); disc(c, x, g - 16, 2, '#2b1d28'); R(c, '#ffd58a', x, g - 16, 1, 1); },
-    table(c, x, g, t) { R(c, '#8a5638', x - 7, g - 9, 15, 2); R(c, '#6b4133', x, g - 7, 1, 7); R(c, '#6b4133', x - 3, g - 1, 7, 1); for (const d of [-4, 3]) { R(c, '#fff6e6', x + d, g - 12, 3, 3); R(c, 'rgba(255,255,255,.7)', x + d + 1 + (Math.floor(t * 2) % 2), g - 15, 1, 2); } },
-    cafe(c, x, g) {
-      R(c, '#f7e3c4', x - 17, g - 22, 35, 22); R(c, '#7a4a38', x - 17, g - 28, 35, 6); disc(c, x, g - 25, 2, '#fff6e6'); R(c, '#fff6e6', x + 3, g - 26, 1, 2);
-      for (let i = 0; i < 9; i++) R(c, i % 2 ? '#fff6e6' : '#d95f50', x - 18 + i * 4, g - 22, 4, 5);
-      R(c, '#7a4a38', x - 4, g - 13, 9, 13); R(c, '#ffe39a', x - 2, g - 11, 5, 6); for (const d of [-14, 8]) { R(c, '#7a4a38', x + d, g - 14, 7, 8); R(c, '#ffe39a', x + d + 1, g - 13, 5, 6); }
-    },
+    cake(c, x, g, t, i = 0) { const big = (i >> 2) % 2 < 1; Props.stand(c, big ? 'cakeS' : 'cakeP', x, g, 1); if (big) flame(c, x, g - 37, t); },   // 五層的，或是有草莓的
+    speaker(c, x, g, t) { const b = Math.floor(t * 4) % 2; Props.stand(c, 'speaker', x, g, 1); disc(c, x, g - 12, 2 + b, '#ec7f6c'); R(c, '#ffd58a', x - 1, g - 13, 2, 2); },
+    table(c, x, g, t) { const f = Math.floor(t * 3) % 4; Props.stand(c, 'table', x, g, 1); Props.put(c, 'cup' + f, x - 10, g - 28); Props.put(c, 'cup' + (f + 2) % 4, x + 2, g - 26); },
+    // 咖啡廳：小木屋換棕色屋頂，加遮雨棚和咖啡招牌；招牌上的杯子會冒煙
+    cafe(c, x, g, t) { Props.stand(c, 'cafe', x, g, 2); const k = Math.floor(t * 2) % 2; R(c, '#c9a58c', x - 2 + k, g - 49, 1, 1); R(c, '#c9a58c', x + 1 - k, g - 49, 1, 1); },
     // 台中公園湖心亭
     pavilion(c, x, g) {
       R(c, '#5f97c4', x - 15, g - 2, 31, 3); R(c, 'rgba(255,255,255,.6)', x - 12, g - 1, 5, 1); R(c, 'rgba(255,255,255,.6)', x + 6, g, 6, 1);
@@ -86,15 +85,7 @@ const Deco = (() => {
       R(c, '#fff0b8', x - 1, g - 21, 1, 4); R(c, '#c98a2c', x, g - 30, 1, 6); R(c, '#ffe39a', x, g - 31, 1, 1);
     },
     // 貓城古晉的招財貓雕像，會揮手
-    cat(c, x, g, t) {
-      const k = '#33232f', w = '#fffaf0', up = Math.floor(t * 2.4) % 2;
-      R(c, '#b98a4a', x - 8, g - 4, 17, 4); R(c, '#d9ae6a', x - 8, g - 4, 17, 1);
-      R(c, w, x - 5, g - 13, 11, 9); R(c, '#e6d8c8', x + 4, g - 12, 2, 8); R(c, w, x - 6, g - 7, 13, 3);
-      R(c, w, x - 6, g - 23, 13, 10); R(c, w, x - 6, g - 26, 3, 3); R(c, w, x + 4, g - 26, 3, 3); R(c, '#f7b6b0', x - 5, g - 24, 1, 2); R(c, '#f7b6b0', x + 5, g - 24, 1, 2);
-      R(c, k, x - 3, g - 19, 2, 2); R(c, k, x + 3, g - 19, 2, 2); R(c, '#ec7f6c', x, g - 17, 2, 1); R(c, k, x - 1, g - 15, 4, 1); for (const s of [-8, 6]) { R(c, k, x + s, g - 18, 3, 1); R(c, k, x + s, g - 16, 3, 1); }
-      R(c, '#c8393f', x - 5, g - 13, 11, 2); R(c, '#ffd76a', x, g - 12, 2, 2);
-      R(c, w, x + 7, g - 19 - up * 2, 3, 7 + up * 2); R(c, '#f7b6b0', x + 8, g - 18 - up * 2, 1, 1);
-    },
+    cat(c, x, g, t) { Props.stand(c, Math.floor(t * 2.4) % 2 ? 'catA' : 'catB', x, g, 1); },
     wave(c, x, g, t) { const s = Math.round(Math.sin(t * 1.4) * 2); R(c, 'rgba(255,255,255,.75)', x - 7 + s, g - 1, 6, 1); R(c, 'rgba(255,255,255,.75)', x - 4 + s, g - 2, 3, 1); R(c, 'rgba(255,255,255,.5)', x + 4 - s, g + 2, 7, 1); },
     house(c, x, g, t, i = 0) { Props.stand(c, ['houseR', 'houseB', 'houseG'][(i >> 1) % 3], x, g, 2); },
     fence(c, x, g) { Props.put(c, 'fenceH', x - 20, g - 11, 40, 12); },
@@ -135,27 +126,8 @@ const Deco = (() => {
     },
   };
 
-  /* 從天而降的大蛋糕，畫在 66×58 的小畫布上 */
-  function bigCake(c, t) {
-    const cx = 33; c.clearRect(0, 0, 66, 58);
-    const tier = (w, y, h, body, ice, dot) => {
-      R(c, '#33232f', cx - w - 1, y, w * 2 + 3, h + 1); R(c, '#33232f', cx - w, y - 1, w * 2 + 1, h + 2);
-      R(c, body, cx - w, y, w * 2 + 1, h); R(c, 'rgba(120,60,60,.13)', cx + w - 4, y, 5, h); R(c, ice, cx - w, y, w * 2 + 1, 4);
-      for (let x = -w, i = 0; x <= w - 1; x += 4, i++) R(c, ice, cx + x, y + 4, 3, [2, 4, 1, 3][i % 4]);
-      for (let x = -w + 4, i = 0; x < w - 2; x += 9, i++) Pixel.heart(c, cx + x, y + h - 6, dot[i % dot.length], true);
-    };
-    R(c, '#33232f', 2, 53, 63, 4); R(c, '#fff', 3, 53, 61, 3); R(c, '#d8cfe0', 3, 55, 61, 1);
-    tier(26, 36, 17, '#fff3dc', '#f3a3b5', ['#ec7f6c', '#8fb4ff']);
-    tier(18, 23, 13, '#ffe2e6', '#fffaf0', ['#ec7f6c', '#f3b04f']);
-    tier(10, 13, 10, '#fff3dc', '#ec7f6c', ['#f3a3b5', '#f3a3b5']);
-    for (const [x, y] of [[-23, 33], [-20, 33], [20, 33], [23, 33], [-14, 20], [14, 20]]) { disc(c, cx + x, y + 1, 2, '#d8434a'); R(c, '#4f8a55', cx + x - 1, y - 1, 3, 1); R(c, '#ffd9c9', cx + x - 1, y + 1, 1, 1); }
-    [-7, 0, 7].forEach((x, i) => {
-      const f = Math.floor(t * 7 + i * 1.7) % 2;
-      disc(c, cx + x, 3, 3, 'rgba(255,220,120,.35)');
-      for (let j = 0; j < 7; j++) R(c, j % 3 ? '#fff' : COL[i * 2 % 5], cx + x, 6 + j, 2, 1);
-      R(c, '#ff9d3c', cx + x, 2 - f, 2, 4 + f); R(c, '#ffe27a', cx + x + f, 3, 1, 2);
-    });
-  }
+  /* 從天而降的大蛋糕，畫在 64×90 的小畫布上 */
+  function bigCake(c, t) { c.clearRect(0, 0, 64, 90); Props.stand(c, 'cake', 32, 90); flame(c, 31, 15, t, 2); }
 
   /* 飛去找她的飛機：依爬升角度逐欄位移，保持像素感 */
   const PW = 96, PH = 64;
@@ -176,7 +148,7 @@ const Deco = (() => {
     for (const [k, a] of list) if (parsed[k] && a > .02) {
       c.globalAlpha = a;
       // 窄螢幕放不下全部，每隔一個放一個
-      parsed[k].forEach(([n, x], i) => { if (W > 240 || i % 2 === 0 || /sign|cafe|shiba|pavilion|dun|cat/.test(n)) ITEM[n](c, Math.round((n === 'shiba' && W <= 240 && x === .42 ? .24 : x) * W), g, t + i, /^(flower|tree|palm|house)$/.test(n) ? i : undefined); });
+      parsed[k].forEach(([n, x], i) => { if (W > 240 || i % 2 === 0 || /sign|cafe|shiba|pavilion|dun|cat/.test(n)) ITEM[n](c, Math.round((n === 'shiba' && W <= 240 && x === .42 ? .24 : x) * W), g, t + i, /^(flower|tree|palm|house|cake)$/.test(n) ? i : undefined); });
       c.globalAlpha = 1;
     }
   }
