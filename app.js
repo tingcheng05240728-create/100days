@@ -631,7 +631,7 @@ let skipIntro = null;
 const dayDate = d => { const t = new Date(START_DATE[0], START_DATE[1] - 1, START_DATE[2] + d - 1); return `${t.getFullYear()}.${String(t.getMonth() + 1).padStart(2, '0')}.${String(t.getDate()).padStart(2, '0')}`; };
 const tossed = [];
 // 開場倒數會疊三十幾張照片：手機（直放、橫放都算）用小圖，省下載和記憶體；平板和電腦用原圖
-const introDir = Math.min(screen.width, screen.height) < 600 ? 't/' : '', introSrc = n => src(n, introDir);
+const introDir = Math.min(screen.width, screen.height) < 600 ? 't/' : '', introSrc = n => src(n, introDir), bigSrc = n => introDir ? `photos/m/p${String(n).padStart(3, '0')}.webp` : src(n);   // bigSrc：開場放大的那幾張，手機用中等大小
 const toss = n => {
   const im = el('img'), pile = $('#pile'), W = pile.clientWidth, H = pile.clientHeight, deg = Math.random() * 20 - 10;
   const w = clamp(Math.sqrt(W * H) * .215, 104, 250), h = w * 1.1;
@@ -657,12 +657,12 @@ function pin(n, text) {
   const pile = $('#pile'), W = pile.clientWidth, H = pile.clientHeight, k = $('#counter').getBoundingClientRect(), first = bigs++ % 2 === 0, tall = k.top > 170;
   const room = tall ? Math.min(k.top, H - k.bottom) - 34 : H - 90, w = clamp(Math.min(room / 1.12, tall ? W * .62 : k.left - 40), 110, 320), h = w * 1.12;
   const x = tall ? W / 2 : first ? k.left / 2 : (W + k.right) / 2, y = tall ? first ? k.top - h / 2 - 6 : k.bottom + h / 2 + 8 : H / 2;
-  const f = el('div', 'big'), im = el('img'); im.src = src(n); im.alt = ''; f.dataset.t = text; f.append(im);   // 放得比較大，用原圖
+  const f = el('div', 'big'), im = el('img'); im.src = bigSrc(n); im.alt = ''; f.dataset.t = text; f.append(im);   // 放得比較大，不能用小圖
   f.style.cssText = `width:${w}px;height:${h}px;left:${x - w / 2}px;top:${y - h / 2}px;rotate:${first ? -2.5 : 2.5}deg`;
   const old = pile.querySelectorAll('.big'); if (old.length > 1) setTimeout(() => old[0].remove(), 500);   // 新的貼上去之後才拿掉舊的
   tossed.push([x, y]); pile.append(f);
 }
-const preload = Promise.all([...INTRO_PICS, 23, 29].map(n => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = Object.values(MARKS).some(m => m[1] === n) ? src(n) : introSrc(n); })));
+const preload = Promise.all([...INTRO_PICS, 23, 29].map(n => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = Object.values(MARKS).some(m => m[1] === n) ? bigSrc(n) : introSrc(n); })));
 
 const setDay = (a, b, c = '') => { $('#dayDate').textContent = a; $('#dayNum').textContent = b; $('#dayNote').textContent = c; };
 
@@ -755,3 +755,11 @@ new ResizeObserver(measure).observe(story);
 addEventListener('resize', resize); resize(); dressUp();
 document.fonts?.ready.then(() => { fit(true); measure(); });
 requestAnimationFrame(frame);
+
+/* 趁空檔先把每一頁的衣服畫好，翻頁和打開衣櫃才不會頓：一次一條，照故事的順序 */
+{
+  const todo = [...new Set(CHAPTERS.map(c => c.wear || 'daily'))].flatMap(k => ['r', 'd'].flatMap(d => [[k, 0, d], [k, 1, d]]));
+  const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 150 }) : f => setTimeout(f, 60);
+  const next = () => { if (People.loading || document.hidden) return setTimeout(next, 500); const q = todo.shift(); if (!q) return; People.strip(...q); setTimeout(() => idle(next), 80); };
+  setTimeout(() => idle(next), 800);
+}
