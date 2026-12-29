@@ -29,7 +29,7 @@ const People = (() => {
     sea: [{ top: '#4fb3e0', low: '#fff3d8', shoe: '#c98a52', in: '#ffffff', short: true, shorts: true, open: true, pat: 'floral' }, { top: '#6fbfe8', low: '#6fbfe8', shoe: '#e9b27a', in: '#6fbfe8', skirt: 38, flare: 2, bare: true, pat: 'dots', on: [['trim', '#ffffff'], ['brim', '#f3e0b0', '#e06a58']] }],
     home: [{ top: '#9aa6b8', low: '#59607a', shoe: '#f0d9b8', on: [['tee', '#c3ccd8'], ['stripe', '#e8ecf2']] }, { top: '#cdbcf0', low: '#8f95b4', shoe: '#f7b6b0', in: '#cdbcf0', shorts: true, on: [['long'], ['badge', '#fff3df'], ['bun', '#f7b6b0']] }],
     forest: [{ top: '#f4ead2', low: '#7f5a3a', shoe: '#4f3426', pat: 'check', on: [['overall', '#f2c24a']] }, { top: '#fff6e6', low: '#6f8f4a', shoe: '#6b4230', in: '#6f8f4a', skirt: 40, on: [['trim', '#fff6e6'], ['cape', '#d23a3f']] }],
-    rain: [{ top: '#f3b92e', low: '#4a5674', shoe: '#3f6fae', in: '#fff0b0', coat: 41, on: [['coat'], ['brim', '#f3b92e', '#d9942a']] }, { top: '#f7c84a', low: '#f7c84a', shoe: '#e2465a', in: '#f7c84a', skirt: 39, on: [['buttons', '#ffffff'], ['brim', '#f7c84a', '#e2465a']] }],
+    rain: [{ top: '#f3b92e', low: '#4a5674', shoe: '#3f6fae', in: '#fff0b0', coat: 41, on: [['coat'], ['brim', '#f3b92e', '#d9942a']] }, { top: '#f7c84a', low: '#f7c84a', shoe: '#e2465a', in: '#f7c84a', skirt: 39, on: [['buttons', '#ffffff']] }],
     apart: [{ top: '#3f62ac', low: '#c0a071', shoe: '#4a3a3a', on: [['collar', '#ffffff'], ['phones', '#ec7f6c']] }, { top: '#ffffff', low: '#3b558f', shoe: '#5a3a30', in: '#ffffff', skirt: 38, sock: '#2c3350', on: [['sailor', '#3b558f', '#e2465a'], ['phones', '#ec7f6c']] }],
     pajama: [{ top: '#8ecbf0', low: '#8ecbf0', shoe: '#f6f2ea', in: '#ffffff', pat: 'stripe', on: [['santa', '#6fa8dc', '#ffffff']] }, { top: '#f9b2c2', low: '#f9b2c2', shoe: '#fff6f0', in: '#ffffff', pat: 'stripe', on: [['santa', '#f08fa8', '#ffffff']] }],
     shiba: [{ top: '#dd8a45', low: '#dd8a45', shoe: '#fff4e4', on: [['onesie', '#fff4e4', '#fff4e4']] }, { top: '#e09a52', low: '#e09a52', shoe: '#fff4e4', in: '#fff4e4', on: [['onesie', '#fff4e4', '#fff4e4']] }],
@@ -129,7 +129,40 @@ const People = (() => {
       bib(q) { if (dir === 'd') { for (const x of [19, 28]) for (let y = 26; y < 30; y++) if (cls(x, y) && cls(x, y) !== 'h') put(x, y, q, 'o'); } if (dir === 'r') for (let y = 28; y < 34; y++) for (let x = 20; x < 24; x++) if (cls(x, y) === 't') put(x, y, q, 'o'); },
       long() { flat(); for (const y of [34, 35, 36]) for (let x = 0; x < W; x++) if (cls(x, y) === 'p' || cls(x, y) === 'k' && cls(x - 1, y) && cls(x + 1, y)) put(x, y, tone(top, y === 36 ? -1.2 : 0), 't'); },
       badge(q) { if (dir === 'd') stamp(22, 29, ['b.b', 'bbb', '.b.'], q); },
-      bun(q) { stamp(dir === 'r' ? mid - 7 : mid - 4, t - 5, ['..oooo..', '.oabbbo.', 'oabbbbco', 'obbbbcco', '.obbcco.', '.dddddd.'], [84, 54, 46], q); },
+      bun(q) {   // 整頭盤起來：長髮收掉，補上耳朵、脖子和被頭髮蓋住的衣服，再放上包頭
+        const cut = (y, a, b) => { for (let x = 0; x < W; x++) if ((x < a || x > b) && has(x, y)) { d[at(x, y) + 3] = 0; C[at(x, y) / 4] = null; } };
+        const HAIR = [58, 36, 32], INK = [30, 20, 26], NECK = [240, 192, 160], line = (y, a, b) => { cut(y, a, b); put(a, y, INK, 'k'); put(b, y, INK, 'k'); };
+        const cover = (y, a, b) => {   // 身體：頭髮和頭髮的陰影換成衣服
+          for (let x = a; x <= b; x++) { const c = cls(x, y); if (!c || c === 'h' || c === 'k' || c === 's' && dir === 'd') put(x, y, tone(top, x > b - 3 ? -1 : dir === 'u' && (x === a + 4 || x === b - 4) && y > t + 25 ? -.8 : 0), 't'); }
+        };
+        for (let y = 34; y < 48; y++) for (let x = 0; x < W; x++) if (cls(x, y) === 'h') put(x, y, INK, 'k');
+        if (dir === 'd') {
+          for (const y of [13, 14, 15]) line(y, 14, 33);
+          [[14, 33], [14, 33], [14, 33], [14, 33], [14, 33], [15, 32], [16, 31], [18, 29], [19, 28], [21, 26]].forEach(([a, b], j) => line(16 + j, a, b));
+          for (const y of [19, 20]) for (const x of [15, 16, 31, 32]) put(x, y, x === 16 || x === 31 ? NECK : SKIN, 's');
+          for (let x = 22; x < 26; x++) put(x, 25, NECK, 's');
+          [[17, 30], [15, 32], [14, 33], [13, 34], [13, 34], [13, 34]].forEach(([a, b], j) => { cut(26 + j, a, b); cover(26 + j, a, b); line(26 + j, a, b); });
+          for (let y = 32; y < 34; y++) for (let x = 0; x < W; x++) if (cls(x, y) === 'h') put(x, y, INK, 'k');
+        } else if (dir === 'u') {
+          [[13, 33], [13, 33], [12, 34], [12, 34], [12, 34], [14, 32], [15, 31], [17, 29], [19, 27], [20, 26]].forEach(([a, b], j) => { const y = 14 + j; for (let x = a; x <= b; x++) put(x, y, tone(HAIR, (x - 23) % 4 === 0 ? -.8 : 0), 'h'); line(y, a, b); });
+          for (const y of [16, 17, 18]) for (const x of [13, 33]) put(x, y, y > 17 ? NECK : SKIN, 's');
+          for (const y of [22, 23]) for (let x = 21; x < 26; x++) put(x, y, y > 22 ? NECK : SKIN, 's');
+          [[18, 28], [16, 30], [14, 32], [13, 33], [12, 34], [12, 34], [12, 34]].forEach(([a, b], j) => { cut(24 + j, a, b); cover(24 + j, a, b); line(24 + j, a, b); });
+          for (let y = 31; y < 33; y++) { let a = 0, b = W - 1; while (!has(a, y)) a++; while (!has(b, y)) b--; cover(y, a + 1, b - 1); }
+          for (let x = 20; x < 27; x++) put(x, 24, tone(top, -1), 't');
+        } else {
+          [13, 13, 14, 14, 15, 16, 17, 18, 20].forEach((a, j) => { const y = 14 + j; cut(y, a, W); put(a, y, INK, 'k'); });
+          for (let y = 20; y < 23; y++) for (let x = 18 + (y > 21 ? 3 : y - 20); x < 24; x++) if (cls(x, y) === 'k') put(x, y, HAIR, 'h');
+          for (const y of [22, 23, 24]) { if (y > 22) { cut(y, 21, y > 23 ? 27 : W); put(21, y, INK, 'k'); } for (let x = 22; x < (y > 22 ? 26 : 24); x++) put(x, y, y > 22 && x > 23 ? NECK : SKIN, 's'); }
+          for (let y = 25; y < 35; y++) { const a = y < 26 ? 20 : y < 27 ? 19 : 20; cut(y, a, y < 26 ? 28 : W); let b = W - 1; while (!has(b, y)) b--; if (y > 25 && b > 31) b = 30; cover(y, a, b - 1); put(a, y, INK, 'k'); if (y < 26) put(b, y, INK, 'k'); }
+        }
+        // 包頭綁在側後方：正面和側面藏在頭後面，只露出一部分；有幾根翹出來的髮絲
+        const B = dir === 'd' ? ['...o..o.', '..oooo..', '.oabbbo.', 'oabbobbo', 'obbobbco', 'obobbcco', '.obbcco.', '..oooo..'] : ['...o..o...', '..ooooo.o.', '.oaabbbo..', 'oaabbobbo.', 'oabbobbbbo', 'obbobbbbco', 'obobbbbcco', '.obbbbcco.', '..occcco..', '...oooo...'], q3 = [96, 62, 52];
+        const bx = dir === 'd' ? r - 6 : dir === 'u' ? l - 1 : l - 4, by = dir === 'u' ? t - 4 : t - 3, mir = dir !== 'd';
+        B.forEach((row, j) => [...row].forEach((c, n) => { const x = bx + (mir ? 9 - n : n), y = by + j, p = { o: DARK, a: tone(q3, 1), b: q3, c: tone(q3, -1) }[c]; if (p && (dir === 'u' || !has(x, y))) put(x, y, p, 'o'); }));
+        const tie = dir === 'd' ? [[r - 7, t], [r - 6, t + 1], [r - 5, t + 1], [r - 4, t + 2], [r - 3, t + 3]] : dir === 'u' ? [[l + 8, t + 3], [l + 8, t + 4], [l + 7, t + 5], [l + 6, t + 6], [l + 5, t + 6]] : [[l + 5, t], [l + 4, t + 1], [l + 3, t + 2], [l + 2, t + 3], [l + 1, t + 4]];
+        for (const [x, y] of tie) { put(x, y, q, 'o'); put(x + (dir === 'd' ? -1 : 1), y, tone(q, -1), 'o'); }
+      },
       beret(q) { [[6, 6], [3, 3], [1, 1], [0, 0], [-1, -1], [-1, -1], [1, 1]].forEach(([i, j], n) => { const y = t - 1 + n, a = l + i, b = r - j; for (let x = a; x <= b; x++) put(x, y, x === a || x === b || !n || n === 6 ? DARK : tone(q, x < mid - 3 && n < 4 ? .8 : x > b - 4 || n === 5 ? -1 : 0), 'o'); }); stamp(mid, t - 3, ['oo', 'oo'], q); },
       cape(q) {   // 小紅帽：帽子連到披肩
         for (let y = t; y < 26; y++) for (let x = 0; x < W; x++) if (has(x, y)) { const face = dir === 'd' ? y > t + 5 && x > l + 2 && x < r - 2 : dir === 'r' ? y > t + 5 && x > mid - 2 : false; if (face) continue; const edge = !has(x - 1, y) || !has(x + 1, y) || y === t || !has(x, y - 1); put(x, y, edge ? DARK : tone(q, x < l + 5 && y < t + 9 ? .7 : x > r - 4 ? -1 : 0), 'o'); }
