@@ -33,18 +33,24 @@ const Home = (() => {
   const room = (R, k, x, w, paper, floor) => { tile(k, floor, x, 61, w, 131); tile(k, paper, x, 21, w, 40); R('rgba(65,9,9,.2)', x, 61, w, 3); };
   // 樓梯：每階一條亮面、一條陰影，越往裡面越暗
   const stairs = (R, x, y, n, dim) => { R(EDGE, x - 4, y - 1, 40, n * 6 + 2); for (let i = 0; i < n; i++) { const t = dim > 0 ? i / n : 1 - i / n; R(['#7a4426', '#955632', '#b06c40', '#c98450'][Math.min(3, t * 4 | 0)], x, y + i * 6, 32, 4); R('#6b2f1c', x, y + i * 6 + 4, 32, 2); } for (const q of [x - 3, x + 32]) { R(WALL, q, y - 4, 3, n * 6 + 5); R('#a85a34', q, y - 4, 1, n * 6 + 5); R(EDGE, q - 1, y - 8, 5, 5); R('#cb8a52', q, y - 7, 3, 3); } };
-  grass = art(64, 64, R => { R('#93c274', 0, 0, 64, 64); for (let i = 0; i < 46; i++) { const x = Math.floor(rnd() * 62), y = Math.floor(rnd() * 62); R(i % 3 ? '#84b566' : '#a4cf84', x, y, 2, 1); if (i % 4 === 0) R('#7aab5e', x, y - 1, 1, 2); } });
+  grass = art(64, 64, (R, k) => { for (let y = 0; y < 64; y += 16) for (let x = 0; x < 64; x += 32) Props.put(k, 'grass', x, y); for (let i = 0; i < 14; i++) { const x = 2 + Math.floor(rnd() * 58), y = 3 + Math.floor(rnd() * 58); R('#7fb062', x, y, 1, 2); R('#7fb062', x + 2, y - 1, 1, 3); R('#a9d48a', x + 1, y - 2, 1, 2); } });
   land = art(W, H, (R, k) => {
     k.fillStyle = k.createPattern(grass, 'repeat'); k.fillRect(0, 0, W, H);
-    // 小路
-    for (let i = 0; i < 26; i++) { const y = 206 + i * 6; oval(R, i % 2 ? '#d9c49a' : '#e5d3ab', 249 + Math.round(Math.sin(i * .5) * 4), y, 10, 3); }
-    for (let i = 0; i < 40; i++) R('#c7ae82', 240 + Math.floor(rnd() * 18), 206 + Math.floor(rnd() * 150), 2, 1);
-    // 小花
-    for (let i = 0; i < 46; i++) { const x = 12 + Math.floor(rnd() * 454), y = 206 + Math.floor(rnd() * 184); if (Math.abs(x - 249) < 40 || (x - 396) ** 2 / 3600 + (y - 330) ** 2 / 1100 < 1) continue; const q = pick(['#fff6e6', '#f7b6b0', '#ffd58a', '#c9b6f0']); R(q, x - 1, y, 3, 1); R(q, x, y - 1, 1, 3); R('#e8a63c', x, y, 1, 1); }
-    // 池塘
-    oval(R, '#c9b48a', 396, 330, 54, 29); oval(R, '#5f9fc9', 396, 330, 51, 26); oval(R, '#7cb9dc', 396, 332, 46, 22); oval(R, '#93cbe6', 390, 335, 30, 12);
-    for (const [x, y] of [[348, 318], [352, 344], [440, 346], [446, 322], [380, 304], [418, 356]]) { oval(R, '#8f8a94', x, y, 5, 3); R('#b9b4bd', x - 3, y - 2, 5, 1); }
-    oval(R, '#5f9f62', 420, 322, 6, 3); oval(R, '#5f9f62', 432, 332, 4, 2); R('#f7b6b0', 419, 319, 4, 3); R('#fff0f0', 420, 318, 2, 2);
+    // 步道：從大門往下走，再分到左右兩邊
+    const lay = (n, x, y) => Props.put(k, n, x, y);
+    for (let y = 200; y < 256; y += 16) { lay('pL', 233, y); lay('pR', 249, y); }
+    [['pT', 'pM', 'pB'], ['pTL', 'pL', 'pBL'], ['pTR', 'pR', 'pBR']].forEach(([a, b, d], i) => { for (const x of i ? [i < 2 ? 185 : 329] : [201, 217, 233, 249, 265, 281, 297, 313]) { lay(b, x, 264); lay(a, x, 256); lay(d, x, 280); } });
+    lay('pIR', 233, 256); lay('pIL', 249, 256);
+    // 小花：高的花叢靠著籬笆，走路的地方只有小雛菊
+    for (let i = 0; i < 34; i++) { const x = 12 + Math.floor(rnd() * 448), y = 208 + Math.floor(rnd() * 160); if (x > 178 && x < 348 && y > 248 && y < 298 || x > 222 && x < 268 && y < 262 || x > 330 && x < 456 && y > 290 && y < 364) continue; lay('daisy', x, y); }
+    ['bush', 'flR', 'flW', 'flY', 'bush', 'flB', 'flW', 'flR', 'bush', 'flY', 'flB', 'flR', 'flW', 'bush', 'flY', 'flR'].forEach((n, i) => lay(n, 12 + i * 29 + i * 7 % 5, 373 - i % 2 * 2));
+    // 池塘：把素材的邊和角拼成 108×60
+    { const [a, b] = Props.MAP.pond, X = 342, Y = 300, w = 108, h = 60, q = (sx, sy, x, y, p = 16, r = 16) => k.drawImage(Props.sheet, a + sx, b + sy, p, r, X + x, Y + y, p, r);
+      for (let y = 16; y < h - 16; y += 14) for (let x = 16; x < w - 16; x += 16) q(16, 17, x, y, Math.min(16, w - 16 - x), Math.min(14, h - 16 - y));
+      for (let x = 16; x < w - 16; x += 16) { const p = Math.min(16, w - 16 - x); q(16, 0, x, 0, p); q(16, 32, x, h - 16, p); }
+      for (let y = 16; y < h - 16; y += 14) { const r = Math.min(14, h - 16 - y); q(0, 17, 0, y, 16, r); q(32, 17, w - 16, y, 16, r); }
+      q(0, 0, 0, 0); q(32, 0, w - 16, 0); q(0, 32, 0, h - 16); q(32, 32, w - 16, h - 16); }
+    lay('rocks', 428, 346); lay('rock', 340, 296);    oval(R, '#5f9f62', 420, 322, 6, 3); oval(R, '#5f9f62', 432, 332, 4, 2); R('#f7b6b0', 419, 319, 4, 3); R('#fff0f0', 420, 318, 2, 2);
     // 1 樓：客廳和廚房
     room(R, k, 24, 296, 'wPlain', 'tWood'); room(R, k, 328, 128, 'wPlain', 'tStone'); tile(k, 'tWood', 319, 130, 10, 62); R(LIT, 328, 130, 1, 62);
     beam(R, 320, 20, 8, 112); shell(R, 15, 450); stairs(R, 30, 26, 10, 1);
@@ -56,8 +62,8 @@ const Home = (() => {
     // 野餐墊
     slab(R, 212, 302, 74, 46, '#fffaf0'); for (let y = 303; y < 347; y += 8) for (let x = 213; x < 285; x += 8) if ((x + y) / 8 % 2 < 1) R('#ec8f80', x, y, Math.min(8, 285 - x), Math.min(8, 347 - y)); R('rgba(255,255,255,.35)', 213, 303, 72, 2);
     // 院子的籬笆
-    for (let x = 2; x < W; x += 12) { R(INK, x, 384, 8, 13); R('#fff6e6', x + 1, 385, 6, 11); R('#e3d2b4', x + 5, 386, 2, 10); } R(INK, 0, 388, W, 5); R('#fff6e6', 0, 389, W, 3);
-    for (const x of [1, 473]) { R(INK, x, 204, 6, 184); R('#fff6e6', x + 1, 204, 4, 184); for (let y = 208; y < 384; y += 12) R('#e3d2b4', x + 1, y, 4, 2); }
+    for (const x of [1, 473]) for (let y = 202; y < 386; y += 15) lay('fenceV', x, y);
+    for (let x = 0; x < W; x += 48) lay('fenceH', x, 386);
   });
   // 2 樓：臥室和廁所
   upper = art(UW, UH, (R, k) => {
@@ -70,26 +76,23 @@ const Home = (() => {
   }
 
   /* ───────── 家具 ─────────  x 是左邊，y 是腳底；hit 是擋路的範圍 [左, 上, 右, 下] */
+  const prop = n => art(Props.MAP[n][2], Props.MAP[n][3], (R, k) => Props.put(k, n, 0, 0));
   const A = {}, craft = () => ({
     ...Object.fromEntries('bed lamp closet desk books hearth armR floorlamp sofa sun fern palm grass aloe counter fridge table chairL chairR stool toilet vanity towel'.split(' ').map(k => [k, piece(k)])),
     curtain: art(40, 78, R => { R('#8c5a34', 0, 2, 40, 2); for (let i = 0; i < 4; i++) { R(i % 2 ? '#f6e0b4' : '#e8a450', 1 + i * 4, 4, 4, 70); R('#b9743a', 4 + i * 4, 4, 1, 70); } R('#83381f', 1, 73, 16, 1); }),
     curtainOn: art(40, 78, R => { R('#8c5a34', 0, 2, 40, 2); for (let i = 0; i < 7; i++) { R(i % 2 ? '#f6e0b4' : '#e8a450', 1 + i * 5.5, 4, 6, 70); R('#b9743a', 6 + i * 5.5, 4, 1, 70); } R('#83381f', 1, 73, 38, 1); }),
-    guitar: art(14, 32, R => { R(INK, 5, 0, 4, 18); R('#6b3f2b', 6, 1, 2, 17); oval(R, INK, 7, 25, 6, 6); oval(R, '#dc9a4c', 7, 25, 5, 5); oval(R, INK, 7, 18, 5, 3); oval(R, '#dc9a4c', 7, 18, 4, 3); oval(R, '#4a2f3a', 7, 22, 2, 2); R('#fff0d0', 6, 12, 1, 14); R('#8f5636', 4, 28, 7, 1); }),
+    ...Object.fromEntries('sakura guitar post rock fire0 fire1 fire2 fire3 fireOff'.split(' ').map(n => [n, prop(n)])),
     tv: art(52, 38, R => { slab(R, 0, 26, 52, 12, '#974b2a', '#b8683c', '#64261a'); R(INK, 25, 28, 1, 8); R('#ffd58a', 21, 31, 2, 1); R('#ffd58a', 28, 31, 2, 1); R(INK, 5, 0, 42, 25); R('#2a2438', 6, 1, 40, 23); R(INK, 20, 24, 12, 3); }),
-    xtree: art(26, 42, (R, k) => { R(INK, 10, 34, 6, 7); R('#8f5636', 11, 34, 4, 6); [[8, 14, 6], [16, 10, 9], [25, 6, 12]].forEach(([y, , w]) => { for (let j = 0; j < 10; j++) { const q = Math.round(w * (j + 2) / 11); R(INK, 13 - q - 1, y + j - 3, q * 2 + 2, 1); R(j > 7 ? '#3f7a5a' : '#559a6d', 13 - q, y + j - 3, q * 2, 1); } }); R('#ffd76a', 11, 0, 4, 4); R('#ffd76a', 10, 1, 6, 2); }),
-    sakura: art(76, 86, R => { R(INK, 32, 52, 12, 34); R('#8f5a48', 33, 52, 10, 33); R('#a87360', 34, 52, 3, 33); [[38, 24, 24], [18, 34, 17], [58, 34, 17], [28, 46, 17], [50, 46, 17]].forEach(([x, y, r]) => oval(R, '#a8546e', x, y, r, Math.round(r * .85))); [[38, 24, 23], [18, 34, 16], [58, 34, 16], [28, 45, 16], [50, 45, 16]].forEach(([x, y, r]) => oval(R, '#ee9fb4', x, y, r, Math.round(r * .82))); [[34, 18, 15], [15, 30, 10], [55, 30, 10], [26, 41, 9], [48, 40, 9]].forEach(([x, y, r]) => oval(R, '#f9c6d1', x, y, r, Math.round(r * .7))); for (let i = 0; i < 30; i++) R('#fff0f4', 8 + Math.floor(rnd() * 58), 8 + Math.floor(rnd() * 44), 2, 1); }),
+    xtree: art(32, 50, (R, k) => { Props.put(k, 'pine', 0, 2); [[14, 14], [17, 21], [10, 26], [21, 30], [13, 34], [7, 38], [23, 40], [16, 42]].forEach(([x, y], i) => { R(['#d95f50', '#ffd58a', '#8fb4ff'][i % 3], x, y, 3, 3); R('#fff6e6', x, y, 1, 1); }); R('#ffd76a', 13, 2, 6, 2); R('#ffd76a', 14, 0, 4, 6); R('#fff6d8', 15, 2, 2, 2); Props.put(k, 'gift1', 0, 41); Props.put(k, 'gift4', 25, 42); }),
     swing: art(56, 46, R => { slab(R, 0, 0, 56, 5, '#b9794a', '#d99a62'); for (const x of [1, 51]) { R(INK, x, 4, 4, 42); R('#b9794a', x + 1, 4, 2, 41); } }),
-    post: art(14, 26, R => { R(INK, 5, 12, 4, 14); R('#b9794a', 6, 12, 2, 13); slab(R, 0, 0, 14, 13, '#d95f50', '#f08a7a', '#a8453a'); R('#4a2f3a', 3, 4, 8, 2); R('#ffd58a', 11, 1, 2, 5); }),
     scope: art(24, 30, R => { R(INK, 11, 14, 2, 16); for (let i = 0; i < 12; i++) { R(INK, 11 - i / 2 | 0, 18 + i, 2, 1); R(INK, 12 + i / 2 | 0, 18 + i, 2, 1); } for (let i = 0; i < 18; i++) { const y = 15 - Math.round(i * .7); R(INK, 3 + i, y - 1, 2, 8); R(i > 13 ? '#ffd58a' : '#5f86d8', 3 + i, y, 2, 6); R('#8fb4ff', 3 + i, y, 2, 1); } }),
-    bedf: art(76, 22, R => { slab(R, 0, 8, 76, 14, '#a3663f', '#c98855', '#7d4a30'); R('#6b4433', 2, 10, 72, 5); for (let i = 0; i < 9; i++) { const x = 5 + i * 8, y = 3 + i % 2 * 2, q = ['#ec7f6c', '#ffd58a', '#c9b6f0', '#f7b6b0'][i % 4]; R('#5f9f62', x + 1, y + 3, 1, 8); R('#5f9f62', x - 1, y + 7, 2, 1); R(q, x - 1, y, 5, 3); R(q, x, y - 1, 3, 5); R('#fff6d8', x + 1, y + 1, 1, 1); } }),
+    bedf: art(76, 27, (R, k) => ['boxY', 'boxW', 'boxB', 'boxB', 'boxY', 'boxW'].forEach((n, i) => Props.put(k, n, i % 3 * 25 + (i < 3 ? 1 : 2), i < 3 ? 0 : 11))),
     dog: art(34, 32, R => { for (let i = 0; i < 14; i++) { R(INK, 17 - i - 2, i, i * 2 + 4, 1); R(i % 4 === 3 ? '#a8453a' : '#d95f50', 17 - i - 1, i + 1, i * 2 + 2, 1); } slab(R, 4, 14, 26, 18, '#d99a62', '#f0c08c', '#b9794a'); R(INK, 10, 18, 14, 14); R('#3a2430', 11, 19, 12, 13); R('#fffaf0', 13, 9, 8, 4); R('#dc8238', 15, 10, 4, 2); }),
     basket: art(16, 12, R => { R(INK, 3, 0, 10, 2); slab(R, 0, 3, 16, 9, '#c98855', '#e3b683', '#a3663f'); R('#ec8f80', 2, 3, 12, 3); }),
-    logs: art(22, 10, R => { slab(R, 0, 3, 22, 6, '#8f5636', '#b9794a'); slab(R, 5, 0, 12, 6, '#a3663f', '#c98855'); R('#8f8a94', 0, 8, 3, 2); R('#8f8a94', 9, 8, 4, 2); R('#8f8a94', 19, 8, 3, 2); }),
-    stump: art(16, 10, R => { slab(R, 0, 2, 16, 8, '#8f5636', 0, '#6b3f2b'); oval(R, INK, 8, 3, 7, 3); oval(R, '#e3b683', 8, 3, 6, 2); }),
   });
   const F = [
     // 1 樓
-    ['books', 72, 78, [72, 56, 118, 76]], ['hearth', 124, 80, [124, 56, 156, 78]], ['guitar', 174, 80, [170, 56, 188, 80]], ['tv', 222, 78, [222, 56, 274, 78]], ['xtree', 293, 96, [296, 84, 318, 96]],
+    ['books', 72, 78, [72, 56, 118, 76]], ['hearth', 124, 80, [124, 56, 156, 78]], ['guitar', 164, 80, [166, 56, 196, 80]], ['tv', 222, 78, [222, 56, 274, 78]], ['xtree', 293, 96, [296, 84, 318, 96]],
     ['floorlamp', 70, 118, [70, 108, 83, 118]], ['armR', 86, 126, [86, 108, 108, 124]], ['sofa', 220, 148, [218, 128, 278, 148]], ['fern', 26, 189, [24, 180, 42, 190]], ['palm', 302, 189, [302, 180, 320, 192]],
     ['counter', 332, 80, [330, 56, 412, 80]], ['fridge', 419, 82, [416, 56, 438, 80]], ['chairL', 352, 150, [352, 136, 367, 148]], ['chairR', 418, 150, [418, 136, 432, 148]], ['table', 367, 152, [367, 130, 417, 150]], ['grass', 440, 189, [438, 180, 456, 192]],
     // 2 樓
@@ -97,14 +100,14 @@ const Home = (() => {
     ['desk', UP + 27, 152, [UP + 24, 126, UP + 60, 150]], ['stool', UP + 35, 170, [UP + 35, 156, UP + 51, 168]], ['sun', UP + 148, 189, [UP + 146, 180, UP + 164, 192]],
     ['toilet', UP + 231, 90, [UP + 230, 56, UP + 246, 88]], ['vanity', UP + 256, 86, [UP + 254, 56, UP + 290, 84]], ['curtain', UP + 297, 110, [UP + 298, 56, UP + 337, 108]], ['towel', UP + 228, 188, [UP + 224, 178, UP + 240, 192]], ['aloe', UP + 323, 189, [UP + 322, 180, UP + 337, 192]],
     // 院子
-    ['sakura', 36, 294, [66, 284, 82, 294]], ['swing', 114, 300, [114, 288, 170, 300]], ['post', 204, 232, [204, 224, 218, 232]], ['scope', 314, 256, [316, 248, 336, 256]], ['bedf', 378, 244, [376, 228, 456, 244]], ['dog', 160, 246, [160, 228, 194, 246]],
-    ['basket', 258, 318, [258, 310, 274, 318]], ['logs', 139, 366, [138, 358, 162, 366]], ['stump', 108, 368, [108, 362, 124, 368]], ['stump', 178, 368, [178, 362, 194, 368]],
+    ['sakura', 41, 300, [66, 284, 82, 294]], ['swing', 114, 300, [114, 288, 170, 300]], ['post', 204, 232, [204, 224, 218, 232]], ['scope', 314, 256, [316, 248, 336, 256]], ['bedf', 378, 244, [376, 228, 456, 244]], ['dog', 160, 246, [160, 228, 194, 246]],
+    ['basket', 258, 318, [258, 310, 274, 318]], ['fireOff', 134, 368, [138, 356, 162, 367]], ['rock', 109, 368, [108, 362, 124, 368]], ['rock', 179, 368, [178, 362, 194, 368]],
   ].map(([k, x, y, hit]) => ({ k, x, y, hit, img: null }));
   const WINDOWS = [[284, 29], [345, 29], [UP + 26, 29], [UP + 76, 28]];
   /* 第一次開家裡才畫，平常看故事時不佔時間和記憶體 */
   let built = false; addEventListener('load', () => { sheet.src = 'home.png?v=42'; });
-  const ready = () => built || sheet.complete && sheet.naturalWidth > 0 && build();
-  function build() { paintLand(); Object.assign(A, craft(), HomeProps(art, slab, oval, INK)); for (const f of F) { f.img = A[f.k]; f.h = f.k === 'xtree' ? 60 : f.img.height; f.sort = [f.y, () => furniture(f)]; } return built = true; }
+  const ready = () => built || sheet.complete && sheet.naturalWidth > 0 && Props.ready && build();
+  function build() { paintLand(); Object.assign(A, craft(), HomeProps(art, slab, oval, INK), { snowman: prop('snowman') }); for (const f of F) { f.img = A[f.k]; f.h = f.k === 'xtree' ? 60 : f.img.height; f.sort = [f.y, () => furniture(f)]; } return built = true; }
 
   /* ───────── 找路 ───────── */
   const Q = 6, GW = WW / Q, GH = Math.floor(H / Q), solid = new Uint8Array(GW * GH);
@@ -112,7 +115,7 @@ const Home = (() => {
     [W, 0, WW, 62], [W, 0, UP + 24, H], [UP + 336, 0, WW, H], [W, 192, WW, H], [UP + 216, 0, UP + 224, 86], [UP + 216, 130, UP + 224, 200], [UP + 172, 142, UP + 212, 200]];
   for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
     const x = i * Q + Q / 2, y = j * Q + Q / 2;
-    if ([...walls, ...F.map(f => f.hit)].some(([a, b, d, e]) => x > a - 6 && x < d + 6 && y > b - 2 && y < e + 3) || ((x - 396) / 60) ** 2 + ((y - 330) / 32) ** 2 < 1) solid[j * GW + i] = 1;
+    if ([...walls, ...F.map(f => f.hit)].some(([a, b, d, e]) => x > a - 6 && x < d + 6 && y > b - 2 && y < e + 3) || x > 337 && x < 455 && y > 298 && y < 363) solid[j * GW + i] = 1;
     if (x > 33 && x < 59 && y > 62 && y < 90 || x > UP + 179 && x < UP + 205 && y > 136 && y < 172) solid[j * GW + i] = 2;   // 樓梯：方向鍵走得進去，找路時不當地板
   }
   const FOOT = [46, 94], TOP = [46, 60], HEAD = [UP + 192, 132], DOWN = [UP + 192, 176];   // 樓下的樓梯口、樓下看得到的最上面、樓上的樓梯口、樓上看得到的最下面
@@ -272,7 +275,7 @@ const Home = (() => {
     stairs: { get name() { return up(P[me]) ? '下樓' : '上樓'; }, *solo(p) { if (up(p)) yield* go(p, 60, 134, 'd'); else yield* go(p, UP + 176, 128, 'd'); } },
     books: { name: '書櫃', hit: [72, 26, 118, 78], *solo(p) { yield* go(p, 95, 88, 'u'); yield* wait(.5); yield* talk([(p.who ? '她：' : '他：') + next('books')]); } },
     hearth: { name: '壁爐', hit: [124, 36, 156, 82], *duo() { yield* goBoth(P[0], 133, 110, 'u', P[1], 151, 110, 'u'); P[0].sit = P[1].sit = true; yield* wait(.8); yield* talk(next('hearth'), .6); yield* slide(P[1], 147, 110, .5); heart(140, 66, 5); yield* wait(1.8); } },
-    guitar: { name: '吉他', hit: [170, 46, 190, 82], *duo() { yield* go(P[0], 190, 90, 'u'); yield* goBoth(P[0], 186, 110, 'd', P[1], 206, 116, 'l'); P[0].guitar = true; const L = talk(next('guitar'), 1); L.next(); const N = ['C5', 'E5', 'G5', 'A5', 'G5', 'E5', 'F5', 'D5']; let i = 0, t = 0, end = false; while (!end || i < 22) { const dt = yield; t += dt; if (!end) end = L.next(dt).done; if (t > .34) { t = 0; Music.blip(N[i++ % 8], .1); puff('note', P[0].x + rand(-10, 10), P[0].y - 38, pick(HEART)); } } P[0].guitar = false; heart(196, 74, 7); yield* wait(.6); } },
+    guitar: { name: '吉他', hit: [164, 46, 196, 82], *duo() { yield* go(P[0], 190, 90, 'u'); yield* goBoth(P[0], 186, 110, 'd', P[1], 206, 116, 'l'); P[0].guitar = true; const L = talk(next('guitar'), 1); L.next(); const N = ['C5', 'E5', 'G5', 'A5', 'G5', 'E5', 'F5', 'D5']; let i = 0, t = 0, end = false; while (!end || i < 22) { const dt = yield; t += dt; if (!end) end = L.next(dt).done; if (t > .34) { t = 0; Music.blip(N[i++ % 8], .1); puff('note', P[0].x + rand(-10, 10), P[0].y - 38, pick(HEART)); } } P[0].guitar = false; heart(196, 74, 7); yield* wait(.6); } },
     tv: { name: '一起唱歌', hit: [222, 38, 274, 80], *duo() { yield* goBoth(P[0], 236, 106, 'd', P[1], 260, 106, 'd'); tv = 2; P[0].mic = P[1].mic = true; Music.play('sweet'); const L = talk(next('sing'), .8); L.next(); let end = false; for (let i = 0, t = 0; i < 16 || !end;) { const dt = yield; t += dt; if (!end) end = L.next(dt).done; if (t > .45) { t = 0; i++; P[i % 2].hop = 1; puff('note', rand(226, 270), 68, pick(HEART)); } } P[0].z = P[1].z = 0; tv = 0; heart(248, 68, 6); Music.play('love'); } },
     sofa: { name: '沙發', hit: [218, 118, 278, 150], *duo() { yield* goBoth(P[0], 238, 122, 'u', P[1], 258, 122, 'u'); seated(P[0], 239, 140, 'u'); seated(P[1], 257, 140, 'u'); tv = 1; yield* wait(1.5); yield* talk(next('movie'), .8); yield* slide(P[1], 252, 140, .5); heart(246, 98, 4); yield* wait(3); tv = 0; seated(P[0], 238, 122, 'd'); seated(P[1], 258, 122, 'd'); } },
     xtree: { get name() { return { xtree: '聖誕樹', vase: '花瓶', gifts: '禮物', n100: '第 100 天', rosebig: '玫瑰花', orange: '金桔', zong: '粽子', bamboo: '許願竹', rabbit: '兔子燈', pumpkins: '南瓜燈' }[corner()]; }, hit: [293, 54, 319, 98], *duo() { yield* goBoth(P[0], 288, 104, 'r', P[1], 306, 108, 'u'); yield* talk(next(fest.key && HOME_TALK['f_' + fest.key] ? 'f_' + fest.key : corner() === 'xtree' ? 'xmas' : 'flower')); for (let i = 0; i < 5; i++) { puff('star', rand(296, 316), rand(60, 88), '#ffd76a'); Music.blip(pick(['E5', 'G5', 'C6']), .06); yield* wait(.25); } } },
@@ -386,7 +389,7 @@ const Home = (() => {
     if (p.chair) { R(dark(s.thigh), -4, -1, 11, 3); R(s.thigh, -4, -3, 10, 4); R(dark(s.shin), 4, 1, 1, 7); R(s.shin, 5, 1, 3, 7); R(s.shoe, 4, 8, 6, 2); }   // 側坐：大腿往前、小腿往下
     c.translate(0, cut * .75); if (p.dir !== 'u') lids(s, p, 0, side);
     if (p.mic) { R(INK, 5, -17, 3, 6); R('#c9c4d4', 5, -18, 3, 3); }
-    if (p.guitar) { c.save(); c.translate(1, -9); c.rotate(-1.15); c.drawImage(A.guitar, -7, -22); c.restore(); R(s.skin, -6 + Math.round(Math.sin(T * 12)), -9, 3, 3); }
+    if (p.guitar) { c.save(); c.translate(-2, -8); c.rotate(.3); c.drawImage(A.guitar, -7, -16, 24, 24); c.restore(); R(s.skin, -4 + Math.round(Math.sin(T * 12)), -9, 3, 3); }
     c.restore();
   }
   function lids(s, p, y, side) {
@@ -415,8 +418,8 @@ const Home = (() => {
     const { k, x, y } = f;
     if (k === 'swing') { live(f); c.drawImage(f.img, x, y - f.h); if (wx.frost > .05) { c.globalAlpha = wx.frost; R('#ffffff', x + 1, y - 46, 54, 2); c.globalAlpha = 1; } return; }
     const img = k === 'xtree' ? A[corner()] : k === 'curtain' && bath ? A.curtainOn : f.img;
-    if (k !== 'guitar' || !P[0].guitar) c.drawImage(img, x, y - img.height); live(f);
-    if (wx.frost > .05 && y > 203 && k !== 'logs') { c.globalAlpha = wx.frost; c.drawImage(snowTop(k), x, y - f.h); c.globalAlpha = 1; }
+    if (k !== 'guitar' || !P[0].guitar) c.drawImage(img, x - (img === A.xtree ? 4 : 0), y - img.height); live(f);
+    if (wx.frost > .05 && y > 203 && k !== 'fireOff') { c.globalAlpha = wx.frost; c.drawImage(snowTop(k), x, y - f.h); c.globalAlpha = 1; }
   }
   function live(f) {   // 會動的家具
     const k = f.k, t = T; let { x, y } = f;
@@ -424,11 +427,11 @@ const Home = (() => {
     if (k === 'lamp' && !lampOn) { c.globalAlpha = .55; R('#5a4636', x + 3, y - 35, 11, 10); c.globalAlpha = 1; }
     if (k === 'hearth') { const n = Math.floor(t * 7); R('#e2622a', x + 10, y - 13, 12, 5); R('#f7a63a', x + 12, y - 15 + n % 2, 8, 7 - n % 2); R('#ffe08a', x + 14, y - 12 + n % 3 % 2, 4, 4 - n % 3 % 2); }
     if (k === 'tv' && tv) { const a = Math.floor(t * 2); if (tv === 2) { R('#5a3f8f', x + 7, y - 36, 38, 21); for (let i = 0; i < 4; i++) Pixel.note(c, x + 11 + i * 9, y - 30 + (a + i) % 3 * 2, HEART[(i + a) % 3]); R('#fff6e6', x + 12, y - 18, 28, 1); R('#ec7f6c', x + 12, y - 18, t * 9 % 28, 1); } else { R(['#6fa8d8', '#e8a27c', '#7a6bb0'][Math.floor(t / 3) % 3], x + 7, y - 36, 38, 21); R('#7fbb75', x + 7, y - 21, 38, 6); R('#fff6d8', x + 34, y - 33, 5, 5); Pixel.heart(c, x + 20, y - 30 + a % 2, '#fff6e6'); } }
-    if (k === 'xtree' && corner() === 'xtree') [[8, 14], [17, 13], [12, 20], [6, 24], [19, 23], [10, 29], [17, 30], [3, 31], [22, 31]].forEach(([a, b], i) => R((i + Math.floor(t * 2)) % 3 ? ['#d95f50', '#ffd76a', '#8fb4ff'][i % 3] : '#fff6d8', x + a, y - 42 + b, 2, 2));
+    if (k === 'xtree' && corner() === 'xtree') [[11, 18], [16, 17], [13, 25], [18, 26], [8, 31], [16, 31], [22, 35], [11, 39], [19, 38], [6, 42]].forEach(([a, b], i) => R((i + Math.floor(t * 2)) % 3 ? ['#d95f50', '#ffd76a', '#8fb4ff'][i % 3] : '#fff6d8', x - 4 + a, y - 50 + b, 2, 2));
     if (k === 'table' && dish) { x += 4; y -= 3; for (const a of [5, 29]) { R('#fffaf0', x + a, y - 22, 9, 5); R(['#e8a27c', '#ffd58a', '#8cc46f'][dish - 1], x + a + 2, y - 23, 5, 4); } if (!fest.cake) R('#d95f50', x + 19, y - 24, 4, 5); if (Math.floor(t * 2) % 2) R('#ffffffaa', x + 9, y - 28, 1, 3); else R('#ffffffaa', x + 33, y - 28, 1, 3); x -= 4; y += 3; }
     if (k === 'table' && fest.cake) A.cake(R, x + 16, y - 19, t);
     if (k === 'swing') { const s = P.some(p => p.swing) ? Math.sin(t * 2.2) * 1.5 : 0; for (const a of [7, 48]) R('#8a8496', x + a, y - 41, 1, 24 + s); R(INK, x + 5, y - 18 + s, 46, 7); R('#d99a62', x + 6, y - 17 + s, 44, 5); }
-    if (k === 'logs' && (fire || darkness > .5) && wx.rain < .4) for (const [a, w, q, h] of [[4, 14, '#ec7f4c', 13], [6, 10, '#ffb04a', 10], [8, 6, '#fff0a0', 6]]) for (let i = 0; i < w; i += 2) { const z = Math.round(h * (1 - Math.abs(i / w - .45)) * (.75 + Math.sin(t * 9 + i * 1.7) * .25)); R(q, x + a + i, y - 6 - z, 2, z); }
+    if (k === 'fireOff' && (fire || darkness > .5) && wx.rain < .4) c.drawImage(A['fire' + Math.floor(t * 7) % 4], x, y - 32);
   }
   /* ───────── 天氣的畫面 ───────── */
   const outdoors = (ox, oy) => { c.beginPath(); c.rect(ox, oy, VW + 1, VH + 1); c.rect(15, 15, 450, 186); };   // 屋子裡不會下雨
@@ -471,7 +474,7 @@ const Home = (() => {
     else {
     if (ox < 0 || oy < 0 || ox + VW > W || oy + VH > H) for (let y = Math.floor(oy / 64) * 64; y < oy + VH; y += 64) for (let x = Math.floor(ox / 64) * 64; x < ox + VW; x += 64) c.drawImage(grass, x, y);
     c.drawImage(land, 0, 0); } if (Sprites.loading) { c.restore(); return; }
-    if (wx.frost > .02 && !camUp) { c.save(); outdoors(ox, oy); c.ellipse(396, 330, 54, 29, 0, 0, 7); c.clip('evenodd'); c.globalAlpha = wx.frost * .8; R('#f4f8ff', ox, oy, VW + 1, VH + 1); c.globalAlpha = wx.frost; for (let i = 0; i < 60; i++) R('#d5e0f2', i * 83 % 474, 206 + i * 47 % 188, 4, 1); c.restore(); }
+    if (wx.frost > .02 && !camUp) { c.save(); outdoors(ox, oy); c.rect(346, 304, 100, 52); c.clip('evenodd'); c.globalAlpha = wx.frost * .8; R('#f4f8ff', ox, oy, VW + 1, VH + 1); c.globalAlpha = wx.frost; for (let i = 0; i < 60; i++) R('#d5e0f2', i * 83 % 474, 206 + i * 47 % 188, 4, 1); c.restore(); }
     if (wx.bow > .03 && !camUp) { c.save(); outdoors(ox, oy); c.clip('evenodd');
     if (wx.bow > .03) ['#ec7f6c', '#f3a85a', '#ffe08a', '#8cc46f', '#7fb0ee', '#b79be6'].forEach((q, i) => { c.globalAlpha = wx.bow * .5; c.strokeStyle = q; c.lineWidth = 5; c.beginPath(); c.arc(240, 420, 206 - i * 5, Math.PI, 0); c.stroke(); }); c.globalAlpha = 1;
     c.restore(); }
@@ -527,8 +530,8 @@ const Home = (() => {
     c.setTransform(K * s, 0, 0, K * s, 0, 0); c.imageSmoothingEnabled = false;
     const g = c.createLinearGradient(0, 0, 0, y0 + 215), [a, b] = { day: ['#8ec9e8', '#fdeccb'], dusk: ['#8f7fc0', '#ffc98a'], night: ['#1c2650', '#4a5490'] }[hour()]; g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, 0, w + 1, h + 1);
     if (hour() === 'night') for (let i = 0; i < 40; i++) R('#fff6d8', i * 61.8 % w | 0, i * 37.3 % (y0 + 180) | 0, 1, 1); else for (const [x, y, k] of [[.1, .12, 1], [.72, .05, .8]]) { oval(R, '#fffaf0', x * w | 0, y0 * .5 + y * 200 | 0, 14 * k | 0, 5); oval(R, '#fffaf0', x * w + 10 | 0, y0 * .5 + y * 200 - 4 | 0, 9, 5); }
-    const y = y0 + 212; R('#a9c878', 0, y, w + 1, 22); R('#93b862', 0, y + 20, w + 1, h); for (let i = 0; i < 80; i++) R(i % 3 ? '#86ab58' : '#b3cf7c', i * 53 % w | 0, y + 28 + i * 37 % Math.max(30, h - y - 28) | 0, 3, 1);
-    R('#e6c990', x0 + 58, y + 26, 36, h); for (let i = 0; i < 24; i++) R('#cfa86a', x0 + 60 + i * 13 % 29, y + 32 + i * 23 % Math.max(20, h - y - 32) | 0, 5, 1);
+    const y = y0 + 212; for (let j = y; j < h; j += 64) for (let i = 0; i < w; i += 64) c.drawImage(grass, i, j);
+    for (let j = y + 22; j < h; j += 16) { Props.put(c, 'pL', x0 + 58, j); Props.put(c, 'pR', x0 + 74, j); }
     const [a1, b1, w1, h1] = PIC.house; if (night > .02) { c.globalAlpha = night * .5; R('#101a48', 0, 0, w + 1, h + 1); c.globalAlpha = 1; } c.drawImage(sheet, a1, b1, w1, h1, x0, y0, w1 * px, h1 * px);
     // 門往旁邊打開，裡面亮著燈
     const open = lim((t - 1) / .4, 0, 1), dx = x0 + 51 * px, dy = y0 + 156 * px, dw = 16 * px, dh = 33 * px;
@@ -542,7 +545,7 @@ const Home = (() => {
   function size() { const w = dlg.clientWidth, h = dlg.clientHeight; Z = w < 760 || h < 520 ? 2 : 3; VW = Math.ceil(w / Z); VH = Math.ceil(h / Z); K = Z === 3 ? 3 * Math.min(2, Math.ceil(devicePixelRatio || 1)) : 4; cv.width = VW * K; cv.height = VH * K; cv.style.width = VW * Z + 'px'; cv.style.height = VH * Z + 'px'; }
   function loop(now) {
     if (!on) return; raf = requestAnimationFrame(loop); if (Album.on || Words.on) { last = now; return; } if (!ready()) { last = now; return; }   // 看相簿、看信時家裡先停住，不用畫
-    let rest = Math.min(.3, (now - last) / 1000 || 0); last = now;
+    let rest = Math.max(0, Math.min(.3, (now - last) / 1000 || 0)); last = now;   // 第一格的 now 可能比 open 記的時間早，不能變負的，不然開門動畫會被跳過
     if (intro >= 0) { if ((intro += rest) > INTRO) arrive(); else { if (now - drawn > 28) { drawn = now; drawIntro(); } return; } }
     if (cal.open) rest = 0;   // 看月曆時時間先停
     while (rest > 0) { const dt = Math.min(.05, rest); rest -= dt; step(dt); }

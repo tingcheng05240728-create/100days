@@ -37,46 +37,24 @@ const Deco = (() => {
   const COL = ['#ec7f6c', '#ffd58a', '#8fb4ff', '#f3a3b5', '#8fcf9f'];
   const blink = (t, i) => Math.sin(t * 2.4 + i * 1.9) > -.25;
 
-  const leafy = (a, b, dots) => (c, x, g) => {
-    R(c, '#5a3a30', x - 1, g - 10, 3, 10); R(c, '#5a3a30', x + 2, g - 12, 2, 2);
-    disc(c, x, g - 18, 7, a); disc(c, x - 6, g - 14, 5, a); disc(c, x + 6, g - 14, 5, a);
-    disc(c, x - 2, g - 21, 4, b); disc(c, x + 5, g - 16, 2, b);
-    if (dots) [[-7, -13], [3, -20], [0, -13], [8, -13]].forEach(([i, j]) => R(c, dots, x + i, g + j, 1, 1));
-  };
+  const stand = (k, sink = 0) => (c, x, g) => Props.stand(c, k, x, g, sink);
+  // 聖誕樹：近的小一點，遠處森林裡高的用大棵的；燈和星星會閃
   function xtree(c, x, g, t, h = 25) {
-    R(c, '#6b4133', x - 1, g - 3, 3, 3);
-    for (let j = 0; j < h - 3; j++) {
-      const k = j % 6, w = Math.floor((Math.floor(j / 6) * 2.4 + k * 1.1) * .95) + 1;
-      R(c, k > 3 ? '#28604a' : '#38805f', x - w, g - h + j, w * 2 + 1, 1);
-      if (k === 5) { R(c, '#eef5fa', x - w, g - h + j, 3, 1); R(c, '#eef5fa', x + w - 2, g - h + j, 3, 1); }
-      if (k === 2 || k === 4) { const p = ((j * 7) % (w * 2 + 1)) - w; R(c, blink(t, j) ? COL[j % 4] : '#1f4d3b', x + p, g - h + j, 1, 1); if (w > 4) R(c, blink(t, j + 3) ? COL[(j + 2) % 4] : '#1f4d3b', x - p, g - h + j, 1, 1); }
-    }
-    R(c, '#ffd76a', x - 1, g - h - 2, 3, 1); R(c, '#ffd76a', x, g - h - 3, 1, 3);
+    const big = h > 40, top = g - (big ? 60 : 46); Props.stand(c, big ? 'bigpine' : 'pine', x, g, big ? 4 : 2);
+    for (let i = 0; i < (big ? 16 : 11); i++) { const y = 9 + i * (big ? 2.7 : 3), w = (y - 3) * (big ? .4 : .29), on = blink(t, i * 3); R(c, on ? COL[i % 4] : '#3f5a40', x + ((i * 7 % 5) / 2 - 1) * w, top + y, 2, 2); }
+    R(c, '#ffd76a', x - 2, top - 1, 5, 2); R(c, '#ffd76a', x - 1, top - 3, 3, 5); R(c, '#fff0b8', x, top - 1, 1, 1);
   }
-  const gift = (a, b) => (c, x, g) => { R(c, a, x - 4, g - 7, 9, 7); R(c, b, x, g - 7, 1, 7); R(c, b, x - 4, g - 5, 9, 1); R(c, b, x - 2, g - 9, 2, 2); R(c, b, x + 1, g - 9, 2, 2); };
-  const sign = (a, b) => (c, x, g) => { R(c, '#6b4133', x, g - 12, 2, 12); R(c, '#fff6e6', x - 8, g - 20, 18, 9); R(c, a, x - 8, g - 20, 18, 2); R(c, b, x - 4, g - 16, 2, 2); R(c, b, x - 1, g - 16, 2, 2); R(c, b, x - 4, g - 15, 5, 2); R(c, b, x - 3, g - 13, 3, 1); R(c, a, x + 4, g - 16, 4, 1); R(c, a, x + 4, g - 14, 3, 1); };
-
+  // 路牌：木牌上畫愛心
+  const sign = (a, b) => (c, x, g) => { Props.stand(c, 'sign', x, g, 2); const l = x - 8, y = g - 36; R(c, '#fff6e6', l, y, 17, 7); R(c, a, l, y, 17, 1); R(c, a, l, y + 6, 17, 1); Pixel.heart(c, l + 2, y + 1, b, true); R(c, a, l + 9, y + 2, 6, 1); R(c, a, l + 9, y + 4, 4, 1); };
   const ITEM = {
-    xtree, gift: gift('#c8393f', '#ffd76a'), gift2: gift('#3f7a5a', '#fff0d8'),
-    tree: leafy('#5f9f62', '#7fbb75'), sakura: leafy('#ee9fb4', '#f9c6d1', '#fff'), maple: leafy('#cf6a3a', '#e8974a', '#ffd58a'),
+    xtree, gift: stand('giftA'), gift2: stand('giftB'), sakura: stand('sakuraS', 1),
+    tree(c, x, g, t, i = 0) { Props.stand(c, i % 2 ? 'tree2' : 'tree', x, g, 1); }, maple: stand('maple', 1),
     signTW: sign('#5f86d8', '#d95f50'), signMY: sign('#e0a03e', '#d95f50'),
-    pine(c, x, g) { R(c, '#4a3230', x - 1, g - 3, 3, 3); for (let j = 0; j < 20; j++) { const w = Math.floor(j / 5) + j % 5 + 1; R(c, j % 5 > 3 ? '#2d5a50' : '#3d7463', x - w, g - 23 + j, w * 2 + 1, 1); } },
-    palm(c, x, g) {
-      for (let j = 0; j < 20; j++) R(c, j % 3 ? '#8a5f42' : '#6f4a35', x + Math.round(Math.sin(j / 9) * 3), g - j - 1, 2, 1);
-      const X = x + 3, Y = g - 21; for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { R(c, '#3f8a63', X + s * i, Y + Math.round(i * i / 11), 2, 2); R(c, '#58a877', X + s * Math.round(i * .75), Y - 3 + Math.round(i * i / 16), 2, 1); }
-      R(c, '#7a4a38', X - 1, Y + 2, 2, 2);
-    },
-    snowman(c, x, g) {
-      disc(c, x, g - 5, 5, '#dfe8f4'); disc(c, x - 1, g - 5, 4, '#fff'); disc(c, x, g - 13, 3, '#fff');
-      R(c, '#c8393f', x - 3, g - 10, 7, 2); R(c, '#c8393f', x + 2, g - 9, 2, 4);
-      R(c, '#2b1d28', x - 1, g - 14, 1, 1); R(c, '#2b1d28', x + 2, g - 14, 1, 1); R(c, '#f0a042', x + 1, g - 13, 3, 1);
-      R(c, '#33232f', x - 4, g - 17, 9, 1); R(c, '#33232f', x - 2, g - 21, 5, 4); R(c, '#2b1d28', x, g - 6, 1, 1); R(c, '#2b1d28', x, g - 4, 1, 1);
-    },
-    lamp(c, x, g) { disc(c, x, g - 22, 6, 'rgba(255,222,140,.28)'); R(c, '#33232f', x, g - 20, 1, 20); R(c, '#33232f', x - 1, g - 2, 3, 2); R(c, '#33232f', x - 2, g - 26, 5, 1); R(c, '#ffe39a', x - 2, g - 25, 5, 5); R(c, '#33232f', x - 2, g - 20, 5, 1); },
-    bench(c, x, g) { R(c, '#8a5638', x - 8, g - 9, 17, 2); R(c, '#8a5638', x - 8, g - 6, 17, 2); R(c, '#33232f', x - 7, g - 9, 1, 9); R(c, '#33232f', x + 7, g - 9, 1, 9); },
-    flower(c, x, g, t, i = 0) { [[-5, 5, 0], [0, 8, 1], [5, 4, 3]].forEach(([d, h, k]) => { R(c, '#4f8a55', x + d, g - h, 1, h); const q = COL[(k + i) % 4]; R(c, q, x + d - 1, g - h - 2, 3, 1); R(c, q, x + d, g - h - 3, 1, 3); R(c, '#fff6e6', x + d, g - h - 2, 1, 1); }); },
+    pine: stand('pine', 2), palm(c, x, g, t, i = 0) { Props.stand(c, i % 2 ? 'palmB' : 'palmA', x, g, 1); }, snowman: stand('snowman', 1), bench: stand('bench', 3),
+    lamp(c, x, g) { disc(c, x, g - 36, 11, 'rgba(255,222,140,.2)'); disc(c, x, g - 36, 7, 'rgba(255,222,140,.2)'); Props.stand(c, 'lamp', x, g, 1); },
+    flower(c, x, g, t, i = 0) { Props.stand(c, ['flR', 'flY', 'flW', 'flB'][i % 4], x, g, 1); Props.stand(c, 'daisy', x + (i % 2 ? 11 : -11), g); },
     sunflower(c, x, g) { R(c, '#4f8a55', x, g - 14, 1, 14); R(c, '#4f8a55', x + 1, g - 7, 3, 1); R(c, '#4f8a55', x - 3, g - 5, 3, 1); disc(c, x, g - 17, 4, '#ffc53d'); disc(c, x, g - 17, 2, '#7a4a28'); },
-    hydrangea(c, x, g) { disc(c, x, g - 4, 5, '#4f8570'); [[-4, -6, '#8f9fe0'], [2, -8, '#b19be0'], [5, -4, '#8fb4ff']].forEach(([i, j, q]) => { disc(c, x + i, g + j, 2, q); R(c, '#eef0ff', x + i, g + j, 1, 1); }); },
+    hydrangea(c, x, g) { Props.stand(c, 'bush', x, g - 2); Props.stand(c, 'flB', x - 7, g, 1); Props.stand(c, 'flB', x + 7, g, 1); },
     cake(c, x, g, t) { R(c, '#fff6e6', x - 8, g - 7, 17, 7); R(c, '#f3a3b5', x - 8, g - 7, 17, 2); for (let i = -7; i < 8; i += 4) R(c, '#f3a3b5', x + i, g - 5, 2, 1); R(c, '#fff6e6', x - 5, g - 13, 11, 6); R(c, '#ec7f6c', x - 5, g - 13, 11, 2); R(c, '#8fb4ff', x, g - 17, 1, 4); R(c, '#ffd15a', x, g - 19 - (Math.floor(t * 5) % 2), 1, 2 + (Math.floor(t * 5) % 2)); },
     speaker(c, x, g, t) { const b = Math.floor(t * 4) % 2; R(c, '#33232f', x - 6, g - 21, 13, 21); R(c, '#54465f', x - 5, g - 20, 11, 19); disc(c, x, g - 7, 4, '#2b1d28'); disc(c, x, g - 7, 1 + b, '#ec7f6c'); disc(c, x, g - 16, 2, '#2b1d28'); R(c, '#ffd58a', x, g - 16, 1, 1); },
     table(c, x, g, t) { R(c, '#8a5638', x - 7, g - 9, 15, 2); R(c, '#6b4133', x, g - 7, 1, 7); R(c, '#6b4133', x - 3, g - 1, 7, 1); for (const d of [-4, 3]) { R(c, '#fff6e6', x + d, g - 12, 3, 3); R(c, 'rgba(255,255,255,.7)', x + d + 1 + (Math.floor(t * 2) % 2), g - 15, 1, 2); } },
@@ -118,8 +96,8 @@ const Deco = (() => {
       R(c, w, x + 7, g - 19 - up * 2, 3, 7 + up * 2); R(c, '#f7b6b0', x + 8, g - 18 - up * 2, 1, 1);
     },
     wave(c, x, g, t) { const s = Math.round(Math.sin(t * 1.4) * 2); R(c, 'rgba(255,255,255,.75)', x - 7 + s, g - 1, 6, 1); R(c, 'rgba(255,255,255,.75)', x - 4 + s, g - 2, 3, 1); R(c, 'rgba(255,255,255,.5)', x + 4 - s, g + 2, 7, 1); },
-    house(c, x, g) { R(c, '#f1dcc0', x - 9, g - 13, 19, 13); for (let j = 0; j < 8; j++) R(c, j === 7 ? '#8f3d38' : '#b9574d', x - 3 - j, g - 21 + j, 7 + j * 2, 1); R(c, '#8f3d38', x + 4, g - 24, 3, 5); R(c, '#7a4a38', x - 2, g - 8, 5, 8); for (const d of [-7, 5]) R(c, '#ffdf8a', x + d, g - 10, 3, 4); disc(c, x, g - 16, 1, '#ffdf8a'); },
-    fence(c, x, g) { R(c, '#e8cfa4', x - 11, g - 7, 23, 2); R(c, '#e8cfa4', x - 11, g - 3, 23, 1); for (let i = -10; i < 12; i += 5) { R(c, '#fff0d2', x + i, g - 10, 2, 10); } },
+    house(c, x, g, t, i = 0) { Props.stand(c, ['houseR', 'houseB', 'houseG'][(i >> 1) % 3], x, g, 2); },
+    fence(c, x, g) { Props.put(c, 'fenceH', x - 20, g - 11, 40, 12); },
     shiba(c, x, g, t) { c.save(); c.translate(x, g); c.scale(zoom, zoom); Pixel.shiba(c, 0, 0, t); c.restore(); },
   };
 
@@ -198,7 +176,7 @@ const Deco = (() => {
     for (const [k, a] of list) if (parsed[k] && a > .02) {
       c.globalAlpha = a;
       // 窄螢幕放不下全部，每隔一個放一個
-      parsed[k].forEach(([n, x], i) => { if (W > 240 || i % 2 === 0 || /sign|cafe|shiba|pavilion|dun|cat/.test(n)) ITEM[n](c, Math.round((n === 'shiba' && W <= 240 && x === .42 ? .24 : x) * W), g, t + i, n === 'flower' ? i : undefined); });
+      parsed[k].forEach(([n, x], i) => { if (W > 240 || i % 2 === 0 || /sign|cafe|shiba|pavilion|dun|cat/.test(n)) ITEM[n](c, Math.round((n === 'shiba' && W <= 240 && x === .42 ? .24 : x) * W), g, t + i, /^(flower|tree|palm|house)$/.test(n) ? i : undefined); });
       c.globalAlpha = 1;
     }
   }
