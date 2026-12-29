@@ -120,9 +120,10 @@ const Home = (() => {
     const S = (Sprites.suits[suit] || Sprites.suits.daily)[who], front = S[0], x = CX[who];
     const step = (s, left) => dup(s, k => { const a = left ? x - 18 : x; k.clearRect(a, 82, 18, 8); k.drawImage(s, a, 82, 18, 8, a, 80, 18, 8); });
     const back = dup(front, k => {
-      const d = k.getImageData(0, 0, 108, 90).data, on = (i, j) => d[(j * 108 + i) * 4 + 3] > 0, q = who ? ['#7b4428', '#8f5433', '#6d3a24', '#854c2d'] : ['#2f2d42', '#3b3950', '#262538', '#454360'];
-      const [l, r, t, b] = who ? [57, 90, 41, 64] : [22, 52, 34, 60];
-      for (let j = t; j < b; j += 2) for (let i = l + (l + x) % 2; i < r; i += 2) if (on(i, j) && !(j > b - 5 && (i + j) % 8 < 3)) { k.fillStyle = q[j > b - 6 ? 2 : (Math.floor(i / 2) * 5 + (j % 8 < 2 ? 1 : 0)) % 4]; k.fillRect(i, j, 2, 2); }
+      const d = k.getImageData(0, 0, 108, 90).data, on = (i, j) => d[(j * 108 + i) * 4 + 3] > 0, q = who ? ['#553a34', '#6a483f', '#4d332e', '#604139'] : ['#2c2428', '#372e32', '#231b1f', '#40363a'];
+      const [l, r, t, b] = who ? [57, 90, 41, 74] : [22, 52, 34, 60];
+      if (!who) k.drawImage(front, 30, 60, 1, 12, 32, 60, 10, 12);   // 背後看不到拉鍊和領帶
+      for (let j = t; j < b; j += 2) for (let i = l + (l + x) % 2; i < r; i += 2) if (on(i, j) && !(j > 63 && (i < 63 || i > 84)) && !(j > b - 5 && (i + j) % 8 < 3)) { k.fillStyle = q[j > b - 6 ? 2 : (Math.floor(i / 2) * 5 + (j % 8 < 2 ? 1 : 0)) % 4]; k.fillRect(i, j, 2, 2); }
     });
     // 抱抱用的側面：把垂著的手拿掉，換成旁邊衣服的顏色，手另外畫
     const bare = dup(S[2], k => {
@@ -259,7 +260,7 @@ const Home = (() => {
       he.blush = she.blush = false; P[0].shut = P[1].shut = false; yield* talk(next('wake')); P[0].bed = P[1].bed = false; seated(P[0], 98, 100, 'd'); seated(P[1], 98, 116, 'd'); } },
     lamp: { name: '檯燈', hit: [92, 48, 110, 74], *solo(p) { yield* go(p, 102, 84, 'u'); lampOn = !lampOn; Music.blip(lampOn ? 'E5' : 'C5'); yield* talk([(p.who ? '她：' : '他：') + (lampOn ? '開燈，亮亮的' : '關燈，噓…')]); } },
     closet: { name: '衣櫃', hit: [122, 30, 154, 76], *solo(p) { yield* go(p, 138, 86, 'u'); yield* talk([(p.who ? '她' : '他') + '：今天穿什麼好呢？']); const was = [wearOf(0), wearOf(1)]; Closet.open(was[p.who], p.who); yield* until(() => !$('#closet').open, 1e9); const he = wearOf(0) !== was[0], she = wearOf(1) !== was[1]; p.dir = 'd'; if (he || she) heart(...above(p), 6); yield* talk(he && she ? ['他：我們都換好了', '她：這樣好配'] : she ? ['他：好看！'] : he ? ['她：很帥耶'] : [(p.who ? '她' : '他') + '：還是穿這套好了']); } },
-    album: { name: '相簿', hit: [28, 154, 60, 182], *duo(a, b, tapped) { yield* goBoth(P[0], 72, 172, 'l', P[1], 72, 186, 'l'); if (tapped) { Album.open(wearOf); yield* until(() => !Album.on, 1e9); } yield* talk(next('album')); heart(72, 136, 4); yield* wait(.5); } },
+    album: { name: '相簿', hit: [28, 154, 60, 182], *duo(a, b, tapped) { yield* goBoth(P[0], 72, 172, 'l', P[1], 72, 186, 'l'); if (tapped) { Album.open(); yield* until(() => !Album.on, 1e9); } yield* talk(next('album')); heart(72, 136, 4); yield* wait(.5); } },
     guitar: { name: '吉他', hit: [170, 46, 190, 82], *duo() { yield* go(P[0], 190, 90, 'u'); yield* goBoth(P[0], 186, 110, 'd', P[1], 206, 116, 'l'); P[0].guitar = true; const L = talk(next('guitar'), 1); L.next(); const N = ['C5', 'E5', 'G5', 'A5', 'G5', 'E5', 'F5', 'D5']; let i = 0, t = 0, end = false; while (!end || i < 22) { const dt = yield; t += dt; if (!end) end = L.next(dt).done; if (t > .34) { t = 0; Music.blip(N[i++ % 8], .1); puff('note', P[0].x + rand(-10, 10), P[0].y - 38, pick(HEART)); } } P[0].guitar = false; heart(196, 74, 7); yield* wait(.6); } },
     tv: { name: '一起唱歌', hit: [222, 38, 274, 80], *duo() { yield* goBoth(P[0], 236, 106, 'd', P[1], 260, 106, 'd'); tv = 2; P[0].mic = P[1].mic = true; Music.play('sweet'); const L = talk(next('sing'), .8); L.next(); let end = false; for (let i = 0, t = 0; i < 16 || !end;) { const dt = yield; t += dt; if (!end) end = L.next(dt).done; if (t > .45) { t = 0; i++; P[i % 2].hop = 1; puff('note', rand(226, 270), 68, pick(HEART)); } } P[0].z = P[1].z = 0; tv = 0; heart(248, 68, 6); Music.play('love'); } },
     sofa: { name: '沙發', hit: [218, 118, 278, 150], *duo() { yield* goBoth(P[0], 238, 122, 'u', P[1], 258, 122, 'u'); seated(P[0], 239, 140, 'u'); seated(P[1], 257, 140, 'u'); tv = 1; yield* wait(1.5); yield* talk(next('movie'), .8); yield* slide(P[1], 252, 140, .5); heart(246, 98, 4); yield* wait(3); tv = 0; seated(P[0], 238, 122, 'd'); seated(P[1], 258, 122, 'd'); } },
@@ -539,5 +540,5 @@ const Home = (() => {
     back = done; on = true; news = null; shown = ''; fx = []; P.forEach(p => { stop(p); calmDown(p); p.hold = 0; }); P[0].x = 236; P[1].x = 262; P[0].y = P[1].y = 172; P[0].dir = P[1].dir = 'd'; camX = 249; camY = 150; duoIn = 5;
     dlg.showModal(); size(); label(); count(); cv.focus({ preventScroll: true }); tell('點地板走過去，點家具一起玩'); start(talk(['她：我們回家了', '他：歡迎回家，北鼻']), P); last = performance.now(); raf = requestAnimationFrame(loop);
   }
-  return { open, look, eyes: EYES.d, get on() { return on; }, debug: { P, PETS, SPOTS, DUO, step, draw, use, act, start, route, solid, cell, wx, setSky, setDate, firework, get date() { return date; }, get fest() { return fest; }, get clock() { return clock; }, get sky() { return sky; }, set time(v) { clock = { day: 12, dusk: 18, night: 22 }[v] ?? v; darkness = nightAt(clock); }, view, look } };
+  return { open, get on() { return on; }, debug: { P, PETS, SPOTS, DUO, step, draw, use, act, start, route, solid, cell, wx, setSky, setDate, firework, get date() { return date; }, get fest() { return fest; }, get clock() { return clock; }, get sky() { return sky; }, set time(v) { clock = { day: 12, dusk: 18, night: 22 }[v] ?? v; darkness = nightAt(clock); }, view, look } };
 })();

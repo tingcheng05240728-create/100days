@@ -26,6 +26,6 @@ const Sprites = (() => {
     for (const [cv, n] of jobs) cv.getContext('2d').drawImage(img, -(n % COLS) * CW, -Math.floor(n / COLS) * CH);
     S.loading = false;
   };
-  img.src = 'characters.png?v=23';
+  img.src = 'characters.png?v=34';
   return S;
 })();
