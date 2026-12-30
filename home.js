@@ -9,7 +9,7 @@
      授權 CC BY 4.0，https://creativecommons.org/licenses/by/4.0 */
 const Home = (() => {
   const $ = s => document.querySelector(s), rand = (a, b) => a + Math.random() * (b - a), pick = l => l[Math.floor(Math.random() * l.length)], lim = (v, a, b) => Math.max(a, Math.min(b, v));
-  const dlg = $('#home'), cv = $('#homeC'), c = cv.getContext('2d'), bub = $('#homeSay');
+  const dlg = $('#home'), cv = $('#homeC'), c = cv.getContext('2d'), bub = $('#homeSay'), big = $('#homeScene'), bigWe = [...big.querySelectorAll('#homeWe span')], bigBox = $('#homeTalk');
   const W = 480, H = 400, INK = '#4a2f3a', UP = 560, UW = 360, UH = 216, WW = 924;
   const up = p => p.x > 520;   // 在 2 樓嗎
   const box = (k, q, x, y, w, h) => { k.fillStyle = q; k.fillRect(x, y, w, h); };
@@ -182,8 +182,20 @@ const Home = (() => {
   function* go(p, x, y, dir) { p.path = route(p.x, p.y, x, y); yield* until(() => !p.path); if (dir) p.dir = dir; }
   function* goBoth(a, ax, ay, ad, b, bx, by, bd) { a.path = route(a.x, a.y, ax, ay); b.path = route(b.x, b.y, bx, by); let t = 25; while ((a.path || b.path) && t > 0) { if (!a.path) a.dir = ad; if (!b.path) b.dir = bd; t -= yield; } a.path = b.path = null; a.dir = ad; b.dir = bd; }
   function* slide(p, x, y, s = .3) { const a = p.x, b = p.y; for (let t = 0; t < s;) { t += yield; const u = Math.min(1, t / s); p.x = a + (x - a) * u; p.y = b + (y - b) * u; } }
-  function speak(p, text) { talkP = p; talkT = 1.3 + text.length * .17; bub.hidden = false; bub.firstElementChild.textContent = text; bub.className = p.who ? 'she' : 'he'; bub.style.animation = 'none'; void bub.offsetWidth; bub.style.animation = ''; }
-  function* talk(lines, gap = .25) { for (const l of lines) { speak(P[l[0] === '她' ? 1 : 0], l.slice(2)); yield* until(() => talkT <= 0); yield* wait(gap); } }
+  /* 大對話框：按下面的按鈕、點對方時用，配半身照。點一下先把字出完，再點一下說下一句；不點也會自己往下說 */
+  let said = '', saidT = 0, saidN = -1, free = 0, lift = 0;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  function type() { const n = calm.matches ? said.length : Math.min(said.length, Math.floor(saidT * 24)); if (n === saidN) return; saidN = n; const [a, b] = bigBox.children[1].children; a.textContent = said.slice(0, n); b.textContent = said.slice(n); bigBox.classList.toggle('done', n === said.length); }
+  function sayBig(p, text, mood) {
+    talkP = p; talkT = 2.2 + text.length * .2; said = text; saidT = 0; saidN = -1; bub.hidden = true; big.hidden = false; dlg.classList.add('scene');
+    bigBox.className = p.who ? 'she' : 'he'; bigBox.firstElementChild.textContent = p.who ? '婷' : '誠'; bigBox.children[2].textContent = text; type();
+    Album.pose(bigWe[p.who], p.who, mood, true); Album.pose(bigWe[1 - p.who], 1 - p.who, mood === '愛' ? '羞' : '', false);
+    const box = bigBox.getBoundingClientRect(), we = bigWe[0].getBoundingClientRect(); free = we.right > dlg.clientWidth * .4 ? we.top : box.top;   // 人物要站在這個高度以上，才不會被擋住
+  }
+  function closeBig() { big.hidden = true; dlg.classList.remove('scene'); }
+  function more() { if (saidN < said.length) { saidT = 99; type(); } else if (talkT > 0) talkT = .001; }
+  function speak(p, text, mood) { if (p.job?.scene) { sayBig(p, text, mood); return; } talkP = p; talkT = 1.3 + text.length * .17; bub.hidden = false; bub.firstElementChild.textContent = text; bub.className = p.who ? 'she' : 'he'; bub.style.animation = 'none'; void bub.offsetWidth; bub.style.animation = ''; }
+  function* talk(lines, gap = .25) { for (const l of lines) { const [, who, mood, text] = l.match(/^(他|她)(?:（(.)）)?：(.*)$/), p = P[who === '她' ? 1 : 0]; speak(p, text, mood); yield* until(() => talkT <= 0); yield* wait(p.job?.scene ? .05 : gap); } if (!big.hidden) closeBig(); }
   /* 走到對方旁邊，面對面 */
   function* meet(a, b, gap) {
     b.path = null; let best = null; if (wx.rain > .25 && b.y > 203) gap = Math.min(gap, 15);   // 一起撐傘時靠近一點
@@ -198,7 +210,7 @@ const Home = (() => {
   const DOOR = [178, 258], toDen = (q, run) => { q.held = false; q.way = [...route(q.x, q.y, ...DOOR), [DOOR[0], 246]]; q.tx = q.x; q.ty = q.y; q.nap = 0; q.rest = 0; q.goDen = true; q.run = run; }, outDen = q => { q.in = 0; q.way = []; [q.tx, q.ty] = DOOR; q.rest = 2; q.nap = 0; };
   const DUO = {
     *hug(a, b) {
-      yield* meet(a, b, 26); if (Math.random() < .35) yield* talk([a.who ? '她：抱抱' : '他：過來，抱一個']);
+      yield* meet(a, b, 26); if (Math.random() < .35) yield* talk([a.who ? '她（羞）：抱抱' : '他（愛）：過來，抱一個']);
       const cx = (a.x + b.x) / 2; for (const p of [a, b]) p.x = cx + Math.sign(p.x - cx) * 4.5;
       a.hug = b.hug = a.shut = b.shut = true;
       for (let i = 0; i < 6; i++) { heart(cx, a.y - 38, 2); Music.blip(pick(['E5', 'G5', 'C6']), .05); yield* wait(.42); }
@@ -315,11 +327,12 @@ const Home = (() => {
   function stop(p) {
     const j = p.job; if (!j) return;
     for (const q of j.who) { if (q.tub) [q.x, q.y] = [UP + (q.who ? 323 : 236), 164]; calmDown(q); } PETS.forEach(q => { q.held = false; }); tv = 0; bath = false; if (Music.debug().song !== 'love') Music.play('love');
+    if (j.scene) closeBig();
     if (talkP && j.who.includes(talkP)) { talkP = null; talkT = 0; bub.hidden = true; }
   }
-  function start(gen, who, byUser) { who.forEach(stop); const j = { gen, who, byUser }; for (const p of who) { calmDown(p); p.job = j; } gen.next(); duoIn = rand(5, 11); return j; }
-  const both = (f, byUser) => { const a = P[me], b = P[1 - me]; start(f(a, b), byUser || Math.random() < .5 ? [a, b] : [b, a], byUser); };
-  function act(k) { if (k === 'kiss' && Math.random() < .3) k = 'forehead'; both(DUO[k], true); }
+  function start(gen, who, byUser, scene) { who.forEach(stop); const j = { gen, who, byUser, scene }; for (const p of who) { calmDown(p); p.job = j; } gen.next(); duoIn = rand(5, 11); return j; }
+  const both = (f, byUser, scene) => { const a = P[me], b = P[1 - me]; start(f(a, b), byUser || Math.random() < .5 ? [a, b] : [b, a], byUser, scene); };
+  function act(k) { if (k === 'kiss' && Math.random() < .3) k = 'forehead'; Album.warm(); both(DUO[k], true, true); }
   function use(k, extra) { const s = SPOTS[k]; discover(k); if (s.solo) start(s.solo(P[me], extra), [P[me]], true); else both((a, b) => s.duo(a, b, true), true); }
 
   function* wander(p) {
@@ -362,7 +375,7 @@ const Home = (() => {
     for (const j of new Set(P.map(p => p.job))) if (j && j.gen.next(dt).done) { stop(j.who[0]); j.who.forEach(p => { p.rest = rand(1, 3); }); }
     // 共撐一把傘、都站著沒事做時，慢慢靠過去
     { const [he, she] = P, d = she.x - he.x, w = Math.abs(d); if (wx.rain > .25 && he.y > 203 && she.y > 203 && w > 15 && w <= 24 && Math.abs(he.y - she.y) < 14 && P.every(p => !p.job && !p.path && !p.byKey)) { const v = Math.min(dt * 10, (w - 15) / 2) * Math.sign(d); he.x += v; she.x -= v; } }
-    think(dt);
+    think(dt); if (!big.hidden) { saidT += dt; type(); }
     if (talkT > 0 && (talkT -= dt) <= 0) { bub.hidden = true; talkP = null; }
     for (const q of PETS) {
       q.t += dt; q.happy = Math.max(0, q.happy - dt); if (q.held) { q.moving = false; continue; }
@@ -380,8 +393,10 @@ const Home = (() => {
     if (up(m) !== camUp) { camUp = up(m); camX = m.x; camY = m.y - 20; fade = 1; } fade = Math.max(0, fade - dt * 2.6);   // 換樓層：鏡頭直接過去，淡入
     const j = m.job && m.job.who.length > 1 && up(P[0]) === up(P[1]), tx = j ? (P[0].x + P[1].x) / 2 : m.x, ty = (j ? (P[0].y + P[1].y) / 2 : m.y) - 20, k = Math.min(1, dt * 3.2);
     camX += (tx - camX) * k; camY += (ty - camY) * k;
+    const goal = m.job?.scene && free ? Math.max(0, (up(P[0]) === up(P[1]) ? Math.max(P[0].y, P[1].y) : m.y) + 7 - floor()[1] - free / Z) : 0; lift += (goal - lift) * Math.min(1, dt * 5);   // 大對話框出現時，畫面往上移一點
   }
-  const view = () => { const x = camUp ? UP : 0, w = camUp ? UW : W, h = camUp ? UH : H; return [w + 16 <= VW ? x + (w - VW) / 2 : lim(camX - VW / 2, x - 8, x + w + 8 - VW), h + 78 <= VH ? (h - VH) / 2 : lim(camY - VH / 2, -112 / Z, h + 44 - VH)]; };
+  const view = () => { const [x, y] = floor(); return [x, y + lift]; };
+  const floor = () => { const x = camUp ? UP : 0, w = camUp ? UW : W, h = camUp ? UH : H; return [w + 16 <= VW ? x + (w - VW) / 2 : lim(camX - VW / 2, x - 8, x + w + 8 - VW), h + 78 <= VH ? (h - VH) / 2 : lim(camY - VH / 2, -112 / Z, h + 44 - VH)]; };
 
   /* ───────── 畫 ───────── */
   const R = (q, x, y, w, h) => box(c, q, x, y, w, h);
@@ -567,7 +582,7 @@ const Home = (() => {
     if (fade > 0) { c.globalAlpha = fade; R('#2a1614', ox, oy, VW + 1, VH + 1); c.globalAlpha = 1; }
     c.restore();
     // 對話框跟著說話的人
-    if (talkP) { const x = (talkP.x - vx) * Z, top = (talkP.bed ? 46 : talkP.y - talkP.z - (wx.rain > .25 && talkP.y > 203 ? 62 : 40)) - vy, off = x < -20 || x > VW * Z + 20 || top < -20 || top > VH + 20, w = bub.offsetWidth, l = lim(x - w / 2, 10, Math.max(10, dlg.clientWidth - w - 10)); bub.style.visibility = off ? 'hidden' : ''; bub.style.transform = `translate(${l}px, ${Math.max(66 + bub.offsetHeight, top * Z - 9)}px) translateY(-100%)`; bub.style.setProperty('--tail', lim(x - l, 14, w - 14) + 'px'); }
+    if (talkP && !bub.hidden) { const x = (talkP.x - vx) * Z, top = (talkP.bed ? 46 : talkP.y - talkP.z - (wx.rain > .25 && talkP.y > 203 ? 62 : 40)) - vy, off = x < -20 || x > VW * Z + 20 || top < -20 || top > VH + 20, w = bub.offsetWidth, l = lim(x - w / 2, 10, Math.max(10, dlg.clientWidth - w - 10)); bub.style.visibility = off ? 'hidden' : ''; bub.style.transform = `translate(${l}px, ${Math.max(66 + bub.offsetHeight, top * Z - 9)}px) translateY(-100%)`; bub.style.setProperty('--tail', lim(x - l, 14, w - 14) + 'px'); }
   }
   /* ───────── 回家：站在房子前面，門打開，走進去 ───────── */
   const INTRO = 3;
@@ -622,6 +637,7 @@ const Home = (() => {
   const KEY = { w: 'ArrowUp', a: 'ArrowLeft', s: 'ArrowDown', d: 'ArrowRight' };
   dlg.addEventListener('keydown', e => {
     if (!on || cal.open || intro >= 0) return; const k = KEY[e.key.toLowerCase()] || e.key; if (/^Arrow/.test(k)) { e.preventDefault(); keys[k] = 1; return; }
+    if ((k === 'Enter' || k === ' ') && !big.hidden) { e.preventDefault(); more(); return; }
     if ((k === 'Enter' || k === ' ') && !e.target.closest('button')) {   // 對最近的東西按 Enter
       e.preventDefault(); const p = P[me]; let best = null, d = 34;
       const near = (n, x, y) => { const q = Math.hypot(x - p.x, y - p.y); if (q < d) { d = q; best = n; } };
@@ -632,8 +648,8 @@ const Home = (() => {
   });
   dlg.addEventListener('keyup', e => { keys[KEY[e.key.toLowerCase()] || e.key] = 0; });
   const release = () => { for (const k in keys) keys[k] = 0; }; addEventListener('blur', release); document.addEventListener('visibilitychange', release);
-  dlg.querySelectorAll('[data-act]').forEach(b => { b.onclick = () => act(b.dataset.act); });
-  $('#homeHand').onclick = () => { together = !together; $('#homeHand').setAttribute('aria-pressed', together); if (together) { stop(P[me]); stop(P[1 - me]); speak(P[1 - me], me ? '牽好，去哪都跟著妳' : '牽好，去哪都跟著你'); } };
+  dlg.querySelectorAll('[data-act]').forEach(b => { b.onclick = () => { act(b.dataset.act); cv.focus({ preventScroll: true }); }; }); big.onclick = more;
+  $('#homeHand').onclick = () => { together = !together; $('#homeHand').setAttribute('aria-pressed', together); if (together) { Album.warm(); start(talk([me ? '他（愛）：牽好，去哪都跟著妳' : '她（愛）：牽好，去哪都跟著你']), [...P], true, true); cv.focus({ preventScroll: true }); } };
   const label = () => { $('#homeWho').textContent = `我是${me ? '婷' : '誠'}`; $('#homeWho').setAttribute('aria-label', `現在操控${me ? '婷' : '誠'}，按一下換人`); };
   $('#homeWho').onclick = () => { me = 1 - me; label(); P[me].hold = 3; };
   $('#homeLeave').onclick = () => dlg.close();

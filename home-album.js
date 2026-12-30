@@ -21,8 +21,9 @@ const Album = (() => {
   /* ── 左下角的兩個人：半身像，一種表情一張圖（photos/we/） ── */
   const FACE = { 笑: 'smile', 羞: 'shy', 愛: 'love', 驚: 'wow', 哭: 'cry', 想: 'think' }, SIGN = { 笑: '♪', 驚: '！', 想: '？' }, we = ['he', 'she'].map(k => document.querySelector(`#albumWho .${k}`));
   const pic = (p, f) => `photos/we/${p ? 'she' : 'he'}-${f}.webp`;
-  function face(p, m, on) {
-    const box = we[p], im = box.firstElementChild, f = FACE[m] || 'smile', now = box.want = pic(p, f);
+  const face = (p, m, on) => pose(we[p], p, m, on);
+  function pose(box, p, m, on) {   // home.js 的大對話框也用這個
+    const im = box.firstElementChild, f = FACE[m] || 'smile', now = box.want = pic(p, f);
     box.className = `${p ? 'she' : 'he'}${on ? ' on' : ''}`; if (on) { void box.offsetWidth; box.classList.add(`m-${FACE[m] || 'talk'}`); }
     box.lastElementChild.textContent = on ? SIGN[m] || '' : '';
     if (im.getAttribute('src') === now) return;
@@ -163,5 +164,5 @@ const Album = (() => {
     warm(); cover.className = ''; cover.hidden = matchMedia('(prefers-reduced-motion: reduce)').matches; clearTimeout(lid); if (!cover.hidden) lid = setTimeout(lift, 1100);
     dlg.showModal(); lay(); chat(); clearInterval(idle); idle = setInterval(breathe, 3600); last = performance.now(); clearInterval(timer); timer = setInterval(tick, 200);
   }
-  return { open, get on() { return dlg.open; }, debug: { list, pages, turn, tick, pose(a, b) { cancelAnimationFrame(raf); p = a; l = b; draw(); }, get now() { return { k, p, l, busy: !!end, drag: !!drag?.on }; }, get page() { return page; }, get mood() { return mood; }, face } };
+  return { open, pose, warm, get on() { return dlg.open; }, debug: { list, pages, turn, tick, pose(a, b) { cancelAnimationFrame(raf); p = a; l = b; draw(); }, get now() { return { k, p, l, busy: !!end, drag: !!drag?.on }; }, get page() { return page; }, get mood() { return mood; }, face } };
 })();
