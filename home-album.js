@@ -20,16 +20,19 @@ const Album = (() => {
   }
   /* ── 左下角的兩個人：半身像，一種表情一張圖（photos/we/） ── */
   const FACE = { 笑: 'smile', 羞: 'shy', 愛: 'love', 驚: 'wow', 哭: 'cry', 想: 'think' }, SIGN = { 笑: '♪', 驚: '！', 想: '？' }, we = ['he', 'she'].map(k => document.querySelector(`#albumWho .${k}`));
-  const pic = (p, f) => `photos/we/${p ? 'she' : 'he'}-${f}.webp`;
+  // 哪幾套衣服有自己的半身照（photos/we/衣服/），1 是只有他、2 是只有她、3 是都有。沒有的就穿平常那套
+  const DRESS = { pajama: 3, home: 3 }; let wear = () => 'daily';
+  const suitOf = p => { const s = wear(p); return DRESS[s] & (p ? 2 : 1) ? s : ''; };
+  const pic = (p, f) => { const s = suitOf(p); return `photos/we/${s && s + '/'}${p ? 'she' : 'he'}-${f}.webp`; };
   const face = (p, m, on) => pose(we[p], p, m, on);
   function pose(box, p, m, on) {   // home.js 的大對話框也用這個
     const im = box.firstElementChild, f = FACE[m] || 'smile', now = box.want = pic(p, f);
     box.className = `${p ? 'she' : 'he'}${on ? ' on' : ''}`; if (on) { void box.offsetWidth; box.classList.add(`m-${FACE[m] || 'talk'}`); }
     box.lastElementChild.textContent = on ? SIGN[m] || '' : '';
     if (im.getAttribute('src') === now) return;
-    const next = new Image(); next.src = now; next.decode().catch(() => {}).then(() => { if (box.want === now) im.src = now; });   // 載好才換，不會閃一下
+    const next = new Image(); next.src = now; next.decode().catch(() => {}).then(() => { if (box.want === now) { im.src = now; im.classList.toggle('dress', now.split('/').length > 3); } });   // 載好才換，不會閃一下
   }
-  let ready = false; const warm = () => { if (ready) return; ready = true; for (const p of [0, 1]) for (const f of Object.values(FACE)) new Image().src = pic(p, f); };   // 第一次打開才下載
+  const got = new Set(), warm = () => { for (const p of [0, 1]) for (const f of Object.values(FACE)) { const u = pic(p, f); if (!got.has(u)) { got.add(u); new Image().src = u; } } };   // 要用到才下載，只抓現在穿的那套
   function tick() {   // 只管什麼時候說下一句；看大圖時停下來
     const now = performance.now(), dt = Math.min(1, (now - last) / 1000); last = now; if ($('#box').open || document.hidden || !cover.hidden) return;
     if ((left -= dt) < 0) line();
@@ -164,5 +167,5 @@ const Album = (() => {
     warm(); cover.className = ''; cover.hidden = matchMedia('(prefers-reduced-motion: reduce)').matches; clearTimeout(lid); if (!cover.hidden) lid = setTimeout(lift, 1100);
     dlg.showModal(); lay(); chat(); clearInterval(idle); idle = setInterval(breathe, 3600); last = performance.now(); clearInterval(timer); timer = setInterval(tick, 200);
   }
-  return { open, pose, warm, get on() { return dlg.open; }, debug: { list, pages, turn, tick, pose(a, b) { cancelAnimationFrame(raf); p = a; l = b; draw(); }, get now() { return { k, p, l, busy: !!end, drag: !!drag?.on }; }, get page() { return page; }, get mood() { return mood; }, face } };
+  return { open, pose, warm, set wear(f) { wear = f; }, get on() { return dlg.open; }, debug: { list, pages, turn, tick, pose(a, b) { cancelAnimationFrame(raf); p = a; l = b; draw(); }, get now() { return { k, p, l, busy: !!end, drag: !!drag?.on }; }, get page() { return page; }, get mood() { return mood; }, face } };
 })();

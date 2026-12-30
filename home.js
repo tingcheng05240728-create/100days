@@ -142,7 +142,7 @@ const Home = (() => {
   // 眼睛和臉頰的位置：離腳底中心多遠
   const eyeAt = (x, y, w, h) => [(x - 24) * .75, (y - 46) * .75, w * .75, h * .75];
   const EYES = { d: [[eyeAt(19, 18, 3, 3), eyeAt(25, 18, 3, 3)], [eyeAt(19, 18, 3, 4), eyeAt(25, 18, 3, 4)]], r: [[eyeAt(27, 16, 3, 3)], [eyeAt(28, 17, 3, 3)]] };
-  const wearOf = who => Closet.by?.[who] || (clock >= (fest.wear ? 22.5 : 20.5) || clock < 6.5 ? 'pajama' : fest.wear || 'home');
+  const wearOf = who => Closet.by?.[who] || (clock >= (fest.wear ? 22.5 : 20.5) || clock < 6.5 ? 'pajama' : fest.wear || 'home'); Album.wear = wearOf;   // 半身照跟著換衣服
 
   /* ───────── 狀態 ───────── */
   const P = [0, 1].map(who => ({ who, x: who ? 262 : 234, y: 170, dir: 'd', path: null, t: rand(0, 9), hold: 0, rest: who ? 3 : 2, z: 0 }));
