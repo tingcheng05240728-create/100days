@@ -21,7 +21,7 @@ const Album = (() => {
   /* ── 左下角的兩個人：半身像，一種表情一張圖（photos/we/） ── */
   const FACE = { 笑: 'smile', 羞: 'shy', 愛: 'love', 驚: 'wow', 哭: 'cry', 想: 'think' }, SIGN = { 笑: '♪', 驚: '！', 想: '？' }, we = ['he', 'she'].map(k => document.querySelector(`#albumWho .${k}`));
   // 哪幾套衣服有自己的半身照（photos/we/衣服/），1 是只有他、2 是只有她、3 是都有。沒有的就穿平常那套
-  const DRESS = { pajama: 3, home: 3, hundred: 3, xmas: 3, party: 3, winter: 3, sakura: 3, film: 3, sunmoon: 3, zodiac: 3, street: 3, dusk: 3, sing: 3, travel: 3, sea: 3, forest: 3, rain: 3 }; let wear = () => 'daily';
+  const DRESS = { pajama: 3, home: 3, hundred: 3, xmas: 3, party: 3, winter: 3, sakura: 3, film: 3, sunmoon: 3, zodiac: 3, street: 3, dusk: 3, sing: 3, travel: 3, sea: 3, forest: 3, rain: 3, apart: 3, shiba: 3 }; let wear = () => 'daily';
   const suitOf = p => { const s = wear(p); return DRESS[s] & (p ? 2 : 1) ? s : ''; };
   const pic = (p, f) => { const s = suitOf(p); return `photos/we/${s && s + '/'}${p ? 'she' : 'he'}-${f}.webp`; };
   const face = (p, m, on) => pose(we[p], p, m, on);
