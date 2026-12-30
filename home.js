@@ -44,13 +44,8 @@ const Home = (() => {
     // 小花：高的花叢靠著籬笆，走路的地方只有小雛菊
     for (let i = 0; i < 34; i++) { const x = 12 + Math.floor(rnd() * 448), y = 208 + Math.floor(rnd() * 160); if (x > 178 && x < 348 && y > 248 && y < 298 || x > 222 && x < 268 && y < 262 || x > 330 && x < 456 && y > 290 && y < 364) continue; lay('daisy', x, y); }
     ['bush', 'flR', 'flW', 'flY', 'bush', 'flB', 'flW', 'flR', 'bush', 'flY', 'flB', 'flR', 'flW', 'bush', 'flY', 'flR'].forEach((n, i) => lay(n, 12 + i * 29 + i * 7 % 5, 373 - i % 2 * 2));
-    // 池塘：把素材的邊和角拼成 108×60
-    { const [a, b] = Props.MAP.pond, X = 342, Y = 300, w = 108, h = 60, q = (sx, sy, x, y, p = 16, r = 16) => k.drawImage(Props.sheet, a + sx, b + sy, p, r, X + x, Y + y, p, r);
-      for (let y = 16; y < h - 16; y += 14) for (let x = 16; x < w - 16; x += 16) q(16, 17, x, y, Math.min(16, w - 16 - x), Math.min(14, h - 16 - y));
-      for (let x = 16; x < w - 16; x += 16) { const p = Math.min(16, w - 16 - x); q(16, 0, x, 0, p); q(16, 32, x, h - 16, p); }
-      for (let y = 16; y < h - 16; y += 14) { const r = Math.min(14, h - 16 - y); q(0, 17, 0, y, 16, r); q(32, 17, w - 16, y, 16, r); }
-      q(0, 0, 0, 0); q(32, 0, w - 16, 0); q(0, 32, 0, h - 16); q(32, 32, w - 16, h - 16); }
-    lay('rocks', 428, 346); lay('rock', 340, 296);    oval(R, '#5f9f62', 420, 322, 6, 3); oval(R, '#5f9f62', 432, 332, 4, 2); R('#f7b6b0', 419, 319, 4, 3); R('#fff0f0', 420, 318, 2, 2);
+    lay('pondN', 340, 296);   // 池塘；錦鯉會動，要在荷葉和木橋下面，所以這三樣在 draw() 畫
+    lay('rocks', 428, 346); lay('rock', 340, 296);   
     // 1 樓：客廳和廚房
     room(R, k, 24, 296, 'wPlain', 'tWood'); room(R, k, 328, 128, 'wPlain', 'tStone'); tile(k, 'tWood', 319, 130, 10, 62); R(LIT, 328, 130, 1, 62);
     beam(R, 320, 20, 8, 112); shell(R, 15, 450); stairs(R, 30, 26, 10, 1);
@@ -83,7 +78,7 @@ const Home = (() => {
     curtain: art(40, 78, R => { R('#8c5a34', 0, 2, 40, 2); for (let i = 0; i < 4; i++) { R(i % 2 ? '#f6e0b4' : '#e8a450', 1 + i * 4, 4, 4, 70); R('#b9743a', 4 + i * 4, 4, 1, 70); } R('#83381f', 1, 73, 16, 1); }),
     curtainOn: art(40, 78, R => { R('#8c5a34', 0, 2, 40, 2); for (let i = 0; i < 7; i++) { R(i % 2 ? '#f6e0b4' : '#e8a450', 1 + i * 5.5, 4, 6, 70); R('#b9743a', 6 + i * 5.5, 4, 1, 70); } R('#83381f', 1, 73, 38, 1); }),
     ...Object.fromEntries('sakura guitar swing scope post rock fire0 fire1 fire2 fire3 fireOff'.split(' ').map(n => [n, prop(n)])),
-    tv: art(52, 38, (R, k) => { slab(R, 0, 26, 52, 12, '#974b2a', '#b8683c', '#64261a'); R(INK, 25, 28, 1, 8); R('#ffd58a', 21, 31, 2, 1); R('#ffd58a', 28, 31, 2, 1); R(INK, 20, 24, 12, 3); Props.put(k, 'tvS', 8, 5); }),
+    tv: art(52, 38, (R, k) => { Props.put(k, 'tvStand', 2, 17); Props.put(k, 'tvS', 8, 3); }),
     xtree: art(32, 50, (R, k) => { Props.put(k, 'pine', 0, 2); [[14, 14], [17, 21], [10, 26], [21, 30], [13, 34], [7, 38], [23, 40], [16, 42]].forEach(([x, y], i) => { R(['#d95f50', '#ffd58a', '#8fb4ff'][i % 3], x, y, 3, 3); R('#fff6e6', x, y, 1, 1); }); R('#ffd76a', 13, 2, 6, 2); R('#ffd76a', 14, 0, 4, 6); R('#fff6d8', 15, 2, 2, 2); Props.put(k, 'gift1', 0, 41); Props.put(k, 'gift4', 25, 42); }),
     bedf: art(76, 27, (R, k) => ['boxY', 'boxW', 'boxB', 'boxB', 'boxY', 'boxW'].forEach((n, i) => Props.put(k, n, i % 3 * 25 + (i < 3 ? 1 : 2), i < 3 ? 0 : 11))),
     dog: prop('dogH'),
@@ -191,7 +186,7 @@ const Home = (() => {
   function* talk(lines, gap = .25) { for (const l of lines) { speak(P[l[0] === '她' ? 1 : 0], l.slice(2)); yield* until(() => talkT <= 0); yield* wait(gap); } }
   /* 走到對方旁邊，面對面 */
   function* meet(a, b, gap) {
-    b.path = null; let best = null;
+    b.path = null; let best = null; if (wx.rain > .25 && b.y > 203) gap = Math.min(gap, 15);   // 一起撐傘時靠近一點
     for (const s of [Math.sign(a.x - b.x) || 1, -Math.sign(a.x - b.x) || -1]) if (!solid[cell(b.x + s * 24, b.y)]) { best = s; break; }
     if (!best) { const [x, y] = up(b) ? [UP + 112, 154] : b.y < 200 ? [150, 146] : [249, 280]; yield* goBoth(a, x + 14, y, 'l', b, x - 14, y, 'r'); best = 1; }
     else { a.path = route(a.x, a.y, b.x + best * 24, b.y); while (a.path) { b.dir = Math.abs(a.x - b.x) > 10 ? a.x > b.x ? 'r' : 'l' : b.dir; yield; } }
@@ -224,8 +219,8 @@ const Home = (() => {
       a.x = cx + s * 12; b.x = cx - s * 12; a.shut = b.shut = false; yield* wait(.4); yield* talk(next('kiss')); yield* wait(.8);
     },
     *forehead() { const he = P[0], she = P[1]; yield* meet(he, she, 24); const cx = (he.x + she.x) / 2, s = Math.sign(he.x - cx); she.shut = true; yield* slide(he, she.x + s * 15, he.y, .4); he.shut = true; she.blush = true; Music.blip('G5', .1); heart(she.x, she.y - 38, 6); yield* wait(1.2); he.shut = false; he.x = she.x + s * 23; she.shut = false; yield* talk(next('forehead')); yield* wait(.5); },
-    *pat() { const he = P[0], she = P[1]; yield* meet(he, she, 15); yield* slide(he, he.x, he.y - 8, .35); he.pat = true;   // 往後站半步，手短短的也摸得到頭
-      she.shut = she.blush = true; for (let i = 0; i < 4; i++) { heart(she.x, she.y - 38, 1); yield* wait(.4); } yield* talk(next('pat')); },
+    *pat() { const he = P[0], she = P[1]; yield* meet(he, she, 15);   // 面對面，手輕輕碰到她的臉頰，兩張臉都露出來
+      he.pat = 'reach'; yield* wait(.15); he.pat = 'out'; yield* wait(.1); he.pat = 'up'; she.shut = she.blush = true; for (let i = 0; i < 4; i++) { heart(she.x, she.y - 38, 1); yield* wait(.4); } yield* talk(next('pat')); he.pat = 'out'; yield* wait(.1); he.pat = 'reach'; yield* wait(.15); he.pat = false; },
     *chat(a, b) {
       yield* meet(a, b, 27); const pool = HOME_TALK[sky] && Math.random() < .4 ? sky : hour() === 'night' ? 'night' : clock < 10.5 ? 'morning' : 'day';
       const lines = next(Math.random() < .35 ? pool : 'any'); yield* talk(lines, .35);
@@ -365,6 +360,8 @@ const Home = (() => {
       p.t += dt; if (!p.path.length) p.path = null;
     }
     for (const j of new Set(P.map(p => p.job))) if (j && j.gen.next(dt).done) { stop(j.who[0]); j.who.forEach(p => { p.rest = rand(1, 3); }); }
+    // 共撐一把傘、都站著沒事做時，慢慢靠過去
+    { const [he, she] = P, d = she.x - he.x, w = Math.abs(d); if (wx.rain > .25 && he.y > 203 && she.y > 203 && w > 15 && w <= 24 && Math.abs(he.y - she.y) < 14 && P.every(p => !p.job && !p.path && !p.byKey)) { const v = Math.min(dt * 10, (w - 15) / 2) * Math.sign(d); he.x += v; she.x -= v; } }
     think(dt);
     if (talkT > 0 && (talkT -= dt) <= 0) { bub.hidden = true; talkP = null; }
     for (const q of PETS) {
@@ -388,20 +385,20 @@ const Home = (() => {
 
   /* ───────── 畫 ───────── */
   const R = (q, x, y, w, h) => box(c, q, x, y, w, h);
-  function person(p) {
+  function person(p, again) {   // again：同一個人再畫一次，不用影子
     const suit = p.tub ? 'home' : wearOf(p.who), s = People.tint(p.who, suit), foot = People.FOOT[p.who], side = p.dir === 'l' || p.dir === 'r', walking = p.path || p.byKey, key = side ? 'r' : p.dir, smooth = K % 4 > 0;
-    const sway = p.swing ? Math.sin(T * 2.2) * 1.5 : 0, x = Math.round(p.x * 2) / 2, y = Math.round((p.y - p.z) * 2) / 2 + sway;
+    const sway = p.swing ? Math.sin(T * 2.2) * 1.5 : 0, x = Math.round(p.x * 2) / 2, y = Math.round((p.y - p.z) * 2) / 2 + sway + (p.pat === 'up' ? -(Math.floor(T * 4) % 2) : 0);
     if (p.bed || p.tub) {   // 躺在床上、泡在浴缸裡：只看得到頭，其他被被子或泡泡蓋住
       const turn = p.dir === 'l' || p.dir === 'r', y = p.bed ? 85 : Math.round(p.y); c.save(); c.translate(x, 0); if (p.dir === 'l') c.scale(-1, 1);
       const k = turn ? 'r' : 'd'; People.draw(c, suit, p.who, k, 0, 0, y, { smooth, from: -8, to: foot[k] - 19 }); lids(s, p, y, turn); if (p.foam) for (const [a, b, r] of [[-5, -35, 3], [4, -36, 3], [0, -38, 4]]) { oval(R, '#d5e4f5', a, y + b + 1, r, 2); oval(R, '#ffffff', a, y + b, r, 2); } c.restore(); return;
     }
     if (p.onBed) { c.fillStyle = 'rgba(40,24,70,.22)'; c.fillRect(x - 9, p.y - 1, 18, 3); }   // 棉被上壓出的影子
-    else if (!p.swing && !p.chair) { c.fillStyle = 'rgba(40,24,40,.22)'; c.fillRect(x - 8, p.y - 1, 16, 2); c.fillRect(x - 6, p.y - 2, 12, 4); }
+    else if (!p.swing && !p.chair && !again) { c.fillStyle = 'rgba(40,24,40,.22)'; c.fillRect(x - 8, p.y - 1, 16, 2); c.fillRect(x - 6, p.y - 2, 12, 4); }
     const cut = p.onBed || p.chair ? 8 : p.sit ? 5 : 0, drop = p.sit ? (p.swing ? -5 : 0) : 0;
     c.save(); c.translate(x, y + drop); if (p.dir === 'l') c.scale(-1, 1);
-    People.draw(c, suit, p.who, key, walking ? 1 + Math.floor(p.t * 11) % 6 : 0, 0, cut * .75, { smooth, to: foot[key] - cut });   // cut：坐著時不畫腳
+    People.draw(c, suit, p.who, key, walking ? 1 + Math.floor(p.t * 11) % 6 : 0, 0, cut * .75, { smooth, to: foot[key] - cut, pose: p.pat });   // cut：坐著時不畫腳
     if (p.chair) { R(dark(s.thigh), -4, -1, 11, 3); R(s.thigh, -4, -3, 10, 4); R(dark(s.shin), 4, 1, 1, 7); R(s.shin, 5, 1, 3, 7); R(s.shoe, 4, 8, 6, 2); }   // 側坐：大腿往前、小腿往下
-    c.translate(0, cut * .75); if (p.dir !== 'u') lids(s, p, 0, side);
+    c.translate(0, cut * .75); if (p.dir !== 'u' && !p.pat) lids(s, p, 0, side);
     if (p.mic) { R(INK, 5, -17, 3, 6); R('#c9c4d4', 5, -18, 3, 3); }
     if (p.guitar) { c.save(); c.translate(-2, -8); c.rotate(.3); c.drawImage(A.guitar, -7, -16, 24, 24); c.restore(); R(s.skin, -4 + Math.round(Math.sin(T * 12)), -9, 3, 3); }
     c.restore();
@@ -419,7 +416,7 @@ const Home = (() => {
   function arms() {
     const [he, she] = P, s = People.tint(0, wearOf(0)), d = he.dir === 'r' ? 1 : -1, x = Math.round(he.x) - d * 2, y = Math.round(he.y) - 14 + (he.onBed ? 6 : 0);
     if (he.path || she.path) return;
-    if (he.pat) arm(s, x, y, d, [0, 1, 1, 1, 1, 1, 0, -1, -3, -4, -5, -5].map((v, i) => i > 8 ? v + Math.round(Math.sin(T * 8)) : v));
+    if (he.pat) person(he, true);   // 摸頭：他再畫一次，臉和手才不會被她的頭髮蓋住
     else if (he.hug && she.hug) arm(s, x + d, y + 1, d, [0, 0, 1, 1, 1, 1, 0].map((v, i) => v - Math.round(she.z * i / 14)));   // 短短的手，輕輕搭在她身上
   }
   const inDen = q => q.k === 'shiba' && q.y < 251 && q.y > 243 && Math.abs(q.x - DOOR[0]) < 3;   // 在門裡面：只畫得到門洞露出來的部分
@@ -449,7 +446,7 @@ const Home = (() => {
     }
     if (k === 'lamp' && !lampOn) { c.globalAlpha = .55; R('#5a4636', x + 3, y - 35, 11, 10); c.globalAlpha = 1; }
     if (k === 'hearth') { const n = Math.floor(t * 7); R('#e2622a', x + 10, y - 13, 12, 5); R('#f7a63a', x + 12, y - 15 + n % 2, 8, 7 - n % 2); R('#ffe08a', x + 14, y - 12 + n % 3 % 2, 4, 4 - n % 3 % 2); }
-    if (k === 'tv' && tv) { const a = Math.floor(t * 2); if (tv === 2) { R('#5a3f8f', x + 9, y - 32, 34, 18); for (let i = 0; i < 4; i++) Pixel.note(c, x + 11 + i * 9, y - 29 + (a + i) % 3 * 2, HEART[(i + a) % 3]); R('#fff6e6', x + 12, y - 16, 28, 1); R('#ec7f6c', x + 12, y - 16, t * 9 % 28, 1); } else { R(['#6fa8d8', '#e8a27c', '#7a6bb0'][Math.floor(t / 3) % 3], x + 9, y - 32, 34, 18); R('#7fbb75', x + 9, y - 19, 34, 5); R('#fff6d8', x + 35, y - 30, 5, 5); Pixel.heart(c, x + 20, y - 28 + a % 2, '#fff6e6'); } }
+    if (k === 'tv' && tv) { y -= 2; const a = Math.floor(t * 2); if (tv === 2) { R('#5a3f8f', x + 9, y - 32, 34, 18); for (let i = 0; i < 4; i++) Pixel.note(c, x + 11 + i * 9, y - 29 + (a + i) % 3 * 2, HEART[(i + a) % 3]); R('#fff6e6', x + 12, y - 16, 28, 1); R('#ec7f6c', x + 12, y - 16, t * 9 % 28, 1); } else { R(['#6fa8d8', '#e8a27c', '#7a6bb0'][Math.floor(t / 3) % 3], x + 9, y - 32, 34, 18); R('#7fbb75', x + 9, y - 19, 34, 5); R('#fff6d8', x + 35, y - 30, 5, 5); Pixel.heart(c, x + 20, y - 28 + a % 2, '#fff6e6'); } }
     if (k === 'xtree' && corner() === 'xtree') [[11, 18], [16, 17], [13, 25], [18, 26], [8, 31], [16, 31], [22, 35], [11, 39], [19, 38], [6, 42]].forEach(([a, b], i) => R((i + Math.floor(t * 2)) % 3 ? ['#d95f50', '#ffd76a', '#8fb4ff'][i % 3] : '#fff6d8', x - 4 + a, y - 50 + b, 2, 2));
     if (k === 'table' && dish) { x += 4; y -= 3; for (const a of [5, 29]) { R('#fffaf0', x + a, y - 22, 9, 5); R(['#e8a27c', '#ffd58a', '#8cc46f'][dish - 1], x + a + 2, y - 23, 5, 4); } if (!fest.cake) R('#d95f50', x + 19, y - 24, 4, 5); if (Math.floor(t * 2) % 2) R('#ffffffaa', x + 9, y - 28, 1, 3); else R('#ffffffaa', x + 33, y - 28, 1, 3); x -= 4; y += 3; }
     if (k === 'table' && fest.cake) A.cake(R, x + 16, y - 19, t);
@@ -508,7 +505,8 @@ const Home = (() => {
     else {
     if (ox < 0 || oy < 0 || ox + VW > W || oy + VH > H) for (let y = Math.floor(oy / 64) * 64; y < oy + VH; y += 64) for (let x = Math.floor(ox / 64) * 64; x < ox + VW; x += 64) c.drawImage(grass, x, y);
     c.drawImage(land, 0, 0); } if (Sprites.loading) { c.restore(); return; }
-    if (wx.frost > .02 && !camUp) { c.save(); outdoors(ox, oy); c.rect(346, 304, 100, 52); c.clip('evenodd'); c.globalAlpha = wx.frost * .8; R('#f4f8ff', ox, oy, VW + 1, VH + 1); c.globalAlpha = wx.frost; for (let i = 0; i < 60; i++) R('#d5e0f2', i * 83 % 474, 206 + i * 47 % 188, 4, 1); c.restore(); }
+    if (wx.frost > .02 && !camUp) { c.save(); outdoors(ox, oy); for (const [t, h, i] of [[0, 3, 14], [3, 4, 8], [7, 4, 4], [11, 5, 2], [16, 24, 0], [40, 5, 2], [45, 4, 4], [49, 4, 8], [53, 3, 14]]) c.rect(340 + i, 304 + t, 112 - i * 2, h); c.clip('evenodd');   // 池塘的形狀不積雪
+      c.globalAlpha = wx.frost * .8; R('#f4f8ff', ox, oy, VW + 1, VH + 1); c.globalAlpha = wx.frost; for (let i = 0; i < 60; i++) R('#d5e0f2', i * 83 % 474, 206 + i * 47 % 188, 4, 1); c.restore(); }
     if (wx.bow > .03 && !camUp) { c.save(); outdoors(ox, oy); c.clip('evenodd');
     if (wx.bow > .03) ['#ec7f6c', '#f3a85a', '#ffe08a', '#8cc46f', '#7fb0ee', '#b79be6'].forEach((q, i) => { c.globalAlpha = wx.bow * .5; c.strokeStyle = q; c.lineWidth = 5; c.beginPath(); c.arc(240, 420, 206 - i * 5, Math.PI, 0); c.stroke(); }); c.globalAlpha = 1;
     c.restore(); }
@@ -523,7 +521,9 @@ const Home = (() => {
     if (fest.key === 'moon' && mode === 'night' && wx.cloud < .5) { oval(R, '#ffe9a0', 392, 332, 11, 9); oval(R, '#fff6d0', 390, 330, 7, 5); }   // 池塘裡的滿月
     Props.put(c, 'clock', 222, 22); for (const [a, l, q] of [[clock / 12, 3, INK], [clock, 5, '#d95f50']]) for (let i = 0; i <= l; i++) R(q, Math.round(229.5 + Math.sin(a * Math.PI * 2) * i), Math.round(30.5 - Math.cos(a * Math.PI * 2) * i), 1, 1);
     // 池塘裡的魚和水光
-    for (let i = 0; i < 4; i++) { const a = T * (.3 + i * .05) + i * 1.7, x = Math.round(394 + Math.cos(a) * (18 + i * 5)), y = Math.round(332 + Math.sin(a) * (7 + i * 2)), l = Math.sin(a) > 0 ? 1 : -1; R(['#f0904a', '#fff6e6', '#ec7f6c', '#ffd58a'][i], x - 2, y, 5, 2); R('#fff6e6', x + l * -4 + (l < 0 ? 1 : 0), y, 2, 2); } for (let i = 0; i < 5; i++) if (Math.floor(T * 1.5 + i * 2) % 3) R('#c4e6f4', 366 + i * 13, 324 + i * 7 % 17, 5, 1);
+    // 錦鯉繞著池塘游，圖是頭朝左上，照游的方向左右上下翻；荷葉和木橋蓋在上面
+    if (seen(340, 288, 112, 72)) { for (let i = 0; i < 3; i++) { const a = T * (.22 + i * .04) + i * 2.3, x = Math.round(398 + Math.cos(a) * (32 - i * 6)), y = Math.round(330 + Math.sin(a) * (12 - i * 2)); c.save(); c.translate(x, y); c.scale(Math.sin(a) > 0 ? 1 : -1, Math.cos(a) > 0 ? -1 : 1); c.globalAlpha = .85; Props.put(c, i === 1 ? 'koiB' : 'koiA', -8, -8); c.restore(); } Props.put(c, 'dock', 366, 288); if (wx.frost > .05) { c.globalAlpha = wx.frost; R('#ffffff', 368, 288, 17, 3); R('#ffffff', 370, 296, 9, 1); R('#ffffff', 375, 308, 8, 1); c.globalAlpha = 1; } Props.put(c, 'lilyA', 416, 316); Props.put(c, 'lilyC', 434, 330); Props.put(c, 'lilyB', 352, 334); }
+    for (let i = 0; i < 5; i++) if (Math.floor(T * 1.5 + i * 2) % 3) R('#c4e6f4', 366 + i * 13, 324 + i * 7 % 17, 5, 1);
     }
     const list = []; for (const f of F) if (seen(f.x - 4, f.y - f.h - 6, 90, f.h + 12)) list.push(f.sort);
     for (const p of P) if (!p.bed && !p.tub && up(p) === camUp && seen(p.x - 24, p.y - 56, 48, 70)) list.push([p.y + (p.chair ? 12 : p.onBed ? 15 : p.swing ? 5 : p.sit && p.y < 200 ? 3 : 0) + p.who * .1, () => person(p)]);
@@ -535,8 +535,16 @@ const Home = (() => {
     if (fest.yard) { const i = A[fest.yard]; if (fest.yard === 'arch') { list.push([292, () => c.drawImage(i, 249 - (i.width >> 1), 292 - i.height)]); } else list.push([306, () => { c.fillStyle = 'rgba(40,24,40,.2)'; c.fillRect(300, 304, 20, 3); c.drawImage(i, 297, 306 - i.height + (fest.yard === 'ghost' ? Math.round(Math.sin(T * 2) * 2) - 4 : 0)); }]); }
     if (fest.balloon) [[212, 104], [286, 108], [346, 128], [440, 128], [112, 92], [118, 95]].forEach(([x, y], i) => list.push([y, () => A.balloon(R, x, y, fest.balloon[i % fest.balloon.length], T, i)]));
     }
-    // 在院子淋到雨就撐傘，靠近時一起撐一把
-    if (wx.rain > .25) { const out = P.filter(p => p.y > 203 && !p.bed), up = (x, y, z) => list.push([y + z, () => Pixel.umbrella(c, Math.round(x), Math.round(y) - 45, lim(wx.rain * 1.5, 0, 1))]); if (out.length === 2 && Math.abs(P[0].x - P[1].x) < 32 && Math.abs(P[0].y - P[1].y) < 14) up((P[0].x + P[1].x) / 2, Math.max(P[0].y, P[1].y), .7); else out.forEach(p => up(p.x, p.y, -.1)); }   // 一個人撐時傘柄在身後，才不會擋到臉
+    // 在院子淋到雨就撐傘：靠近時一起躲他的大傘，離得遠就各撐各的小傘。傘先畫，人再畫；傘柄直直貼在身體旁邊，不會蓋到人
+    if (wx.rain > .25) {
+      const out = P.filter(p => p.y > 203 && !p.bed), [he, she] = P, open = lim(wx.rain * 1.5, 0, 1), dx = Math.abs(he.x - she.x);
+      const foot = p => Math.round((p.y - p.z) * 2) / 2 - (p.swing ? 5 : 0), put = (x, y, z, solo) => list.push([z - .2, () => Pixel.umbrella(c, x, y, open, solo)]);
+      const edge = p => p.dir === 'l' || p.dir === 'r' ? p.who ? 6 : 4.5 : p.who ? wearOf(1) === 'home' ? 5 : 9 : p.dir === 'u' ? 7 : 6;   // 手以上的身體離中間多遠（她的長頭髮比較寬）
+      const beside = (p, d, z, solo) => put(Math.round(p.x * 2) / 2 + (d > 0 ? edge(p) + .5 : -edge(p) - (p.dir === 'l' || p.dir === 'r' ? 1.5 : 2.5)), foot(p), z, solo);
+      if (out.length === 2 && dx <= 24 && Math.abs(he.y - she.y) < 14) {
+        const z = Math.min(he.y, she.y); if (he.pat) put(Math.round(he.x * 2) / 2 - .5, foot(he), z); else if (dx < 14) put(Math.round((he.x + she.x) / 2), Math.max(foot(he), foot(she)), z); else beside(he, she.x < he.x ? -1 : 1, z);
+      } else for (const p of out) beside(p, p.dir === 'l' ? -1 : 1, p.y, true);
+    }
     list.sort((a, b) => a[0] - b[0]).forEach(l => l[1]());
     for (let i = 0; i < 3; i++) if (!camUp && mode !== 'night' && wx.rain + wx.snow + wx.wind < .4) Pixel.butterfly(c, Math.round(414 + Math.sin(T * .7 + i * 2) * 26), Math.round(212 + Math.sin(T * 1.6 + i) * 9), ['#8fb4ff', '#ffd58a', '#f3a3b5'][i], Math.floor(T * 6 + i) % 2);
     // 晚上：整個變暗，燈和火的旁邊亮
@@ -555,11 +563,11 @@ const Home = (() => {
       else if (f.k === 'bubble') { R('#ffffff', x, y - 1, 2, 1); R('#ffffff', x - 1, y, 1, 2); R('#ffffff', x + 2, y, 1, 2); R('#cfe0f3', x, y + 2, 2, 1); } else if (f.k === 'steam') oval(R, '#ffffff', x, y, 2, 1); else if (f.k === 'star') { R(f.c, x - 1, y, 3, 1); R(f.c, x, y - 1, 1, 3); } else if (f.k === 'shoot') { for (let i = 0; i < 14; i++) { c.globalAlpha = (1 - i / 14) * lim(f.l * 2, 0, 1); R(f.c, x - i * 2, Math.round(y - i * .38), 2, 1); } } else R(f.c, x, y, 2, f.k === 'drop' ? 3 : 1);
     } c.globalAlpha = 1;
     // 你操控的人頭上有小箭頭；滑鼠指到的家具有框
-    const m = P[me]; if (!m.job || m.job.who.length < 2) { const y = Math.round(m.y - (wx.rain > .25 && m.y > 203 ? 50 : 43) + Math.sin(T * 4)); R(INK, m.x - 4 | 0, y - 5, 8, 3); R('#ffd58a', (m.x - 4 | 0) + 1, y - 4, 6, 1); R(INK, (m.x - 4 | 0) + 1, y - 2, 6, 1); R('#ffd58a', (m.x - 4 | 0) + 2, y - 3, 4, 1); R(INK, (m.x - 4 | 0) + 3, y - 1, 2, 1); }
+    const m = P[me]; if (!m.job || m.job.who.length < 2) { const y = Math.round(m.y - (wx.rain > .25 && m.y > 203 ? 62 : 43) + Math.sin(T * 4)); R(INK, m.x - 4 | 0, y - 5, 8, 3); R('#ffd58a', (m.x - 4 | 0) + 1, y - 4, 6, 1); R(INK, (m.x - 4 | 0) + 1, y - 2, 6, 1); R('#ffd58a', (m.x - 4 | 0) + 2, y - 3, 4, 1); R(INK, (m.x - 4 | 0) + 3, y - 1, 2, 1); }
     if (fade > 0) { c.globalAlpha = fade; R('#2a1614', ox, oy, VW + 1, VH + 1); c.globalAlpha = 1; }
     c.restore();
     // 對話框跟著說話的人
-    if (talkP) { const x = (talkP.x - vx) * Z, top = (talkP.bed ? 46 : talkP.y - talkP.z - (wx.rain > .25 && talkP.y > 203 ? 60 : 40)) - vy, off = x < -20 || x > VW * Z + 20 || top < -20 || top > VH + 20, w = bub.offsetWidth, l = lim(x - w / 2, 10, Math.max(10, dlg.clientWidth - w - 10)); bub.style.visibility = off ? 'hidden' : ''; bub.style.transform = `translate(${l}px, ${Math.max(66 + bub.offsetHeight, top * Z - 9)}px) translateY(-100%)`; bub.style.setProperty('--tail', lim(x - l, 14, w - 14) + 'px'); }
+    if (talkP) { const x = (talkP.x - vx) * Z, top = (talkP.bed ? 46 : talkP.y - talkP.z - (wx.rain > .25 && talkP.y > 203 ? 62 : 40)) - vy, off = x < -20 || x > VW * Z + 20 || top < -20 || top > VH + 20, w = bub.offsetWidth, l = lim(x - w / 2, 10, Math.max(10, dlg.clientWidth - w - 10)); bub.style.visibility = off ? 'hidden' : ''; bub.style.transform = `translate(${l}px, ${Math.max(66 + bub.offsetHeight, top * Z - 9)}px) translateY(-100%)`; bub.style.setProperty('--tail', lim(x - l, 14, w - 14) + 'px'); }
   }
   /* ───────── 回家：站在房子前面，門打開，走進去 ───────── */
   const INTRO = 3;

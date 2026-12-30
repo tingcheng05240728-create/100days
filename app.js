@@ -388,8 +388,7 @@ function drawWalk(t, pal, deco) {
   bubble.classList.toggle('over', (pal.w.rain || 0) > .03);   // 撐傘時對話框往上讓一點
   const hat = hatOf(now.wear), dress = Closet.by?.join() || now.wear; bubble.classList.toggle('hat', hat > 0); bubble.classList.toggle('santa', hat > 1);
   if (worn !== dress) { worn = dress; wornAt = t; }   // 走到新的一站就換衣服
-  if (look >= 0) Pixel.party(c, 0, 0, { walking: walker.walking, flip: walker.flip, t, look: look || (now.sing && !Closet.by ? 2 : 0), wear: now.wear, by: Closet.by, jump: walker.jump > 0 ? Math.abs(Math.sin(walker.jump * Math.PI * 2)) * 3 : 0 });
-  if ((pal.w.rain || 0) > .03) Pixel.umbrella(c, 1, -33 - (Sprites.tall || 0), clamp(pal.w.rain * 1.8, 0, 1));
+  if (look >= 0) Pixel.party(c, 0, 0, { walking: walker.walking, flip: walker.flip, t, look: look || (now.sing && !Closet.by ? 2 : 0), wear: now.wear, by: Closet.by, jump: walker.jump > 0 ? Math.abs(Math.sin(walker.jump * Math.PI * 2)) * 3 : 0, rain: (pal.w.rain || 0) * 1.8 });
   // 換裝時閃一圈小星星
   const w = (t - wornAt) / .8;
   if (w >= 0 && w < 1 && look >= 0) for (let i = 0; i < 14; i++) {

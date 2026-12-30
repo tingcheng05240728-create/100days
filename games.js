@@ -107,16 +107,15 @@ const Games = (() => {
         if (g.p >= 1) win('看，天晴了！');
       },
       draw(pal) {
-        const cx = W / 2, a = g.open, wet = (pal.w.rain || 0) > .05, top = G - 87 - Sprites.tall * 2, roof = x => top + 30 * (1 - Math.sqrt(Math.max(0, 1 - ((x - cx) / 52) ** 2)));   // roof：雨打在傘面的高度
-        couple(cx + (a < .5 && wet ? Math.round(Math.sin(g.t * 30)) * .5 : 0), { jump: g.won ? hop() : 0 });
-        if (a > .1) { c.save(); c.translate(cx, G + 1); c.scale(2, 2); Pixel.umbrella(c, 1, -33 - Sprites.tall, a); c.restore(); }
+        const cx = W / 2, a = g.open, wet = (pal.w.rain || 0) > .05, top = G - 101, roof = x => top + 32 * (1 - Math.sqrt(Math.max(0, 1 - ((x - cx - 1) / 40) ** 2)));   // roof：雨打在傘面的高度
+        couple(cx + (a < .5 && wet ? Math.round(Math.sin(g.t * 30)) * .5 : 0), { jump: g.won ? hop() : 0, rain: a > .1 ? a : 0 });
         c.fillStyle = `rgba(225,238,250,${.75 * clamp(pal.w.rain || 0, 0, 1)})`;
         if (wet) for (let i = 0, n = Math.round(W * .32); i < n; i++) {
           const x = (i * 61.7) % W, y = (i * 47.3 + g.t * (230 + i % 5 * 22)) % (G + 8);
-          if (Math.abs(x - cx) < 51 * a && y > roof(x) - 6) continue;
+          if (Math.abs(x - cx - 1) < 39 * a && y > roof(x) - 6) continue;
           if (y > G - 3) c.fillRect(Math.round(x) - 2, G - 1, 5, 1); else c.fillRect(Math.round(x), Math.round(y), 1, 8);
         }
-        if (wet && a > .8) for (let i = 0; i < 7; i++) if (Math.floor(g.t * 9 + i * 3) % 3 === 0) c.fillRect(cx - 42 + i * 14, Math.round(roof(cx - 42 + i * 14)) - 3, 2, 1);
+        if (wet && a > .8) for (let i = 0; i < 7; i++) if (Math.floor(g.t * 9 + i * 3) % 3 === 0) c.fillRect(cx - 28 + i * 10, Math.round(roof(cx - 28 + i * 10)) - 3, 2, 1);
       },
     },
 

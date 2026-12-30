@@ -2,7 +2,7 @@
 
 | 檔案 | 內容 | 來源 | 改了什麼 |
 |---|---|---|---|
-| `people.png` | 誠和婷 | 用 [PixelLab](https://www.pixellab.ai/) 依自己的插畫生成 | 衣服和配件由 `people.js` 改色、加畫 |
+| `people.png` | 誠和婷 | 用 [PixelLab](https://www.pixellab.ai/) 依自己的插畫生成 | 衣服和配件由 `people.js` 改色、加畫；摸臉的手稍微往上轉 |
 | `pets.png` | 老虎、小羊、柴犬 | 用 [PixelLab](https://www.pixellab.ai/) 依文字描述生成 | 搖尾巴、瞇眼笑、翻肚由 `sprites.js` 組合 |
 | `plane.png` | 飛機 | 用 [PixelLab](https://www.pixellab.ai/) 依文字描述生成 | 左右翻、上翼抬高，座位放 `pets.png` 的老虎和小羊 |
 | `props.png` 的正面柴犬、望遠鏡、鞦韆架、野餐墊、花拱門、「100」、粽子、兔子燈、砂拉越州議會大廈、湖心亭、柳樹荷花 | 家裡和回憶頁 | 用 [PixelLab](https://www.pixellab.ai/) 依文字描述生成 | 鞦韆架、野餐墊、花拱門接長；柳樹修邊、加湖水 |
@@ -25,6 +25,8 @@
 | `props.png` 的南瓜燈、鬼 | 家裡 | [Pixel Halloween Pack Lite](https://willosuna.itch.io/pixel-halloween-pack-lite)，Willosuna（同上） | 改色 |
 | `props.png` 的野餐籃 | 家裡 | [Pixel Picnic & Park Icons](https://reodesuxz.itch.io/free-pixel-picnic-park-icons-32x32)，reodesuxz（同上） | 縮小、改色 |
 | `props.png` 的花束、玫瑰、小熊、禮物盒 | 家裡 | [Mega Pack Vol.3](https://haconiq.itch.io/free-pixel-art-pack-11)，Pixel art by Shikumi no Hako（同上；圖由 AI 寫的程式畫出） | 縮小、改色 |
-| `props.png` 的電視、花瓶、小桌子 | 家裡 | 上面 Bitglow 的 Living Room & Kitchen | 改色、裁切；電視畫面由 `home.js` 畫 |
+| `props.png` 的電視、電視櫃、花瓶、小桌子 | 家裡 | 上面 Bitglow 的 Living Room & Kitchen | 改色、裁切；電視畫面由 `home.js` 畫 |
+| `props.png` 的院子池塘、岸邊、荷葉、錦鯉、木橋 | 家裡 | [2D Pixel Art Garden Tileset](https://dkzeuss.itch.io/garden-tileset)，DKZeus（可免費使用，希望標示作者） | 改色、裁切、重新組合；錦鯉由 `home.js` 游動 |
+| `pixel.js` 的雨傘 | 家裡、回憶頁和小遊戲 | [雨天のドット絵アイコン 傘[4]](https://hpgpixer.jp/image_icons/weather/icon_rain.html)，[PixelGaro（ピクセルガロー）](https://hpgpixer.jp/)（可免費使用和加工，不用標版權，希望附連結，不可轉放原檔） | 改成淡藍配奶油白、放大修邊、換成直傘柄 |
 | `album/` 的書皮、紙張、封面名牌、愛心、虛線 | 家裡的相簿 | [Complete UI Book Styles Pack – Travel Book Lite](https://crusenho.itch.io/complete-ui-book-styles-pack)，Crusenho（可免費使用和修改，需標示作者，不可轉賣） | 裁切、放大；書背、書籤和翻頁由程式畫 |
 | `album/stickers.png` | 相簿的貼紙 | [Pixel Art Cute Pastel Stickers](https://zeeenaab.itch.io/24-pixel-art-pastel-stickers-tileset-16x16)，zeeenaab（可免費使用，需標示作者） | 挑出 18 種重新排列 |

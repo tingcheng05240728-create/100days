@@ -18,7 +18,7 @@ const Pixel = (() => {
   const shiba = (c, x, g, t, run) => fit(c, run ? Sprites.shiba.walk[Math.floor(t * 14) % 6] : Sprites.shiba.idle[Math.floor(t * 4) % 2], x - 10, g - 16, 42, 34);
   const face = (c, i, x, y) => draw(c, faces[i], Math.round(x - faces[i].width / 4), Math.round(y - faces[i].height / 4));
 
-  /* 以 (cx, 地面y) 為中心畫出：老虎 — 情侶 — 小羊 */
+  /* 以 (cx, 地面y) 為中心畫出：老虎 — 情侶 — 小羊。rain：0–1，傘撐開多少，他握著傘，兩個人靠近一點 */
   function party(c, cx, gy, o) {
     const step = o.walking ? People.step(o.t) : 0, trot = o.walking ? 1 + Math.floor(o.t * 10) % 6 : 0;   // 六格一個循環
     const hop = half(o.jump || 0);
@@ -27,33 +27,31 @@ const Pixel = (() => {
     c.fillStyle = 'rgba(40,24,40,.22)'; const he = o.look !== 3, she = o.look !== 4;
     if (he) { c.fillRect(-13, 0, 13, 1); if (!o.alone) c.fillRect(-34 - G(), 0, 18, 1); } if (she) { c.fillRect(2, 0, 12, 1); if (!o.alone) c.fillRect(16 + G(), 0, 18, 1); }
     const y = -CH + 1 - hop, by = o.by || [];   // by：他、她各自穿哪一套（沒寫就穿 wear）
-    for (const who of [0, 1]) if (who ? she : he) People.draw(c, by[who] || o.wear || 'daily', who, step ? 'r' : 'd', step, HIP[who] - 15, y + CH, { pose: o.look === 2 && !step && 'mic' });
+    const wet = he && she && o.rain > .03 ? Math.min(1, o.rain) : 0, hx = who => HIP[who] - 15 + (wet > .5 ? who ? -1.5 : 1.5 : 0);
+    if (wet) umbrella(c, hx(0) + (step ? 5 : 6.5), y + CH, wet);
+    for (const who of [0, 1]) if (who ? she : he) People.draw(c, by[who] || o.wear || 'daily', who, step ? 'r' : 'd', step, hx(who), y + CH, { pose: o.look === 2 && !step && 'mic' });
     if (o.alone) { c.restore(); return; }             // 小遊戲裡只畫兩個人
     if (he) fit(c, pets[0][trot], -34 - G(), -15 - half(hop * .6), 36, 32);
     if (she) fit(c, pets[1][trot], 16 + G(), -15 - half(hop * .8), 36, 32);
     c.restore();
   }
-  /* 兩個人一起撐的透明傘。格子和角色一樣細（場景的兩倍），a 是撐開的程度，每種寬度只畫一次。
-     x 是傘柄，y+4 是傘面的下緣 */
-  const BROLLY = {};
-  function brolly(w) {
-    const cv = Object.assign(document.createElement('canvas'), { width: 112, height: 90 }), c = cv.getContext('2d'), INK = '#33232f', h = 30 + Math.round((52 - w) * .2), top = 44 - h, N = 6;
-    const P = (q, x, y, a = 1, b = 1) => { c.fillStyle = q; c.fillRect(56 + x, y, a, b); };
-    P(INK, -1, top + 4, 4, 82 - top); P('#eef4f8', 0, top + 4, 2, 80 - top);
-    const grip = [[0, 80], [0, 82], [1, 84], [3, 84], [5, 82]]; for (const [x, y] of grip) P(INK, x - 1, y - 1, 4, 4); for (const [x, y] of grip) P('#8fb4d8', x, y, 2, 2);
-    const hw = y => w * Math.sqrt(Math.max(0, 1 - ((h - y) / h) ** 2)), at = u => (Math.asin(Math.max(-1, Math.min(1, u))) + Math.PI / 2) / Math.PI * N;
-    const inside = (x, y) => y >= 0 && Math.abs(x) < w - 1 && Math.abs(x) <= hw(y) && y <= Math.round(h - 5 * Math.sin(at(x / w) % 1 * Math.PI));
-    for (let y = 0; y <= h; y++) for (let x = -w; x <= w; x++) if (inside(x, y)) {
-      const u = x / Math.max(1, hw(y)), th = at(u), k = Math.min(N - 1, Math.floor(th)), rim = !inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1);
-      P(rim ? '#7fa3bd' : th - k < .07 && k && y > 2 ? 'rgba(255,255,255,.9)' : k % 2 ? 'rgba(190,224,244,.5)' : 'rgba(214,238,250,.5)', x, top + y);
-      if (!rim && u < -.4 && u > -.58 && y > 5 && y < 20) P('rgba(255,255,255,.75)', x, top + y);
+  /* 雨傘：圖來自 PixelGaro（https://hpgpixer.jp/），改成淡藍配奶油白，傘柄換成直的。左右對稱，所以只存左半邊（最右一欄是中線）
+     放大兩倍時把鋸齒修細，格子才會跟角色一樣細 */
+  const BROLLY = ['............#', '............#', '............#', '.........####', '......###aa#b', '....##aaaa#bb', '...#aaaaa#bbb', '..#aaaaa#bbbb', '.#aaaaaa#bbbb', '.#aaaaa#bbbbb', '#aaaaaa#bbbbb', '#a####a#bb###', '##....####..#', '#......#....#'];
+  let brollyArt = null;
+  function brolly() {
+    const cv = Object.assign(document.createElement('canvas'), { width: 50, height: 52 }), c = cv.getContext('2d'), Q = { '#': '#4f7390', a: '#bfe0f2', s: '#a7d1e9', b: '#fff3da' };
+    const at = (x, y) => { const q = BROLLY[y]?.[x > 12 ? 24 - x : x] || '.'; return q === 'a' && x > 12 ? 's' : q; };
+    for (let y = 0; y < 14; y++) for (let x = 0; x < 25; x++) {
+      const p = at(x, y), u = at(x, y - 1), d = at(x, y + 1), l = at(x - 1, y), r = at(x + 1, y), ok = u !== d && l !== r;
+      [ok && l === u ? l : p, ok && u === r ? r : p, ok && l === d ? l : p, ok && d === r ? r : p].forEach((q, i) => { if (Q[q]) { c.fillStyle = Q[q]; c.fillRect(x * 2 + i % 2, y * 2 + (i >> 1), 1, 1); } });
     }
-    P(INK, -1, top - 4, 4, 5); P('#eef4f8', 0, top - 3, 2, 3);
-    return cv;
+    c.fillStyle = '#8ba5b6'; c.fillRect(24, 28, 2, 24); return cv;
   }
-  function umbrella(c, x, y, a) {
-    const w = Math.round(52 * a / 4) * 4; if (w < 8) return;
-    const smooth = c.imageSmoothingEnabled; c.imageSmoothingEnabled = false; c.drawImage(BROLLY[w] ??= brolly(w), x - 28, y - 18, 56, 45); c.imageSmoothingEnabled = smooth;
+  /* x 是傘柄，g 是地面，a 是撐開的程度，solo 是一個人撐的小傘。傘先畫、人後畫，傘柄貼在身體旁邊，到手的上面就結束，不會蓋到人 */
+  function umbrella(c, x, g, a, solo) {
+    if (a < .2) return; const k = solo ? .7 : .8, w = 50 * k * Math.min(1, a), smooth = c.imageSmoothingEnabled, art = brollyArt ??= brolly(), h = Math.round(19 / k);
+    c.imageSmoothingEnabled = false; c.drawImage(art, 0, 0, 50, 28, x + .5 - w / 2, g - 33 - 28 * k, w, 28 * k); c.drawImage(art, 24, 28, 2, Math.min(24, h), x + .5 - k, g - 33, 2 * k, 19); c.imageSmoothingEnabled = smooth;
   }
   // 蝴蝶：翅膀開合兩格
   function butterfly(c, x, y, col, open) {

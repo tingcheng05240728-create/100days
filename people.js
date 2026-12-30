@@ -41,13 +41,15 @@ const People = (() => {
 
   const sheet = new Image(), ROW = { d: 0, u: 1, r: 2 }, FOOT = [{ d: 46, u: 46, r: 46 }, { d: 46, u: 44, r: 45 }];   // FOOT：腳底在第幾列
   const work = Object.assign(document.createElement('canvas'), { width: W, height: H }), k = work.getContext('2d', { willReadFrequently: true });
-  function make(suit, who, dir, n, pose) {   // dir：d 正面、u 背面、r 側面；n：0 站著、1–6 走路；pose：mic 拿麥克風、1–5 鞠躬
-    k.clearRect(0, 0, W, H); k.drawImage(sheet, n * W, (who * 3 + ROW[dir]) * 48, W, 48, 0, UP, W, 48);
+  const REACH = { reach: 7, out: 8, up: 9 };
+  function make(suit, who, dir, n, pose) {   // dir：d 正面、u 背面、r 側面；n：0 站著、1–6 走路；pose：mic 拿麥克風、reach／out／up 他側面的手剛伸出去／平伸／稍微往上斜（圖在 people.png 第 8–10 格）、1–5 鞠躬
+    k.clearRect(0, 0, W, H); k.drawImage(sheet, (REACH[pose] ?? n) * W, (who * 3 + ROW[dir]) * 48, W, 48, 0, UP, W, 48);
     const S = SUIT[suit]?.[who] || (pose ? {} : null), g = k.getImageData(0, 0, W, H); if (!S) return g;
     const d = g.data, at = (x, y) => ((y + UP) * W + x) * 4, C = new Array(W * H), ref = REF[who], pat = S.pat;
     const has = (x, y) => x >= 0 && x < W && y >= -UP && y < 48 && d[at(x, y) + 3] > 127, cls = (x, y) => has(x, y) ? C[at(x, y) / 4] : null;
     const put = (x, y, q, name) => { if (x < 0 || x >= W || y < -UP || y > 47) return; const n = at(x, y); d[n] = q[0]; d[n + 1] = q[1]; d[n + 2] = q[2]; d[n + 3] = 255; C[n / 4] = name; };
-    const arm = (x, y) => !who && y > 23 && y < 36 && (dir === 'r' ? n === 2 || n === 3 ? y < 29 ? x > 18 && x < 25 : x > 20 && x < 28 : n > 4 ? x > 19 && x < 26 : x > 18 && x < 25 : x < 17 || x > 29);   // 他的手臂在哪
+    const fore = pose === 'out' ? (x, y) => x > 23 && y > 24 && y < 30 : pose === 'up' ? (x, y) => x > 25 && y > 18 && y < 30 : pose === 'reach' ? (x, y) => x > 23 && y > 27 && y < 33 : null;   // 往前伸的那隻手
+    const arm = (x, y) => fore ? fore(x, y) : !who && y > 23 && y < 36 && (dir === 'r' ? n === 2 || n === 3 ? y < 29 ? x > 18 && x < 25 : x > 20 && x < 28 : n > 4 ? x > 19 && x < 26 : x > 18 && x < 25 : x < 17 || x > 29);   // 他的手臂在哪
     const slv = S.sleeve && hex(S.sleeve), plain = !S.top, top = hex(S.top || '#363640'), low = hex(S.low || '#4c4e5a'), shoe = hex(S.shoe || '#1e141a'), inn = hex(S.in || '#ffffff');
     const cloth = (q, n, x, y, up) => {
       if (pat === 'stripe' && x % 3 === 0) return tone(q, n + 1);
@@ -69,7 +71,7 @@ const People = (() => {
       if (c === 'c') { const pants = who ? y > 32 : y > 34 || y > 32 && best[1] > 74; if (pants) { c = 'p'; a = b; } else if (who && dir === 'd') c = 'i'; else c = 't'; }
       if (c === 'f' && y < 38) c = 't';
       C[n / 4] = c; if (plain) continue;
-      if (c === 't' && who && y > 25 && (S.bare || S.short && y > 29) && (dir !== 'r' || x > (S.bare && y < 29 ? 23 : 24) - (S.bare ? 1 : 0))) put(x, y, a < 0 ? [240, 192, 160] : SKIN, 's'); else if (c === 't') { if (arm(x, y) && S.short && y > 28) put(x, y, a < 0 ? [240, 192, 160] : SKIN, 's'); else if (arm(x, y) && slv) put(x, y, tone(slv, a), 't'); else put(x, y, cloth(top, a, x, y, true), 't'); } else if (c === 'p') put(x, y, cloth(low, a, x, y), 'p'); else if (c === 'i' && y > 22) put(x, y, tone(inn, a < 0 ? -.5 : 0), 'i'); else if (c === 'f') put(x, y, tone(shoe, a), 'f');
+      if (c === 't' && who && y > 25 && (S.bare || S.short && y > 29) && (dir !== 'r' || x > (S.bare && y < 29 ? 23 : 24) - (S.bare ? 1 : 0))) put(x, y, a < 0 ? [240, 192, 160] : SKIN, 's'); else if (c === 't') { if (arm(x, y) && S.short && (fore ? x > 28 : y > 28)) put(x, y, a < 0 ? [240, 192, 160] : SKIN, 's'); else if (arm(x, y) && slv) put(x, y, tone(slv, a), 't'); else put(x, y, cloth(top, a, x, y, true), 't'); } else if (c === 'p') put(x, y, cloth(low, a, x, y), 'p'); else if (c === 'i' && y > 22) put(x, y, tone(inn, a < 0 ? -.5 : 0), 'i'); else if (c === 'f') put(x, y, tone(shoe, a), 'f');
     }
     // 他的鞋：每一欄最下面兩格
     if (!who && !plain) for (let x = 0; x < W; x++) { let y = 47; while (y > 38 && !has(x, y)) y--; if (y > 40) for (let j = 1; j < 3; j++) if (cls(x, y - j) === 'p') put(x, y - j, tone(shoe, j > 1 ? 1 : 0), 'f'); }
@@ -304,6 +306,6 @@ const People = (() => {
     if (flip) c.restore(); c.imageSmoothingEnabled = false;
   }
   const step = t => 1 + Math.floor(t * 10) % 6;   // 走路第幾格
-  sheet.onload = () => { sheet.ready = true; }; sheet.src = 'people.png?v=35';
+  sheet.onload = () => { sheet.ready = true; }; sheet.src = 'people.png?v=57';
   return { draw, strip, tint, step, FOOT, UP, get loading() { return !sheet.ready; }, names: ['daily', ...Object.keys(SUIT)] };
 })();

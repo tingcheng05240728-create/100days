@@ -6,7 +6,7 @@ const Sprites = (() => {
   let ready = 0;
   const S = {
     get loading() { return ready < 2 || People.loading; },    // 圖還沒載好，先不要畫角色
-    gap: 8, tall: 7,  // 動物往外讓多少、傘往上讓多少
+    gap: 8,   // 動物往外讓多少
     pets: [0, 1].map(() => blank(13)),   // 老虎、小羊：0 站著、1–6 往右走、7–12 往左走
     shiba: { idle: blank(2), happy: blank(2), walk: blank(6), belly: blank(2) },   // 都朝右；站著時搖尾巴，happy 是瞇眼笑
     faces: [[29, 28], [29, 30], [24, 27]].map(([w, h]) => blank(1, w, h)[0]),   // 歌房台下的小臉
