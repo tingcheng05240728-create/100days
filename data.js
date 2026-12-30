@@ -7,6 +7,7 @@
    wear   ：這一頁穿哪一套衣服，名稱在 games.js 的 SUITS
    game   ：這一頁的小遊戲（plane 開飛機 / gift 接禮物 / rain 撐傘 / shiba 摸柴犬），寫在 games.js
    song   ：配樂（birthday / jingle / silent / lullaby / sweet / love，沒寫就是 love 卡農），曲子在 music.js
+   fire   ：放煙火。kinds 特別的形狀（heart 愛心 / n100 / tiger 老虎 / goat 小羊）、cols 顏色、n 幾發（沒寫就一直放）、every 平均幾秒一發、dim 天色暗多少，寫在 fireworks.js
    sky    ：背景天空（day / both / party / city / dusk / sakura / sunset / night / rain / dawn / xmas）
 */
 const START_DATE = [2026, 10, 14];
@@ -16,7 +17,7 @@ const CHAPTERS = [
     text: '一個在台灣，一個在馬來西亞，因為一個 app 認識了。\n那時候只是偶爾聊聊，聽妳說著妳的經歷，就知道妳是多懂事、多乖、多溫暖的女孩。',
     bubble: '我們剛認識的時候' },
 
-  { when: '5 月 24 日　妳的生日', title: '給真心又真誠的阿婷', sky: 'party', deco: 'bday', wear: 'party', song: 'birthday', cake: true, stay: 16, pics: [42],
+  { when: '5 月 24 日　妳的生日', title: '給真心又真誠的阿婷', fire: { kinds: ['goat', 'heart'], cols: ['gold', 'pink', 'blue'], n: 5, dim: .85 }, sky: 'party', deco: 'bday', wear: 'party', song: 'birthday', cake: true, stay: 16, pics: [42],
     text: '為妳策劃、做圖、控場，還唱了生日快樂歌。\n想讓妳過一個開心又難忘的生日。',
     bubble: '生日快樂，北鼻！' },
 
@@ -28,7 +29,7 @@ const CHAPTERS = [
     text: '不管是在歌房遇到，還是分享開心的小事，我們都會找彼此。\n漸漸發覺自己喜歡妳，開始期待，要是跟妳在一起多好。',
     bubble: '好像…有點喜歡妳' },
 
-  { when: '2026.10.14　第 1 天', title: '我們在一起了', sky: 'sakura', deco: 'sakura', wear: 'sakura', pics: [20], big: true,
+  { when: '2026.10.14　第 1 天', title: '我們在一起了', fire: { kinds: ['heart'], cols: ['red', 'gold', 'pink'], n: 4, dim: .85 }, sky: 'sakura', deco: 'sakura', wear: 'sakura', pics: [20], big: true,
     text: '從這一天開始，\n我們是情侶了。',
     bubble: '我們在一起了！' },
 
@@ -57,7 +58,7 @@ const CHAPTERS = [
     text: '地點：有海的地方。\n人物：妳和我。時間：見面的那一天。',
     bubble: '預約成功！不能取消喔' },
 
-  { when: '2026.11.14', title: '交往一個月', sky: 'party', deco: 'party', wear: 'party', pics: [32], big: true,
+  { when: '2026.11.14', title: '交往一個月', fire: { kinds: ['heart'], cols: ['gold', 'red', 'blue', 'pink'], dim: 1 }, sky: 'party', deco: 'party', wear: 'party', pics: [32], big: true,
     text: '一個蛋糕、一根蠟燭，\n還有笑得好開心的妳。',
     bubble: '一個月快樂！' },
 
@@ -102,14 +103,14 @@ const CHAPTERS = [
     text: 'More days, more memories, more us.\n謝謝妳出現在每一天。',
     bubble: '相簿越來越厚了' },
 
-  { when: '2026.12.25', title: '第一個情侶身分的聖誕節', game: 'gift', sky: 'xmas', deco: 'xmas', wear: 'xmas', song: 'jingle', stay: 15, pics: [72, 71, 64, 79],
+  { when: '2026.12.25', title: '第一個情侶身分的聖誕節', fire: { kinds: ['heart'], cols: ['red', 'green', 'gold'], every: 1.9 }, game: 'gift', sky: 'xmas', deco: 'xmas', wear: 'xmas', song: 'jingle', stay: 15, pics: [72, 71, 64, 79],
     text: '今年隔著螢幕，用我們的方式一起過。\n以後的聖誕節，再一起逛市集、看聖誕樹，在雪地裡畫一顆愛心。',
     bubble: '聖誕快樂，北鼻！' },
 
   { type: 'letter', when: '聖誕卡片', title: '給我親愛的', sky: 'xmas', deco: 'xmas', wear: 'xmas', song: 'silent', pics: [58],
     bubble: '這張卡片，要慢慢看喔' },
 
-  { when: '2027.01.21', title: '第 100 天', sky: 'dawn', deco: 'hundred', wear: 'hundred', pics: [22, 16, 81, 27],
+  { when: '2027.01.21', title: '第 100 天', fire: { kinds: ['n100', 'heart', 'tiger', 'goat'], every: 1.25, dim: 1 }, sky: 'dawn', deco: 'hundred', wear: 'hundred', pics: [22, 16, 81, 27],
     text: '相簿裡寫著 Coming Soon 的那一格，\n今天終於可以貼上我們了。',
     bubble: '100 天，我們走到了！' },
 
@@ -122,7 +123,7 @@ const CHAPTERS = [
   { type: 'film', when: '一格一格', title: '全部都是我們', sky: 'night', deco: 'film', wear: 'film',
     bubble: '像一部只有我們的電影' },
 
-  { type: 'end', title: '未完待續', sky: 'night', deco: 'last',
+  { type: 'end', title: '未完待續', fire: { kinds: ['heart', 'tiger', 'goat', 'n100'], every: 1.7 }, sky: 'night', deco: 'last',
     lines: ['謝謝妳一直都在', '謝謝我們一直都在', '每天一起聊天　一起分享生活', '不管喜怒哀樂都在陪伴著', '很珍惜這樣的我們', '未來不管幾百天都陪在彼此身邊', '開開心心走下去'],
     bubble: '走吧，下一個 100 天' },
 ];

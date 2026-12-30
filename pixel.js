@@ -97,6 +97,8 @@ const Pixel = (() => {
   SKY.high = { s: ['#4f93d8', '#8cc4ee', '#dff1f6'], a: '#8fc0dc', n: '#74aace', g: '#6aa3cb', k: '#4c83ae', sun: .8, moon: 0, star: 0, city: 0, sea: 1 };
   SKY.oversea = { ...SKY.sunset, a: '#8b6f9c', n: '#6b6a9a', g: '#5f7fae', k: '#46628f', city: 0, sea: 1 };
   SKY.clearing = { s: ['#88a8c2', '#c2d5d8', '#f6e6c4'], a: '#93b3a6', n: '#739a85', g: '#89b27a', k: '#648d5e', sun: .42, moon: 0, star: 0, city: .2 };
+  // 放煙火時天色暗下來
+  SKY.fest = { s: ['#161b44', '#372f66', '#8d5c80'], a: '#4b406f', n: '#352d5a', g: '#6d8078', k: '#4d6462', sun: 0, moon: .7, star: 1, city: .8 };
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const mix = (a, b, t) => { const p = Array.isArray(a) ? a : rgb(a), q = Array.isArray(b) ? b : rgb(b); return p.map((v, i) => v + (q[i] - v) * t); };
   const css = (v, a = 1) => `rgba(${v.map(Math.round).join(',')},${a})`;
@@ -155,6 +157,7 @@ const Pixel = (() => {
       c.drawImage(JET ??= jet(), X - 5, Y - 6);
       c.globalAlpha = 1;
     }
+    pal.fire?.(c, W, H, hz);   // 煙火在雲的前面、城市的後面
     Backdrop.city(c, W, hz, pal, scroll, t);
     Backdrop.hills(c, W, H, hz, pal, scroll);
     if (deco) Deco.sky(cv, deco, t, hz);

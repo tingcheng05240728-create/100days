@@ -1,23 +1,23 @@
 /* 我們的家：日期和節日。
    DAYS 是每個節日的擺設：corner 客廳角落、flags 牆上的三角旗、hang 牆上掛的東西、balloon 氣球、
-   door 門口兩邊、yard 院子、cake 餐桌蛋糕、fire 晚上放煙火、wear 穿哪一套、at 從月曆跳過去時的時間、sky 那天的天氣。
+   door 門口兩邊、yard 院子、cake 餐桌蛋糕、fire 晚上放煙火（寫 [ ] 是有特別形狀的煙火）、wear 穿哪一套、at 從月曆跳過去時的時間、sky 那天的天氣。
    節日的對話在 home-talk.js，名稱是 f_ 加上節日代號。 */
 const DAYS = {
-  her: { name: '婷的生日', corner: 'gifts', flags: ['#ec7f6c', '#ffd58a', '#f7b6b0', '#8fb4ff'], balloon: ['#ec7f6c', '#ffd58a', '#f3a3b5'], door: 'giftS', yard: 'arch', cake: true, wear: 'party', at: 10, sky: 'sun' },
-  him: { name: '誠的生日', corner: 'gifts', flags: ['#5f86d8', '#ffd58a', '#8cc4ae', '#8fb4ff'], balloon: ['#5f86d8', '#ffd58a', '#8cc4ae'], door: 'giftS', yard: 'arch', cake: true, wear: 'party', at: 10, sky: 'sun' },
-  hundred: { name: '第 100 天', corner: 'n100', flags: ['#ffd58a', '#fffaf0', '#f7b6b0'], hang: 'heart', balloon: ['#ffd58a', '#fff0d0', '#f7b6b0'], door: 'rose', yard: 'arch', cake: true, fire: true, wear: 'hundred', at: 10, sky: 'sun' },
-  year: { name: '在一起紀念日', corner: 'rosebig', flags: ['#f7b6b0', '#fffaf0', '#ec7f6c'], hang: 'heart', balloon: ['#ec7f6c', '#f7b6b0'], door: 'rose', yard: 'arch', cake: true, fire: true, wear: 'hundred', at: 10, sky: 'sun' },
+  her: { name: '婷的生日', corner: 'gifts', flags: ['#ec7f6c', '#ffd58a', '#f7b6b0', '#8fb4ff'], balloon: ['#ec7f6c', '#ffd58a', '#f3a3b5'], door: 'giftS', yard: 'arch', cake: true, fire: ['goat', 'heart'], wear: 'party', at: 10, sky: 'sun' },
+  him: { name: '誠的生日', corner: 'gifts', flags: ['#5f86d8', '#ffd58a', '#8cc4ae', '#8fb4ff'], balloon: ['#5f86d8', '#ffd58a', '#8cc4ae'], door: 'giftS', yard: 'arch', cake: true, fire: ['tiger', 'heart'], wear: 'party', at: 10, sky: 'sun' },
+  hundred: { name: '第 100 天', corner: 'n100', flags: ['#ffd58a', '#fffaf0', '#f7b6b0'], hang: 'heart', balloon: ['#ffd58a', '#fff0d0', '#f7b6b0'], door: 'rose', yard: 'arch', cake: true, fire: ['n100', 'heart', 'tiger', 'goat'], wear: 'hundred', at: 10, sky: 'sun' },
+  year: { name: '在一起紀念日', corner: 'rosebig', flags: ['#f7b6b0', '#fffaf0', '#ec7f6c'], hang: 'heart', balloon: ['#ec7f6c', '#f7b6b0'], door: 'rose', yard: 'arch', cake: true, fire: ['heart', 'tiger', 'goat'], wear: 'hundred', at: 10, sky: 'sun' },
   cny: { name: '春節', corner: 'orange', hang: 'lantern', door: 'lanternS', yard: 'cracker', fire: true, wear: 'film', at: 17, sky: 'sun' },
   eve: { name: '除夕', corner: 'orange', hang: 'lantern', door: 'lanternS', yard: 'cracker', fire: true, wear: 'film', at: 17, sky: 'sun' },
   yuan: { name: '元宵節', corner: 'goat', hang: 'lantern', door: 'lanternS', wear: 'film', at: 18, sky: 'sun' },
-  love: { name: '情人節', corner: 'rosebig', hang: 'heart', balloon: ['#ec7f6c', '#f7b6b0', '#d95f50'], door: 'rose', yard: 'arch', wear: 'sakura', at: 10, sky: 'sun' },
+  love: { name: '情人節', corner: 'rosebig', hang: 'heart', balloon: ['#ec7f6c', '#f7b6b0', '#d95f50'], door: 'rose', yard: 'arch', fire: ['heart'], wear: 'sakura', at: 10, sky: 'sun' },
   duan: { name: '端午節', corner: 'zong', at: 10, sky: 'sun' },
-  qixi: { name: '七夕', corner: 'bamboo', hang: 'star', door: 'rose', yard: 'arch', wear: 'sunmoon', at: 18.5, sky: 'sun' },
+  qixi: { name: '七夕', corner: 'bamboo', hang: 'star', door: 'rose', yard: 'arch', fire: ['heart'], wear: 'sunmoon', at: 18.5, sky: 'sun' },
   moon: { name: '中秋節', corner: 'rabbit', hang: 'lantern', door: 'lanternS', wear: 'sunmoon', at: 18.5, sky: 'sun' },
   ghost: { name: '萬聖節', corner: 'pumpkins', hang: 'bat', flags: ['#e8873a', '#4a3560'], door: 'pumpkin', yard: 'ghost', wear: 'zodiac', at: 17.5, sky: 'cloud' },
-  xmas: { name: '聖誕節', corner: 'xtree', hang: 'bulb', flags: ['#c5443f', '#fffaf0', '#4f8363'], door: 'giftS', yard: 'snowman', wear: 'xmas', at: 16, sky: 'snow' },
+  xmas: { name: '聖誕節', corner: 'xtree', hang: 'bulb', flags: ['#c5443f', '#fffaf0', '#4f8363'], door: 'giftS', yard: 'snowman', fire: ['heart'], wear: 'xmas', at: 16, sky: 'snow' },
   newyear: { name: '跨年', corner: 'xtree', hang: 'star', flags: ['#ffd58a', '#8fb4ff', '#fffaf0'], balloon: ['#ffd58a', '#8fb4ff', '#c4b1e4'], yard: 'cracker', fire: true, wear: 'party', at: 19.5, sky: 'sun' },
-  month: { name: '交往紀念日', hang: 'heart', door: 'rose', cake: true, at: 10, sky: 'sun' },
+  month: { name: '交往紀念日', hang: 'heart', door: 'rose', cake: true, fire: ['heart'], at: 10, sky: 'sun' },
   xseason: { name: '', corner: 'xtree', hang: 'bulb' },   // 十二月平常的日子：先擺好聖誕樹
 };
 

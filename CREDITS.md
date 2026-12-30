@@ -28,5 +28,7 @@
 | `props.png` 的電視、電視櫃、花瓶、小桌子 | 家裡 | 上面 Bitglow 的 Living Room & Kitchen | 改色、裁切；電視畫面由 `home.js` 畫 |
 | `props.png` 的院子池塘、岸邊、荷葉、錦鯉、木橋 | 家裡 | [2D Pixel Art Garden Tileset](https://dkzeuss.itch.io/garden-tileset)，DKZeus（可免費使用，希望標示作者） | 改色、裁切、重新組合；錦鯉由 `home.js` 游動 |
 | `pixel.js` 的雨傘 | 家裡、回憶頁和小遊戲 | [雨天のドット絵アイコン 傘[4]](https://hpgpixer.jp/image_icons/weather/icon_rain.html)，[PixelGaro（ピクセルガロー）](https://hpgpixer.jp/)（可免費使用和加工，不用標版權，希望附連結，不可轉放原檔） | 改成灰藍配奶油白、放大修邊、換成直傘柄 |
+| `fireworks.png` | 回憶頁和家裡的煙火 | [Animated Fireworks](https://stealthix.itch.io/animated-fireworks)，Stealthix，CC0 | 挑三種形狀、減少格數、改成灰階再由 `fireworks.js` 上色；愛心、100、老虎、小羊由程式畫 |
+| `sfx/boom.wav`、`sfx/crackle.wav` | 煙火的聲音 | [25 CC0 bang / firework SFX](https://opengameart.org/node/92774)，rubberduck，CC0 | 剪短、改成單聲道、轉成 wav |
 | `album/` 的書皮、紙張、封面名牌、愛心、虛線 | 家裡的相簿 | [Complete UI Book Styles Pack – Travel Book Lite](https://crusenho.itch.io/complete-ui-book-styles-pack)，Crusenho（可免費使用和修改，需標示作者，不可轉賣） | 裁切、放大；書背、書籤和翻頁由程式畫 |
 | `album/stickers.png` | 相簿的貼紙 | [Pixel Art Cute Pastel Stickers](https://zeeenaab.itch.io/24-pixel-art-pastel-stickers-tileset-16x16)，zeeenaab（可免費使用，需標示作者） | 挑出 18 種重新排列 |
