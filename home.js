@@ -580,7 +580,8 @@ const Home = (() => {
     const dim = lim((t - 2.3) / .6, 0, 1); if (dim > 0) { c.globalAlpha = dim; R('#2a1614', 0, 0, w + 1, h + 1); c.globalAlpha = 1; }
   }
   function arrive() { intro = -1; fade = 1; dlg.classList.remove('intro'); tell('點地板走，點家具玩，點樓梯上樓'); start(talk(['她：我們回家了', '他：歡迎回家，北鼻']), P); }
-  function size() { const w = dlg.clientWidth, h = dlg.clientHeight; Z = w < 760 || h < 520 ? 2 : 3; VW = Math.ceil(w / Z); VH = Math.ceil(h / Z); K = Z === 3 ? 3 * Math.min(2, Math.ceil(devicePixelRatio || 1)) : 4; cv.width = VW * K; cv.height = VH * K; cv.style.width = VW * Z + 'px'; cv.style.height = VH * Z + 'px'; }
+  let sized = '';
+  function size() { const w = dlg.clientWidth, h = dlg.clientHeight, key = [w, h, devicePixelRatio].join(); if (!w || key === sized) return; sized = key; Z = w < 760 || h < 520 ? 2 : 3; VW = Math.ceil(w / Z); VH = Math.ceil(h / Z); K = Z === 3 ? 3 * Math.min(2, Math.ceil(devicePixelRatio || 1)) : 4; cv.width = VW * K; cv.height = VH * K; cv.style.width = VW * Z + 'px'; cv.style.height = VH * Z + 'px'; }
   function loop(now) {
     if (!on) return; raf = requestAnimationFrame(loop); if (Album.on || Words.on) { last = now; return; } if (!ready()) { last = now; return; }   // 看相簿、看信時家裡先停住，不用畫
     let rest = Math.max(0, Math.min(.3, (now - last) / 1000 || 0)); last = now;   // 第一格的 now 可能比 open 記的時間早，不能變負的，不然開門動畫會被跳過
@@ -628,7 +629,8 @@ const Home = (() => {
   const label = () => { $('#homeWho').textContent = `我是${me ? '婷' : '誠'}`; $('#homeWho').setAttribute('aria-label', `現在操控${me ? '婷' : '誠'}，按一下換人`); };
   $('#homeWho').onclick = () => { me = 1 - me; label(); P[me].hold = 3; };
   $('#homeLeave').onclick = () => dlg.close();
-  addEventListener('resize', () => { if (on) size(); });
+  /* 手機打開信或相簿時，畫面大小可能變了卻沒有 resize 事件，所以直接看家的大小。只看 resize 的話右邊會露出綠底 */
+  const fit = () => { if (on) { size(); if (intro < 0 && ready()) draw(); } }; addEventListener('resize', fit); new ResizeObserver(fit).observe(dlg);
   dlg.addEventListener('close', () => { on = false; cancelAnimationFrame(raf); release(); P.forEach(stop); bub.hidden = true; $('#homeTag').hidden = true; back?.(); });
   function open(done) {
     back = done; on = true; news = null; shown = ''; fx = []; P.forEach(p => { stop(p); calmDown(p); p.hold = 0; }); P[0].x = 236; P[1].x = 262; P[0].y = P[1].y = 172; P[0].dir = P[1].dir = 'd'; camX = 249; camY = 150; camUp = false; bath = false; duoIn = 5; intro = matchMedia('(prefers-reduced-motion: reduce)').matches ? INTRO : 0; dlg.classList.add('intro');
