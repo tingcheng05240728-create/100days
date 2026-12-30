@@ -35,18 +35,18 @@ const Pixel = (() => {
     if (she) fit(c, pets[1][trot], 16 + G(), -15 - half(hop * .8), 36, 32);
     c.restore();
   }
-  /* 雨傘：圖來自 PixelGaro（https://hpgpixer.jp/），改成淡藍配奶油白，傘柄換成直的。左右對稱，所以只存左半邊（最右一欄是中線）
+  /* 雨傘：圖來自 PixelGaro（https://hpgpixer.jp/），改成灰藍配奶油白、外框跟人物同色，傘柄換成直的。左右對稱，所以只存左半邊（最右一欄是中線）
      放大兩倍時把鋸齒修細，格子才會跟角色一樣細 */
   const BROLLY = ['............#', '............#', '............#', '.........####', '......###aa#b', '....##aaaa#bb', '...#aaaaa#bbb', '..#aaaaa#bbbb', '.#aaaaaa#bbbb', '.#aaaaa#bbbbb', '#aaaaaa#bbbbb', '#a####a#bb###', '##....####..#', '#......#....#'];
   let brollyArt = null;
   function brolly() {
-    const cv = Object.assign(document.createElement('canvas'), { width: 50, height: 52 }), c = cv.getContext('2d'), Q = { '#': '#4f7390', a: '#bfe0f2', s: '#a7d1e9', b: '#fff3da' };
+    const cv = Object.assign(document.createElement('canvas'), { width: 50, height: 52 }), c = cv.getContext('2d'), Q = { '#': '#2e2029', a: '#9db7cf', s: '#829dba', b: '#fbe8d0' };
     const at = (x, y) => { const q = BROLLY[y]?.[x > 12 ? 24 - x : x] || '.'; return q === 'a' && x > 12 ? 's' : q; };
     for (let y = 0; y < 14; y++) for (let x = 0; x < 25; x++) {
       const p = at(x, y), u = at(x, y - 1), d = at(x, y + 1), l = at(x - 1, y), r = at(x + 1, y), ok = u !== d && l !== r;
       [ok && l === u ? l : p, ok && u === r ? r : p, ok && l === d ? l : p, ok && d === r ? r : p].forEach((q, i) => { if (Q[q]) { c.fillStyle = Q[q]; c.fillRect(x * 2 + i % 2, y * 2 + (i >> 1), 1, 1); } });
     }
-    c.fillStyle = '#8ba5b6'; c.fillRect(24, 28, 2, 24); return cv;
+    c.fillStyle = '#8d7f86'; c.fillRect(24, 28, 2, 24); return cv;
   }
   /* x 是傘柄，g 是地面，a 是撐開的程度，solo 是一個人撐的小傘。傘先畫、人後畫，傘柄貼在身體旁邊，到手的上面就結束，不會蓋到人 */
   function umbrella(c, x, g, a, solo) {
