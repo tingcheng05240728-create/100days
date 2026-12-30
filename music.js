@@ -110,6 +110,14 @@ const Music = (() => {
   function chime() { if (!ctx) return; ['C5', 'E5', 'G5', 'C6', 'E5', 'G5', 'C6'].forEach((n, i) => pluck(hz(n) * (i > 3 ? 2 : 1), ctx.currentTime + i * .1, .2, 1.4, master)); }
   // 小遊戲的一聲叮
   function blip(n, g = .14) { if (ctx) pluck(hz(n), ctx.currentTime, g, .5, master); }
+  /* 煙火的聲音（sfx/ 裡的錄音，來源見 CREDITS.md）。第一次叫到才下載，g 是 0 就只先載好 */
+  const sfx = {};
+  function boom(name, g = .5) {
+    if (!ctx) return;
+    if (!(name in sfx)) { sfx[name] = null; fetch(`sfx/${name}.wav`).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b, a => { sfx[name] = a; }, () => {})).catch(() => { /* 沒有聲音也沒關係 */ }); }
+    if (!g || !sfx[name] || ctx.state !== 'running') return;
+    const s = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), v = ctx.createGain(); s.buffer = sfx[name]; s.playbackRate.value = .8 + Math.random() * .3; lp.type = 'lowpass'; lp.frequency.value = 2200; v.gain.value = g; s.connect(lp); lp.connect(v); v.connect(master); s.start();
+  }
   /* 謝幕的掌聲：很多下很短的拍手聲疊在一起 */
   function clap(sec) {
     if (!ctx) return;
@@ -123,7 +131,7 @@ const Music = (() => {
   function apply() { if (ctx) master.gain.setTargetAtTime(level(), ctx.currentTime, .04); }
   document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
   return {
-    start, play, rewind, chime, clap, blip,
+    start, play, rewind, chime, clap, blip, boom,
     get volume() { return muted ? 0 : vol; },
     set volume(v) { vol = v; muted = false; apply(); try { localStorage.setItem('vol', v); } catch { /* 無痕模式 */ } },
     toggle() { if (!muted && vol === 0) vol = .2; else muted = !muted; apply(); },

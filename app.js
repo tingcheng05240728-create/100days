@@ -170,7 +170,7 @@ function enter(i) {
   if (!quiet) scenes[i].classList.add('on');
   if (i === LAST && started && !quiet) unlockHome(true);
   if (started) { Music.play(c.song || 'love'); dropCake(!!c.cake); }
-  Closet.collect(c.wear);
+  Closet.collect(c.wear); firePlan = started && !calm && c.fire ? Fireworks.plan(c.fire) : null; fronts = 0;
   const game = $('#play'); game.hidden = !c.game || !started; if (c.game) game.lastElementChild.textContent = GAMES[c.game][0];
   $('#where').textContent = c.title;
   track.setAttribute('aria-valuetext', c.title);
@@ -339,6 +339,40 @@ function burst(n) {
 }
 $('#couple').onclick = () => { walker.jump = 1; burst(7); say(POKES[Math.floor(Math.random() * POKES.length)], 2.6); };
 
+/* ───────── 煙火 ─────────
+   data.js 的 fire 寫了哪幾頁要放。dim 是放煙火時天色暗多少，放完會慢慢亮回來 */
+const fireShow = Fireworks.make(), fireFront = Fireworks.make(), festU = {};   // fireFront：畫在照片前面的
+let firePlan = null, fronts = 0, frontOn = false;
+// 挑照片和文字擋住最少的地方放。照片蓋滿天空時（手機），前幾發改放在照片前面，但不蓋到文字
+function shootFire(o) {
+  const low = CHAPTERS[cur].type === 'end' ? .6 : .34, rects = q => [...scenes[cur].querySelectorAll(q)].map(b => b.getBoundingClientRect()), texts = rects('.note, .btns, p'), pics = rects('.pic'), m = innerWidth * .83;
+  if (innerWidth > 760) pics.push({ left: m - 60, right: m + 60, top: innerHeight * .27, bottom: innerHeight * .5 });   // 月亮
+  const spot = (q, boxes, y0, y1) => {
+    const r = Math.min(26 * q, innerWidth * .3); let best = [0, 0], score = Infinity;
+    for (let i = 0; i < 24; i++) {
+      const x = r + Math.random() * Math.max(1, innerWidth - r * 2), y = r + 8 + y0 * innerHeight + Math.random() * innerHeight * (y1 - y0);
+      let s = 0; for (const b of boxes) s += Math.max(0, Math.min(x + r, b.right) - Math.max(x - r, b.left)) * Math.max(0, Math.min(y + r, b.bottom) - Math.max(y - r, b.top)) / (r * r * 4);
+      if (s + Math.random() * .1 < score) { score = s; best = [x / q, y / q]; }
+    }
+    return [best, score];
+  };
+  const q = innerWidth / skyC.width, [at, hidden] = spot(q, [...texts, ...pics], 0, low);
+  if (hidden > .4 && pics.length && fronts < 6) {
+    const faces = pics.map(b => ({ left: b.left + (b.right - b.left) * .2, right: b.right - (b.right - b.left) * .2, top: b.top + (b.bottom - b.top) * .12, bottom: b.bottom - (b.bottom - b.top) * .35 }));   // 照片中間通常是臉，盡量不要擋到
+    fronts++; const [b] = spot(S, [...texts, ...texts, ...faces], 0, .36); fireFront.launch({ ...o, kind: o.kind === 'mum' ? 'ring' : o.kind, edge: true, x: b[0], y: b[1], from: flightC.height * .5 }); return;
+  }
+  fireShow.launch({ ...o, x: at[0], y: at[1], from: skyC.height * .78 });
+}
+function stepFire(dt) {
+  for (const [i, c] of CHAPTERS.entries()) if (c.fire?.dim) { const goal = i === cur && firePlan && !(firePlan.done && !fireShow.n && !fireFront.n) ? c.fire.dim : 0, u = festU[i] || 0; festU[i] = u < goal ? Math.min(goal, u + dt / 1.1) : Math.max(goal, u - dt / 1.6); }
+  if (!firePlan) fireFront.clear();   // 翻到別頁，照片前面的就收掉
+  if (firePlan && !tween && !show && !document.hidden) firePlan.step(dt, shootFire);
+  fireShow.step(dt); fireFront.step(dt);
+}
+function drawFront() {
+  if (!fireFront.n && !frontOn) return; frontOn = fireFront.n > 0;
+  const c = flightC.getContext('2d'); c.clearRect(0, 0, flightC.width, flightC.height); fireFront.draw(c);
+}
 /* ───────── 同一頁裡慢慢變化的場景 ───────── */
 const flightC = $('#flight'), shiftU = {};
 function stepShift(dt) {
@@ -351,7 +385,7 @@ function stepShift(dt) {
   }
 }
 function sceneAt(i, at) {
-  const c = CHAPTERS[i]; if (!c.shift) return [Pixel.blend(c.sky, c.sky, 0), [[c.deco, 1]]];
+  const c = CHAPTERS[i]; if (!c.shift) return [Pixel.blend(c.sky, 'fest', festU[i] || 0), [[c.deco, 1]]];
   const x = clamp(at ?? shiftU[i] ?? 0, 0, 1) * (c.shift.length - 1), k = Math.min(c.shift.length - 2, Math.floor(x)), f = clamp((x - k - .15) / .7, 0, 1), e = f * f * (3 - 2 * f);
   return [Pixel.blend(c.shift[k][0], c.shift[k + 1][0], e), [[c.shift[k][1], 1 - e], [c.shift[k + 1][1], e]]];
 }
@@ -439,6 +473,7 @@ function frame(now) {
     if (Math.abs(cur - FILM) < 2 && !show) Reel.draw(calm ? 0 : dt);
   }
   walker.jump = Math.max(0, walker.jump - dt * 1.6);
+  if (started) stepFire(dt);
   hearts = hearts.filter(h => (h.y -= h.v * dt, h.l -= dt) > 0);
   if (now - lastDraw > 48) {
     lastDraw = now;
@@ -448,6 +483,8 @@ function frame(now) {
     if (started) stepShift(Math.min(1.5, (now - shiftAt) / 1000 || 0)); shiftAt = now;
     const [pa, da] = sceneAt(i), [pb, db] = sceneAt(Math.min(LAST, i + 1)), pal = Pixel.blend(pa, pb, e);
     pal.plane = (CHAPTERS[i].plane ? 1 - e : 0) + (CHAPTERS[Math.min(LAST, i + 1)].plane ? e : 0);
+    if (started && fireShow.n) pal.fire = c => fireShow.draw(c);
+    if (started) drawFront();
     const deco = mergeDeco([...da.map(([k, a]) => [k, a * (1 - e)]), ...db.map(([k, a]) => [k, a * e])]);
     const fly = CHAPTERS[cur]?.flight ? shiftU[cur] ?? 0 : 0;
     if (started && (fly > 0 || flying)) { flying = fly > 0 && fly < 1; Deco.flight(flightC.getContext('2d'), flightC.width, flightC.height, flightC.height - Math.round(groundPx / S), fly, T, 30, xOf(walker.p) / S + (VW > 760 ? VW * .25 / S : 30)); }

@@ -151,7 +151,14 @@ const Home = (() => {
   /* 很快的時鐘：1 秒 = 6 分鐘，4 分鐘過完一天；晚上一起睡著時更快 */
   const HOUR_PER_SEC = .1, hour = () => clock >= 6 && clock < 17 ? 'day' : clock >= 17 && clock < 19 || clock >= 5 && clock < 6 ? 'dusk' : 'night';
   const nightAt = h => h < 5 ? 1 : h < 7 ? 1 - (h - 5) / 2 : h < 16.5 ? 0 : h < 19.5 ? (h - 16.5) / 3 : 1;
-  function firework() { const x = rand(40, 440), y = rand(216, 330), q = pick(['#ffd76a', '#ec7f6c', '#8fb4ff', '#c4f0a0', '#f3a3b5']), n = 22; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, v = i % 2 ? 34 : 20; fx.push({ k: 'fire', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1.3, c: i % 2 ? q : '#fff6d8' }); } }
+  /* 煙火：放在院子上空，盡量挑看得到的地方；在樓上就先不放 */
+  const fires = Fireworks.make(); let firePlan = null, fireDay = '', fireDark = 0;
+  function firework(o = {}) { const [vx, vy] = view(), y0 = Math.min(332, Math.max(248, vy + 60)), y1 = Math.max(y0 + 1, Math.min(346, vy + VH - 90)), x0 = lim(vx + 40, 40, 400); fires.launch({ ...o, edge: true, x: rand(x0, Math.max(x0 + 1, lim(vx + VW - 40, 80, 440))), y: rand(y0, y1), from: Math.min(394, y1 + 60) }); }
+  function stepFire(dt) {
+    fires.step(dt); fireDark += ((firePlan ? 1 : 0) - fireDark) * Math.min(1, dt * 1.2); if (Fireworks.calm || !fest.fire || hour() !== 'night' || wx.rain > .3) { firePlan = null; return; }
+    if (!firePlan || fireDay !== fest.key) { fireDay = fest.key; firePlan = Fireworks.plan({ kinds: Array.isArray(fest.fire) ? fest.fire : [], every: 1.4, loud: 12 }); }
+    if (!camUp) firePlan.step(dt, firework);
+  }
   /* 天氣：每種停留一陣子就換，畫面上的雨、雪、雲慢慢增減 */
   const SKIES = { sun: '晴', cloud: '陰', rain: '雨', snow: '雪', wind: '風', bow: '彩虹' }, wx = { rain: 0, snow: 0, cloud: 0, wind: 0, bow: 0, frost: 0 };
   let shown = '', sky = 'sun', skyLeft = 35, news = null;
@@ -163,7 +170,7 @@ const Home = (() => {
   function setDate(d) { const was = fest.key; date = d; fest = HomeDate.of(d); shown = ''; if (fest.key && fest.key !== was) { festNews = HOME_TALK['f_' + fest.key] ? fest.key : ''; if (fest.sky) { setSky(fest.sky); skyLeft = 90; news = null; } } }
   const corner = () => fest.corner || (date.getMonth() === 11 ? 'xtree' : 'vase');
   function stepSky(dt) {
-    if (fest.fire && hour() === 'night' && wx.rain < .3 && Math.random() < dt * 1.1) firework();
+    stepFire(dt);
     const asleep = P[0].bed && P[1].bed && hour() === 'night'; clock += dt * HOUR_PER_SEC * (asleep ? 6 : 1); if (clock >= 24) { clock -= 24; const d = HomeDate.add(date, 1); if (d <= HomeDate.today()) setDate(d); } darkness = nightAt(clock);
     if ((skyLeft -= dt) < 0) changeSky();
     const goal = { rain: +(sky === 'rain'), snow: +(sky === 'snow'), cloud: { sun: 0, cloud: .8, rain: 1, snow: .55, wind: .15, bow: 0 }[sky], wind: +(sky === 'wind'), bow: +(sky === 'bow') };
@@ -526,10 +533,11 @@ const Home = (() => {
     if (wx.bow > .03) ['#ec7f6c', '#f3a85a', '#ffe08a', '#8cc46f', '#7fb0ee', '#b79be6'].forEach((q, i) => { c.globalAlpha = wx.bow * .5; c.strokeStyle = q; c.lineWidth = 5; c.beginPath(); c.arc(240, 420, 206 - i * 5, Math.PI, 0); c.stroke(); }); c.globalAlpha = 1;
     c.restore(); }
     const mode = hour(), glass = { day: ['#9fd4f0', '#d8f0f4'], dusk: ['#ee8b78', '#ffd07f'], night: ['#1c2650', '#3a4680'] }[mode].map((q, i) => wx.cloud > .4 ? mode === 'night' ? ['#232a44', '#3b4460'][i] : ['#8fa0b2', '#b9c4cc'][i] : q);
-    for (const [x, y, w] of WINDOWS) if (seen(x, y, w, 30)) {   // 先畫窗外的天空，再蓋上窗框
+    const [flash, flashCol] = fires.flash(); for (const [x, y, w] of WINDOWS) if (seen(x, y, w, 30)) {   // 先畫窗外的天空，再蓋上窗框
       R(glass[0], x + 2, y + 2, w - 4, 23); R(glass[1], x + 2, y + 15, w - 4, 10); if (wx.bow > .5) ['#ec7f6c', '#ffd58a', '#8cc46f', '#8fb4ff'].forEach((q, i) => R(q, x + 2, y + 10 + i, w - 4, 1));
       if (wx.cloud > .4) { if (sky !== 'cloud') for (let i = 0; i < w / 4 - 1; i++) R(sky === 'snow' ? '#fff' : '#dcebfa', x + 3 + i * 4, y + 3 + Math.floor(T * (sky === 'snow' ? 6 : 26) + i * 7) % (sky === 'snow' ? 21 : 19), 1, sky === 'snow' ? 1 : 3); }
       else if (mode === 'night') { oval(R, '#fff0b8', x + w - 9, y + 8, 2, 2); for (const [a, b] of [[6, 7], [9, 16], [16, 11], [32, 14], [29, 6]]) if (a < w - 4) R('#fff', x + a, y + b, 1, 1); } else oval(R, '#fff3b0', x + w - 9, y + (mode === 'day' ? 8 : 18), 2, 2);
+      if (flash > .02) { c.globalAlpha = flash * .5; R(flashCol, x + 2, y + 2, w - 4, 23); c.globalAlpha = 1; }   // 外面放煙火，窗戶跟著亮一下
       Props.put(c, w > 24 ? 'winW' : 'winS', x, y); }
     if (!camUp) {
     if (fest.flags) A.flags(R, fest.flags); if (fest.hang) A.hang(R, fest.hang, T);
@@ -570,6 +578,10 @@ const Home = (() => {
       if (camUp) { if (lampOn) { glow(UP + 124, 50, 46, '#c98a3c'); glow(UP + 52, 50, 46, '#c98a3c'); } glow(UP + 280, 92, 58, '#b88a4a'); } else {
       glow(140, 72, 50 + Math.round(Math.sin(T * 6)), '#d07a34'); glow(76, 94, 34, '#b87a3a'); glow(249, 96, 74, '#b87a3a'); glow(392, 100, 62, '#b88a4a'); if (fest.key === 'moon' && wx.cloud < .5) glow(391, 331, 24, '#c8a850'); if (corner() === 'xtree') glow(306, 80, 24, '#b86a4a'); if (corner() === 'rabbit') glow(305, 82, 30, '#c89a4a'); if (fest.hang === 'lantern' || fest.door === 'pumpkin') { glow(227, 206, 20, '#c8642c'); glow(271, 206, 20, '#c8642c'); } if (wx.rain < .4) glow(150, 356, 46 + Math.round(Math.sin(T * 7)), '#d0702c'); }
       c.globalCompositeOperation = 'source-over'; if (!camUp && mode === 'night' && wx.rain + wx.snow < .4) for (let i = 0; i < 12; i++) { const a = Math.sin(T * 1.3 + i * 2.1); if (a > 0) { c.globalAlpha = a; R('#f4ff9a', Math.round(40 + i * 36 + Math.sin(T * .5 + i) * 14), Math.round(250 + i * 47 % 120 + Math.cos(T * .6 + i) * 9), 2, 2); } } c.globalAlpha = 1;
+    }
+    if (!camUp && fireDark > .02) {   // 放煙火時院子暗一點，炸開的地方照亮地面
+      c.save(); outdoors(ox, oy); c.clip('evenodd'); c.globalAlpha = fireDark * .42; R('#0c1038', ox, oy, VW + 1, VH + 1); c.globalCompositeOperation = 'screen';
+      for (const [x, y, a, q] of fires.glows()) { c.globalAlpha = a; c.drawImage(light(70, q), x - 71, y - 71); } c.restore(); fires.draw(c);
     }
     for (const f of fx) {
       c.globalAlpha = lim(f.l * 1.5, 0, 1); const x = Math.round(f.x), y = Math.round(f.y);
@@ -657,7 +669,7 @@ const Home = (() => {
   const fit = () => { if (on) { size(); if (intro < 0 && ready()) draw(); } }; addEventListener('resize', fit); new ResizeObserver(fit).observe(dlg);
   dlg.addEventListener('close', () => { on = false; cancelAnimationFrame(raf); release(); P.forEach(stop); bub.hidden = true; $('#homeTag').hidden = true; back?.(); });
   function open(done) {
-    back = done; on = true; news = null; shown = ''; fx = []; P.forEach(p => { stop(p); calmDown(p); p.hold = 0; }); P[0].x = 236; P[1].x = 262; P[0].y = P[1].y = 172; P[0].dir = P[1].dir = 'd'; camX = 249; camY = 150; camUp = false; bath = false; duoIn = 5; intro = matchMedia('(prefers-reduced-motion: reduce)').matches ? INTRO : 0; dlg.classList.add('intro');
+    back = done; on = true; news = null; shown = ''; fx = []; fires.clear(); firePlan = null; P.forEach(p => { stop(p); calmDown(p); p.hold = 0; }); P[0].x = 236; P[1].x = 262; P[0].y = P[1].y = 172; P[0].dir = P[1].dir = 'd'; camX = 249; camY = 150; camUp = false; bath = false; duoIn = 5; intro = matchMedia('(prefers-reduced-motion: reduce)').matches ? INTRO : 0; dlg.classList.add('intro');
     dlg.showModal(); size(); label(); count(); cv.focus({ preventScroll: true }); last = performance.now(); raf = requestAnimationFrame(loop);
   }
   return { open, get on() { return on; }, debug: { ready, arrive, get intro() { return intro; }, set intro(v) { intro = v; }, get camUp() { return camUp; }, get size() { return [VW, VH, Z, K]; }, P, PETS, SPOTS, DUO, step, draw, use, act, start, route, solid, cell, wx, setSky, setDate, firework, get date() { return date; }, get fest() { return fest; }, get clock() { return clock; }, get sky() { return sky; }, set time(v) { clock = { day: 12, dusk: 18, night: 22 }[v] ?? v; darkness = nightAt(clock); }, view } };
