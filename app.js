@@ -145,14 +145,16 @@ function progress(y) {
 const yOf = p => { const i = Math.floor(p); return i >= LAST ? tops[LAST] : tops[i] + (p - i) * (tops[i + 1] - tops[i]); };
 
 /* 小遊戲的按鈕文字，和玩完回來時的對話 */
-const GAMES = { plane: ['開飛機'], rain: ['幫忙撐傘'], shiba: ['摸摸柴犬', '汪！還要再摸摸'], gift: ['接禮物', '好多禮物！都給妳'] };
+const GAMES = { plane: ['開飛機'], rain: ['幫忙撐傘'], shiba: ['摸摸柴犬', ['he', '汪！還要再摸摸']], gift: ['接禮物', ['he', '好多禮物！都給妳']] };
 
 let cur = -1, started = false, bubbleT = 0;
 const track = $('#track'), bubble = $('#bubble');
 track.max = LAST;
 
-function say(text, sec = 5.5) {
-  bubble.classList.remove('show'); void bubble.offsetWidth;
+let speaker = 0;   // 說話的人：-1 他（左）、1 她（右）、0 一起說
+function say(line, sec = 5.5) {
+  const [who, text] = Array.isArray(line) ? line : ['', line]; speaker = who === 'he' ? -1 : who === 'she' ? 1 : 0;
+  bubble.classList.remove('show', 'he', 'she'); if (who) bubble.classList.add(who); void bubble.offsetWidth;
   bubble.firstElementChild.textContent = text; bubble.classList.add('show'); bubbleT = sec;
 }
 /* 對話框會碰到文字時先等一下（換頁滑動中、正在讀卡片），空出來才出現 */
@@ -485,7 +487,7 @@ function frame(now) {
     if (document.activeElement !== track || auto.on || tween) track.value = p;
     const x = xOf(walker.p), bw = bubble.offsetWidth, bx = clamp(x - bw / 2, 12, VW - bw - 12);
     $('#couple').style.transform = `translateX(${x}px)`;
-    bubble.style.transform = `translateX(${bx}px)`; bubble.style.setProperty('--tail', clamp(x - bx, 32, bw - 32) + 'px');
+    bubble.style.transform = `translateX(${bx}px)`; bubble.style.setProperty('--tail', clamp(x + speaker * (walker.flip ? -7 : 7) * zoom * S - bx, 32, bw - 32) + 'px');   // 尖角指向說話的人
     if (bubbleT > 0) {
       bubble.classList.toggle('wait', bubbleBlocked());
       if (!tween && (bubbleT -= dt) <= 0) bubble.classList.remove('show');
