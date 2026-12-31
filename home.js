@@ -387,7 +387,7 @@ const Home = (() => {
     for (const q of PETS) {
       q.t += dt; q.happy = Math.max(0, q.happy - dt); if (q.held) { q.moving = false; continue; }
       const dx = q.tx - q.x, dy = q.ty - q.y, d = Math.hypot(dx, dy); q.moving = d > 1;
-      if (q.moving) { const v = Math.min(d, (q.k === 'shiba' ? q.goDen && q.run ? 80 : 40 : 24) * dt); q.x += dx / d * v; q.y += dy / d * v; if (Math.abs(dx) > 1) q.flip = dx < 0; }
+      if (q.moving) { const v = Math.min(d, (q.k === 'shiba' ? q.goDen && q.run ? 80 : 40 : 24) * dt); q.x += dx / d * v; q.y += dy / d * v; if (Math.abs(dx) > 1) q.flip = dx < 0; q.down = dy > Math.abs(dx); }
       else if (q.goDen && !q.way?.length) { q.goDen = q.run = false; if (inDen(q)) q.in = hour() === 'night' ? 40 : rand(14, 24); }
       else if (q.in > 0) { q.in -= dt; q.sleepy = dozing() && !q.happy ? (q.sleepy || 0) + dt : 0; if (q.sleepy > 2 && Math.random() < dt * .8) puff('z', 188, 222, '#fff'); if (q.in <= 0) outDen(q); }
       else if (q.k === 'shiba' && !q.way?.length && q.nap > 0) q.nap -= dt;
@@ -449,7 +449,7 @@ const Home = (() => {
     const den = inDen(q), x = Math.round(q.x), y = Math.round(q.y); if (den) { c.save(); c.beginPath(); for (const [a, b, w, h] of [[170, 228, 16, 1], [168, 229, 20, 1], [167, 230, 22, 1], [165, 231, 25, 16]]) c.rect(a, b, w, h); c.clip(); } else { c.fillStyle = 'rgba(40,24,40,.2)'; c.fillRect(x - 9, y - 1, 18, 2); }
     if (den && q.in > 0) { const [a, b, w, h] = Props.MAP[denFace(q)]; c.drawImage(Props.sheet, a, b, w, h, x - 12, 225, 24, 24); c.restore(); return; }
     const f = q.moving ? 1 + Math.floor(q.t * 9) % 6 : 0, hop = q.happy > 0 ? Math.abs(Math.sin(q.t * 7)) * 3 : q.k === 'shiba' && q.moving ? Math.abs(Math.sin(q.t * 8)) * 2 : 0;
-    const dog = Sprites.shiba, img = q.k !== 'shiba' ? Sprites.pets[q.i][f] : f ? dog.walk[f - 1] : dog[q.happy > 0 ? 'happy' : 'idle'][Math.floor(q.t * (q.happy > 0 ? 9 : 4)) % 2], flip = q.k === 'lamb' && !f ? !q.flip : q.flip;   // 小羊站著的圖朝左
+    const dog = Sprites.shiba, img = q.k !== 'shiba' ? Sprites.pets[q.i][f] : f ? q.down ? dog.frontWalk[Math.floor(q.t * 7) % 2] : dog.walk[f - 1] : dog[q.happy > 0 ? 'frontHappy' : 'front'][Math.floor(q.t * (q.happy > 0 ? 9 : 4)) % 2], flip = q.k === 'shiba' && (!f || q.down) ? false : q.k === 'lamb' && !f ? !q.flip : q.flip;   // 小羊站著的圖朝左；柴犬站著和往下走是正面，不用左右翻
     c.save(); c.translate(x, y - Math.round(hop) + (q.in > 0 ? 4 : 0)); if (flip) c.scale(-1, 1); c.drawImage(img, -16, -31, 32, 31); c.restore(); if (den) c.restore();
   }
   function furniture(f) {

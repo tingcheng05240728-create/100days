@@ -1,5 +1,6 @@
 /* 動物和飛機的像素圖（人物在 people.js）。素材來源見 CREDITS.md。
-   動物在 pets.png：一格 48×44，三列是老虎、小羊、柴犬；第 0 格站著，1–6 走路。飛機在 plane.png。
+   動物在 pets.png：一格 48×44，前三列是老虎、小羊、柴犬；第 0 格站著，1–6 走路。
+   第四列是正面的柴犬：站著 2 格、瞇眼笑 2 格、走過來 2 格。飛機在 plane.png。
    格子是場景的兩倍細：場景的 1 格 = 這裡的 2 格。 */
 const Sprites = (() => {
   const blank = (n, width = 64, height = 62) => Array.from({ length: n }, () => Object.assign(document.createElement('canvas'), { width, height }));
@@ -8,7 +9,7 @@ const Sprites = (() => {
     get loading() { return ready < 2 || People.loading; },    // 圖還沒載好，先不要畫角色
     gap: 8,   // 動物往外讓多少
     pets: [0, 1].map(() => blank(13)),   // 老虎、小羊：0 站著、1–6 往右走、7–12 往左走
-    shiba: { idle: blank(2), happy: blank(2), walk: blank(6), belly: blank(2) },   // 都朝右；站著時搖尾巴，happy 是瞇眼笑
+    shiba: { idle: blank(2), happy: blank(2), walk: blank(6), belly: blank(2), front: blank(2), frontHappy: blank(2), frontWalk: blank(2) },   // 前四組朝右，front 是正面；側面站著時搖尾巴，正面看不到尾巴，頭輕輕上下動；happy 是瞇眼笑
     faces: [[29, 28], [29, 30], [24, 27]].map(([w, h]) => blank(1, w, h)[0]),   // 歌房台下的小臉
     plane: blank(1, 96, 64)[0],
   };
@@ -25,6 +26,7 @@ const Sprites = (() => {
     const put = (cv, row, n, flip) => { const c = cv.getContext('2d'); c.save(); if (flip) { c.translate(64, 0); c.scale(-1, 1); } c.drawImage(sheet, n * 48, row * 44, 48, 44, 8, 18, 48, 44); c.restore(); return c; };
     S.pets.forEach((list, row) => list.forEach((cv, i) => put(cv, row, i > 6 ? i - 6 : i, row ? i > 0 && i < 7 : i > 6)));   // 圖裡老虎朝右、小羊朝左
     S.shiba.walk.forEach((cv, i) => put(cv, 2, i + 1));
+    [S.shiba.front, S.shiba.frontHappy, S.shiba.frontWalk].forEach((list, k) => list.forEach((cv, i) => put(cv, 3, k * 2 + i)));
     for (const [k, list] of [['idle', S.shiba.idle], ['happy', S.shiba.happy]]) list.forEach((cv, i) => {
       const c = put(cv, 2, 0);
       if (i) { c.clearRect(8, 32, 15, 14); c.drawImage(sheet, 2 * 48, 2 * 44 + 14, 15, 14, 8, 32, 15, 14); }   // 尾巴換另一格的，就會搖
@@ -42,6 +44,6 @@ const Sprites = (() => {
     [[14, 0], [0, 1], [20, 2]].forEach(([x, y], i) => { const f = S.faces[i]; f.getContext('2d').drawImage(sheet, x, i * 44 + y, f.width, f.height, 0, 0, f.width, f.height); });
     ready++;
   };
-  sheet.src = 'pets.png?v=39';
+  sheet.src = 'pets.png?v=41';
   return S;
 })();

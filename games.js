@@ -143,7 +143,7 @@ const Games = (() => {
         if (r > 0 && r < 1) { c.translate(0, -60); c.rotate(Math.floor(r * 4) * Math.PI / 2); c.translate(0, 60); }
         if (happy && !(r > 0 && r < 1)) c.scale(1 + Math.sin(g.t * 16) * .012, 1 - Math.abs(Math.sin(g.t * 8)) * .035);
         c.imageSmoothingEnabled = false;
-        c.drawImage(Sprites.shiba[r >= 1 ? 'belly' : happy || r > 0 ? 'happy' : 'idle'][f], -16 * u, -31 * u, 32 * u, 31 * u);
+        c.drawImage(Sprites.shiba[r >= 1 ? 'belly' : happy || r > 0 ? 'frontHappy' : 'front'][f], -16 * u, -31 * u, 32 * u, 31 * u);
         c.restore();
       },
     },

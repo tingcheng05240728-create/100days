@@ -3,7 +3,7 @@
 | 檔案 | 內容 | 來源 | 改了什麼 |
 |---|---|---|---|
 | `people.png` | 誠和婷 | 用 [PixelLab](https://www.pixellab.ai/) 依自己的插畫生成 | 衣服和配件由 `people.js` 改色、加畫；摸臉的手稍微往上轉 |
-| `pets.png` | 老虎、小羊、柴犬 | 用 [PixelLab](https://www.pixellab.ai/) 依文字描述生成 | 搖尾巴、瞇眼笑、翻肚由 `sprites.js` 組合 |
+| `pets.png` | 老虎、小羊、柴犬 | 用 [PixelLab](https://www.pixellab.ai/) 依文字描述生成 | 搖尾巴、瞇眼笑、翻肚由 `sprites.js` 組合；正面站立的柴犬用狗屋那隻的頭，身體另外畫 |
 | `plane.png` | 飛機 | 用 [PixelLab](https://www.pixellab.ai/) 依文字描述生成 | 左右翻、上翼抬高，座位放 `pets.png` 的老虎和小羊 |
 | `props.png` 的正面柴犬、望遠鏡、鞦韆架、野餐墊、花拱門、「100」、粽子、兔子燈、砂拉越州議會大廈、湖心亭、柳樹荷花 | 家裡和回憶頁 | 用 [PixelLab](https://www.pixellab.ai/) 依文字描述生成 | 鞦韆架、野餐墊、花拱門接長；柳樹修邊、加湖水 |
 | `home.png` 的家具、地板、壁紙 | 家裡的室內 | [Cosy Cabin Tileset](https://marie-pepo.itch.io/cosy-cabin)，Marie Pepo（可免費使用和修改，需標示作者，不可轉賣） | 改色、裁切、重新組合 |
