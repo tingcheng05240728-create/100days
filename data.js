@@ -160,15 +160,21 @@ const PLACES = [
   { id: 'she', name: '馬來西亞', title: '馬來西亞，妳在這裡', text: '聽說妳住的古晉叫貓城。\n等我過去，換妳帶我到處走走。' },
 ];
 
-/* 100 天數字回顧：text 是跳出來時的說明，short 是最後總表的短說明，mood 是他和她的表情，pic 是手帳上的小照片（畫在 recap.js）。
+/* 100 天數字回顧：text 是跳出來時的說明，short 是最後總表的短說明，mood 是他和她的表情，pic 是手帳上的小照片（畫在 recap.js），talk 是翻到那頁時兩個人說的話。
    n 寫 'photos' 會自動算相簿有幾張 */
 const NUMBERS = [
-  { n: 100, pic: 'day', unit: '天', text: '從 2026.10.14 到 2027.01.21', short: '在一起', mood: ['smile', 'smile'] },
-  { n: 2400, pic: 'clock', unit: '小時', text: '100 天換算成小時', short: '換算成小時', mood: ['wow', 'wow'] },
-  { n: 242, pic: 'cake', unit: '天', text: '從唱生日歌給妳聽，到今天', short: '從妳生日那天', mood: ['shy', 'love'] },
-  { n: 2750, pic: 'plane', unit: '公里', text: '台灣到馬來西亞的距離', short: '台灣到馬來西亞', mood: ['think', 'think'] },
-  { n: 'photos', pic: 'photo', unit: '張', text: '收在相簿裡的照片', short: '相簿裡的照片', mood: ['love', 'shy'] },
+  { n: 100, pic: 'day', unit: '天', text: '從 2026.10.14 到 2027.01.21', short: '在一起', mood: ['smile', 'smile'],
+    talk: [['he', '100 天了耶'], ['she', '好快喔']] },
+  { n: 2400, pic: 'clock', unit: '小時', text: '100 天換算成小時', short: '換算成小時', mood: ['wow', 'wow'],
+    talk: [['she', '這麼多小時！'], ['he', '還是覺得不夠']] },
+  { n: 242, pic: 'cake', unit: '天', text: '從唱生日歌給妳聽，到今天', short: '從妳生日那天', mood: ['shy', 'love'],
+    talk: [['he', '那天我唱歌給妳聽'], ['she', '我還記得']] },
+  { n: 2750, pic: 'plane', unit: '公里', text: '台灣到馬來西亞的距離', short: '台灣到馬來西亞', mood: ['think', 'think'],
+    talk: [['she', '好遠喔'], ['he', '我會飛過去']] },
+  { n: 'photos', pic: 'photo', unit: '張', text: '收在相簿裡的照片', short: '相簿裡的照片', mood: ['love', 'shy'],
+    talk: [['he', '每一張我都留著'], ['she', '以後再拍更多']] },
 ];
+const NUMBERS_END = [['he', '下個 100 天也一起'], ['she', '好啊']];   // 總表那一頁的對話
 
 /* 我們交給彼此的話：故事頁和家裡的信箱都看得到，一段一個字串 */
 const WORDS = [

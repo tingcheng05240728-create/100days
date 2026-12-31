@@ -1,11 +1,11 @@
 /* 100 天數字回顧：一本線圈手帳，一個數字一頁，翻到最後是總表。數字和文字在 data.js 的 NUMBERS。
    線圈、緞帶、郵票在 notebook/（來源見 CREDITS.md），每頁的小照片是這裡畫的。 */
 const Recap = (() => {
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, HOLD = 3800, ROLL = 1100;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, HOLD = 4800, ROLL = 1100;
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   // photos 會換成相簿裡真正的張數
   const list = NUMBERS.map(q => ({ ...q, n: q.n === 'photos' ? Album.debug.list.length : q.n })), show = n => n.toLocaleString('en-US');
-  let pages, faces, at = -1, timer = 0, raf = 0, tick = 0, on = false;
+  let book, pages, faces, duo, chat, talkT = 0, at = -1, timer = 0, raf = 0, tick = 0, on = false;
 
   /* ── 小照片：36×46，裡面 32×38 ── */
   const INK = '#3b2838', CREAM = '#fffaf0', RED = '#d95f50', TAU = Math.PI * 2;
@@ -50,7 +50,7 @@ const Recap = (() => {
   }
 
   function build(c) {
-    const box = el('div', 'tally'), duo = el('div', 'busts'), book = el('button', 'note'); book.type = 'button';
+    const box = el('div', 'tally'), strong = el('strong', '', c.title); duo = el('div', 'busts'); chat = el('div', 'talkbox'); chat.setAttribute('aria-hidden', 'true'); book = el('button', 'note'); book.type = 'button';
     // 兩個人的表情跟著數字換；先疊好每一種，換的時候才不會閃
     faces = [['he', 0], ['she', 1]].map(([who, k]) => { const s = el('span', who), m = {}; for (const f of new Set([...list.map(q => q.mood[k]), 'love'])) { const i = el('img'); i.src = `photos/we/hundred/${who}-${f}.webp`; i.alt = ''; i.draggable = false; s.append(i); m[f] = i; } duo.append(s); return m; });
     pages = [...list, null].map((q, i) => {
@@ -59,12 +59,43 @@ const Recap = (() => {
       else { const all = el('span', 'all'); for (const q of list) { const d = el('span'), b = el('b', '', show(q.n)); b.append(el('i', '', q.unit)); d.append(shot(q.pic), b, el('small', '', q.short)); all.append(d); } p.append(all); }
       list.forEach((_, k) => dots.append(el('i', k <= i ? 'now' : ''))); p.append(dots, el('span', 'tap', q ? '點一下翻頁' : '點一下再看一次')); p.live = [...p.querySelectorAll('.shot')].filter(s => s.go); return p;
     });
-    book.append(el('span', 'mark'), ...pages, el('span', 'coil')); book.onclick = next; box.append(book, duo, el('strong', '', c.title)); put(0, true); return box;
+    book.append(el('span', 'mark'), ...pages, el('span', 'coil')); book.onclick = () => { if (swiped) swiped = false; else next(); }; swipe(); box.append(book, duo, strong, chat); put(0, true); return box;
   }
+  /* ── 左右滑動：頁面跟著手指翻，放開後翻過去或彈回來 ── */
+  let swiped = false;
+  function swipe() {
+    let d = null; const wipe = p => p && ['transform', 'visibility', 'transition'].forEach(k => p.style[k] = '');
+    book.addEventListener('pointerdown', e => { if (!e.isPrimary || e.button) return; swiped = false; if (on) d = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, t: performance.now() }; });
+    book.addEventListener('pointermove', e => {
+      if (d?.id !== e.pointerId) return; d.dx = e.clientX - d.x;
+      if (!d.go) { if (Math.abs(d.dx) < 9 || Math.abs(d.dx) < Math.abs(e.clientY - d.y)) return; d.go = true; swiped = true; clearTimeout(timer); try { book.setPointerCapture(d.id); } catch { /* 手指已經離開 */ } }
+      const dir = d.dx < 0 ? 1 : -1; if (d.dir && d.dir !== dir) { wipe(d.page); wipe(d.under); }
+      d.dir = dir; d.page = pages[dir > 0 ? at : at - 1]; d.under = pages[dir > 0 ? at + 1 : at]; if (!d.page || !d.under) return;
+      const u = Math.min(1, Math.abs(d.dx) / (book.offsetWidth * .8)), a = dir > 0 ? u : 1 - u;
+      d.under.style.visibility = 'visible'; Object.assign(d.page.style, { transition: 'none', visibility: 'visible', transform: `rotateY(${-96 * a}deg)` });
+    });
+    const drop = (e, cancel) => {
+      if (d?.id !== e.pointerId) return; const q = d; d = null; if (!q.go) return;
+      const far = Math.abs(q.dx) > book.offsetWidth * .25 || (Math.abs(q.dx) > 24 && performance.now() - q.t < 300), ok = !cancel && far && on && q.page && q.under;
+      if (ok) { put(at + q.dir, calm); if (at === list.length) Music.chime(); else Music.blip('E5', .05); } else if (on && at < list.length && !calm) timer = setTimeout(next, HOLD);
+      wipe(q.page); wipe(q.under);
+    };
+    book.addEventListener('pointerup', e => drop(e)); book.addEventListener('pointercancel', e => drop(e, true));
+  }
+
+  /* ── 對話：一頁兩句，一人一句 ── */
+  function talk(lines) {
+    clearTimeout(talkT); chat.className = 'talkbox';
+    const line = k => { const [who, text] = lines[k]; chat.textContent = text; chat.className = 'talkbox'; void chat.offsetWidth; chat.className = `talkbox ${who} show`; [...duo.children].forEach(s => s.classList.toggle('talk', s.classList.contains(who))); talkT = setTimeout(() => k + 1 < lines.length ? line(k + 1) : hush(), 2100); };
+    talkT = setTimeout(line, 350, 0);
+  }
+  function hush() { clearTimeout(talkT); chat.classList.remove('show'); [...duo.children].forEach(s => s.classList.remove('talk')); }
+
   const mood = m => faces.forEach((f, k) => Object.entries(f).forEach(([key, i]) => i.classList.toggle('now', key === m[k])));
   function put(i, still) {
     clearTimeout(timer); cancelAnimationFrame(raf); at = i; const q = list[i];
     pages.forEach((p, k) => { p.classList.toggle('gone', k < i); p.classList.toggle('now', k === i); if (p.num) p.num.textContent = show(list[k].n); });
+    if (on) talk(q ? q.talk : NUMBERS_END);
     // 只畫翻開的這一頁，一秒 12 張
     clearInterval(tick); if (on && !calm && pages[i].live.length) { const t0 = performance.now(); tick = setInterval(() => pages[i].live.forEach(s => s.go((performance.now() - t0) / 1000)), 83); }
     mood(q ? q.mood : ['love', 'love']); if (!q || still) return;
@@ -73,6 +104,6 @@ const Recap = (() => {
   }
   function next() { if (!on) return; const i = at >= list.length ? 0 : at + 1; put(i, calm); if (i === list.length) Music.chime(); else Music.blip('E5', .05); }
   // 走到這一頁從頭開始，離開就停
-  function go(v) { if (v === on) return; on = v; clearInterval(tick); clearTimeout(timer); cancelAnimationFrame(raf); if (on) put(calm ? list.length : 0); }
-  return { build, go, get stay() { return calm ? 9 : (list.length * HOLD) / 1000 + 5; } };
+  function go(v) { if (v === on) return; on = v; hush(); clearInterval(tick); clearTimeout(timer); cancelAnimationFrame(raf); if (on) put(calm ? list.length : 0); }
+  return { build, go, get stay() { return calm ? 9 : (list.length * HOLD) / 1000 + 6; } };
 })();
