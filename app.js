@@ -684,7 +684,7 @@ const toss = n => {
   pile.append(im); if (pile.children.length > 46) pile.firstChild.remove();
 };
 /* 重要日子：照片放大，輪流貼在天數的上面、下面（橫的畫面貼左邊、右邊），同一邊換新的 */
-const MARKS = { 1: ['在一起的第一天', 20], 32: ['一個月', 32], 62: ['兩個月', 63], 73: ['聖誕快樂', 72], 100: ['我們的第 100 天', 27] };
+const MARKS = { 1: ['在一起的第一天', 20], 32: ['一個月', 32], 62: ['兩個月', 63], 73: ['聖誕快樂', 72], 93: ['三個月', 155], 100: ['我們的第 100 天', 156] };
 let bigs = 0;
 function pin(n, text) {
   const pile = $('#pile'), W = pile.clientWidth, H = pile.clientHeight, k = $('#counter').getBoundingClientRect(), first = bigs++ % 2 === 0, tall = k.top > 170;
@@ -735,7 +735,7 @@ async function countUp(again) {
   await Promise.race([preload, hold(6000)]); if (stop) return;
   box.classList.remove('words');
   bigs = 0;
-  const pool = INTRO_PICS.filter(n => ![20, 32, 63, 72, 27].includes(n)); let k = 0;
+  const pool = INTRO_PICS.filter(n => ![20, 32, 63, 72, 155, 156].includes(n)); let k = 0;
   for (let d = 1; d <= 100 && !stop; d++) {
     const m = MARKS[d];
     if (calm && !m) continue;

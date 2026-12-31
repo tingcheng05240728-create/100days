@@ -110,7 +110,11 @@ const CHAPTERS = [
   { type: 'letter', when: '聖誕卡片', title: '給我親愛的', sky: 'xmas', deco: 'xmas', wear: 'xmas', song: 'silent', pics: [58],
     bubble: '這張卡片，要慢慢看喔' },
 
-  { when: '2027.01.21', title: '第 100 天', fire: { kinds: ['n100', 'heart', 'tiger', 'goat'], every: 1.25, dim: 1 }, sky: 'dawn', deco: 'hundred', wear: 'hundred', pics: [22, 16, 81, 27],
+  { when: '2027.01.14', title: '三個月，每天都想妳', sky: 'sunset', deco: 'album', wear: 'winter', pics: [155], big: true,
+    text: '相簿又多了一格，\n裡面是越來越離不開彼此的我們。',
+    bubble: '三個月快樂！' },
+
+  { when: '2027.01.21', title: '第 100 天', fire: { kinds: ['n100', 'heart', 'tiger', 'goat'], every: 1.25, dim: 1 }, sky: 'dawn', deco: 'hundred', wear: 'hundred', pics: [156, 22, 16, 81],
     text: '相簿裡寫著 Coming Soon 的那一格，\n今天終於可以貼上我們了。',
     bubble: '100 天，我們走到了！' },
 
@@ -175,7 +179,7 @@ const WORDS = [
 const POKES = ['嘿嘿', '牽好，不要放開', '我愛妳', '抱一個！', '今天也喜歡妳', '北鼻～', '因為有妳', '妳是我的月亮', '唱歌給我聽', '蝴蝶飛過去了！'];
 
 /* 開場 1→100 快速閃過的照片 */
-const INTRO_PICS = [20, 40, 37, 39, 4, 33, 18, 23, 29, 35, 41, 22, 32, 16, 6, 10, 8, 9, 80, 3, 24, 63, 21, 71, 72, 64, 79, 108, 103, 81, 137, 26, 27];
+const INTRO_PICS = [20, 40, 37, 39, 4, 33, 18, 23, 29, 35, 41, 22, 32, 16, 6, 10, 8, 9, 80, 3, 24, 63, 21, 71, 72, 64, 79, 108, 103, 81, 137, 26, 27, 155, 156];
 
 /* 照片牆可以隨機貼出的照片 */
 const WALL_PICS = [
