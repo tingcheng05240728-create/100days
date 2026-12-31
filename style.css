@@ -210,8 +210,10 @@ h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 
 :is(#bubble, #homeSay, .talkbox) span::before { content: ""; position: absolute; z-index: -1; inset: 0; border: solid #0000; border-width: calc(var(--z) * 7) calc(var(--z) * 10) calc(var(--z) * 8); border-image: url(dialog/say-he.png) 7 10 8 fill; background: linear-gradient(var(--fill, #faffff) 0 0) 50% / calc(100% - var(--z) * 8) calc(100% - var(--z) * 8) no-repeat border-box; image-rendering: pixelated; }
 :is(#bubble, #homeSay, .talkbox) span::after { content: ""; position: absolute; left: calc(var(--z) * 3); right: calc(var(--z) * 3); bottom: calc(100% - var(--z)); height: calc(var(--z) * 12); background: url(dialog/tiger.png) 0 100% / auto 100% no-repeat; image-rendering: pixelated; pointer-events: none; }
 :is(#bubble, #homeSay, .talkbox)::after { content: ""; position: absolute; left: var(--tail, 50%); top: calc(100% - var(--z) * 3); width: calc(var(--z) * 9); height: calc(var(--z) * 8); margin-left: calc(var(--z) * -5.5); background: url(dialog/tail-he.png) 0 0 / 100% 100%; image-rendering: pixelated; }
-#bubble span::after { background: url(dialog/tiger.png) 0 100% / auto 100% no-repeat, url(dialog/lamb.png) 100% 100% / auto 100% no-repeat; }
-:is(#homeSay, .talkbox).she { --fill: #ffcf8e; } :is(#homeSay, .talkbox).she span::before { border-image-source: url(dialog/say-she.png); } :is(#homeSay, .talkbox).she span::after { background: url(dialog/lamb.png) 100% 100% / auto 100% no-repeat; } :is(#homeSay, .talkbox).she::after { background-image: url(dialog/tail-she.png); }
+/* 一起說的話：藍框轉成粉紅，老虎和小羊都在 */
+#bubble:not(.he, .she) span::after { background: url(dialog/tiger.png) 0 100% / auto 100% no-repeat, url(dialog/lamb.png) 100% 100% / auto 100% no-repeat; }
+#bubble:not(.he, .she) { --fill: #fffafb; } #bubble:not(.he, .she) span::before, #bubble:not(.he, .she)::after { filter: hue-rotate(145deg); }
+:is(#bubble, #homeSay, .talkbox).she { --fill: #ffcf8e; } :is(#bubble, #homeSay, .talkbox).she span::before { border-image-source: url(dialog/say-she.png); } :is(#bubble, #homeSay, .talkbox).she span::after { background: url(dialog/lamb.png) 100% 100% / auto 100% no-repeat; } :is(#bubble, #homeSay, .talkbox).she::after { background-image: url(dialog/tail-she.png); }
 @keyframes pop { from { transform: translateY(10px) scale(.7); } to { transform: none; } }
 
 /* ── 大蛋糕 ── */
