@@ -132,7 +132,8 @@ function fit(force) {
   const list = scenes.filter(s => s.querySelector('.pics'));
   list.forEach(s => s.style.removeProperty('--u'));
   const max = parseFloat(base) + 1, big = list.filter(s => s.offsetHeight > max).map(s => [s, getComputedStyle(s).getPropertyValue('--u')]);
-  for (const [s, u] of big) for (let f = .96; f > .4 && s.offsetHeight > max; f -= .04) s.style.setProperty('--u', `calc((${u}) * ${f.toFixed(2)})`);
+  const wordy = s => getComputedStyle(s).flexDirection !== 'column' && s.querySelector('.pics').offsetHeight <= (s.querySelector('.note')?.offsetHeight ?? 0);   // 並排時照片已經比紙卡矮，再縮也沒有用
+  for (const [s, u] of big) for (let f = .96; f > .4 && s.offsetHeight > max && !wordy(s); f -= .04) s.style.setProperty('--u', `calc((${u}) * ${f.toFixed(2)})`);
 }
 let tops = [], vh = innerHeight;
 const measure = () => { vh = innerHeight; tops = scenes.map(s => s.offsetTop); };
@@ -232,13 +233,13 @@ function dropCake(on) {
 }
 
 /* ───────── 音量 ───────── */
-const sound = $('#sound'), volume = $('#volume'), narrow = matchMedia('(max-width: 760px)');
+const sound = $('#sound'), volume = $('#volume'), narrow = matchMedia('(max-width: 760px)'), tiny = matchMedia('(max-width: 760px), (max-height: 520px) and (orientation: landscape)');   // tiny：音量條先收起來
 let soundT = 0;
 function showVolume() { volume.value = Math.round(Music.volume * 100); volume.style.setProperty('--v', volume.value + '%'); sound.classList.toggle('muted', Music.volume === 0); $('#mute').setAttribute('aria-pressed', Music.volume === 0); }
 function keepOpen() { clearTimeout(soundT); sound.classList.add('open'); soundT = setTimeout(() => sound.classList.remove('open'), 4000); }
 volume.addEventListener('input', () => { Music.volume = volume.value / 100; showVolume(); keepOpen(); });
 // 手機先展開音量條，再按一次才是靜音；電腦直接靜音
-$('#mute').onclick = () => { if (!narrow.matches || sound.classList.contains('open')) { Music.toggle(); showVolume(); } keepOpen(); };
+$('#mute').onclick = () => { if (!tiny.matches || sound.classList.contains('open')) { Music.toggle(); showVolume(); } keepOpen(); };
 showVolume();
 
 /* ───────── 移動與自動播放 ───────── */
