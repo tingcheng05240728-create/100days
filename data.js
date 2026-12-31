@@ -8,6 +8,7 @@
    game   ：這一頁的小遊戲（plane 開飛機 / gift 接禮物 / rain 撐傘 / shiba 摸柴犬），寫在 games.js
    song   ：配樂（birthday / jingle / silent / lullaby / sweet / love，沒寫就是 love 卡農），曲子在 music.js
    fire   ：放煙火。kinds 特別的形狀（heart 愛心 / n100 / tiger 老虎 / goat 小羊）、cols 顏色、n 幾發（沒寫就一直放）、every 平均幾秒一發、dim 天色暗多少，寫在 fireworks.js
+   lap    ：照片壓著紙卡，日期做成緞帶
    sky    ：背景天空（day / both / party / city / dusk / sakura / sunset / night / rain / dawn / xmas）
 */
 const START_DATE = [2026, 10, 14];
@@ -58,7 +59,7 @@ const CHAPTERS = [
     text: '地點：有海的地方。\n人物：妳和我。時間：見面的那一天。',
     bubble: ['she', '預約成功！不能取消喔'] },
 
-  { when: '2026.11.14', title: '交往一個月', fire: { kinds: ['heart'], cols: ['gold', 'red', 'blue', 'pink'], dim: 1 }, sky: 'party', deco: 'party', wear: 'party', pics: [32], big: true,
+  { when: '2026.11.14', title: '交往一個月', lap: true, fire: { kinds: ['heart'], cols: ['gold', 'red', 'blue', 'pink'], dim: 1 }, sky: 'party', deco: 'party', wear: 'party', pics: [32], big: true,
     text: '一個蛋糕、一根蠟燭，\n還有笑得好開心的妳。',
     bubble: '一個月快樂！' },
 
@@ -118,7 +119,7 @@ const CHAPTERS = [
     text: '相簿又多了一格，\n裡面是越來越離不開彼此的我們。',
     bubble: '三個月快樂！' },
 
-  { when: '2027.01.21', title: '第 100 天', fire: { kinds: ['n100', 'heart', 'tiger', 'goat'], every: 1.25, dim: 1 }, sky: 'dawn', deco: 'hundred', wear: 'hundred', pics: [156, 22, 16, 81],
+  { when: '2027.01.21', title: '第 100 天', lap: true, fire: { kinds: ['n100', 'heart', 'tiger', 'goat'], every: 1.25, dim: 1 }, sky: 'dawn', deco: 'hundred', wear: 'hundred', pics: [156, 22, 16, 81],
     text: '相簿裡寫著 Coming Soon 的那一格，\n今天終於可以貼上我們了。',
     bubble: '100 天，我們走到了！' },
 
