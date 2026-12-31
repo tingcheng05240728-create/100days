@@ -57,6 +57,7 @@ a.px { text-decoration: none; display: inline-flex; align-items: center; }
   box-shadow: 0 -4px 0 var(--paper-2), 0 4px 0 var(--paper-2), -4px 0 0 var(--paper-2), 4px 0 0 var(--paper-2), 0 18px 34px -10px rgba(40, 20, 40, .35); }
 .when { font-family: var(--pixel); font-size: 16px; color: #a8453a; line-height: 1.4; }
 h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 34px); line-height: 1.35; margin: 4px 0 12px; text-wrap: balance; }
+.scene > .note h2 { word-break: keep-all; overflow-wrap: anywhere; }
 .note p:not(.when) { white-space: pre-line; text-wrap: pretty; }
 
 .pics { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; width: calc(var(--u) * 1.16); flex: none; }
@@ -81,11 +82,12 @@ h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 
 .scene > .note { background: none; box-shadow: none; isolation: isolate; }
 .scene > .note::before { content: ""; position: absolute; z-index: -1; inset: 0; border: solid #0000; border-width: 28px 26px 20px 28px; border-image: url(notebook/card-plain.png) 14 13 10 14 fill / 28px 26px 20px 28px round; image-rendering: pixelated; filter: drop-shadow(0 12px 12px rgba(40, 20, 40, .3)); }
 .scene:not(.map, .wall, .film, .words) > .note { padding: 30px 34px 32px; } .scene:not(.map, .wall, .film, .words) > .note::before { border-image-source: url(notebook/card.png); }
-/* 照片壓著紙卡，日期做成緞帶 */
+/* 有照片的回憶頁：照片壓著紙卡，日期做成緞帶。電腦一頁在左、一頁在右 */
 .lap > .pics { z-index: 1; isolation: isolate; }
 .lap .when { width: max-content; margin: -52px 0 8px -12px; padding: 0 12px; border: solid #0000; border-width: 15px 9px; border-image: url(notebook/ribbon.png) 15 fill; line-height: 18px; color: #fffaf0; image-rendering: pixelated; }
 @media (min-width: 761px) {
-  .lap > .note { width: min(430px, 100%); margin-left: calc(-60px - clamp(28px, 5vw, 80px)); padding-left: 84px !important; }
+  .lap > .pics.n1 { width: auto; }   /* 一張照片：框跟照片一樣寬，才剛好壓到紙卡 */
+  .lap > .note { width: min(460px, 100%); margin-left: calc(-60px - clamp(28px, 5vw, 80px)); padding-left: 84px !important; }
   .lap:nth-child(even) > .note { margin-left: 0; margin-right: calc(-60px - clamp(28px, 5vw, 80px)); padding-left: 34px !important; padding-right: 84px !important; }
 }
 
