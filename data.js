@@ -79,9 +79,9 @@ const CHAPTERS = [
     text: '妳抱著小老虎，我抱著小羊。\n還好我們沒有時差，妳說早安的時候，我這裡也是早上。',
     bubble: '距離很遠，心很近' },
 
-  { type: 'map', when: '遠距離', title: '台中到古晉', sky: 'day', deco: 'strait', wear: 'apart', stay: 9,
+  { type: 'map', when: '遠距離', title: '台灣到馬來西亞', sky: 'day', deco: 'strait', wear: 'apart', stay: 9,
     text: '中間隔著一片南海。\n是有點遠，不過總有一天會飛過去。',
-    bubble: '點台中或古晉看看' },
+    bubble: '點台灣或馬來西亞看看' },
 
   { when: '遠距離', title: '每一次想妳', sky: 'rain', deco: 'home', wear: 'home', pics: [129, 128], plane: true,
     text: '妳那邊下雨了嗎？吃飯了沒？\n問的都是小事，其實每一句都是我想妳。',
@@ -122,6 +122,9 @@ const CHAPTERS = [
     text: '相簿裡寫著 Coming Soon 的那一格，\n今天終於可以貼上我們了。',
     bubble: '100 天，我們走到了！' },
 
+  { type: 'recap', when: '算一算', title: '100 天數字回顧', sky: 'city', deco: 'tally', wear: 'hundred',
+    bubble: '原來有這麼多' },
+
   { type: 'words', when: '一直收著的兩封信', title: '我們交給彼此的話', sky: 'dusk', deco: 'miss', wear: 'dusk', stay: 9,
     bubble: '點一下信封，慢慢看' },
 
@@ -151,10 +154,20 @@ const LETTER = [
   '聖誕快樂 北鼻 我的女孩 我愛妳\n相信能一直走下去 過無數個有我們的回憶的節日🥰',
 ];
 
-/* 地圖上的兩個地方，點頭像會跳出來。畫在 map.js */
+/* 地圖上的兩個地方，點頭像會跳出來。畫在 map.js；距離是台中到古晉的直線距離 */
 const PLACES = [
-  { id: 'he', name: '台中', title: '台中，我在這裡', text: '等妳來，先帶妳去逛夜市，\n再去高美濕地看夕陽。' },
-  { id: 'she', name: '古晉', title: '古晉，妳在這裡', text: '聽說這裡叫貓城。\n等我過去，換妳帶我到處走走。' },
+  { id: 'he', name: '台灣', title: '台灣，我在這裡', text: '等妳來，先帶妳去逛夜市，\n再去高美濕地看夕陽。' },
+  { id: 'she', name: '馬來西亞', title: '馬來西亞，妳在這裡', text: '聽說妳住的古晉叫貓城。\n等我過去，換妳帶我到處走走。' },
+];
+
+/* 100 天數字回顧：text 是跳出來時的說明，short 是最後總表的短說明，mood 是他和她的表情，pic 是手帳上的小照片（畫在 recap.js）。
+   n 寫 'photos' 會自動算相簿有幾張 */
+const NUMBERS = [
+  { n: 100, pic: 'day', unit: '天', text: '從 2026.10.14 到 2027.01.21', short: '在一起', mood: ['smile', 'smile'] },
+  { n: 2400, pic: 'clock', unit: '小時', text: '100 天換算成小時', short: '換算成小時', mood: ['wow', 'wow'] },
+  { n: 242, pic: 'cake', unit: '天', text: '從唱生日歌給妳聽，到今天', short: '從妳生日那天', mood: ['shy', 'love'] },
+  { n: 2750, pic: 'plane', unit: '公里', text: '台灣到馬來西亞的距離', short: '台灣到馬來西亞', mood: ['think', 'think'] },
+  { n: 'photos', pic: 'photo', unit: '張', text: '收在相簿裡的照片', short: '相簿裡的照片', mood: ['love', 'shy'] },
 ];
 
 /* 我們交給彼此的話：故事頁和家裡的信箱都看得到，一段一個字串 */

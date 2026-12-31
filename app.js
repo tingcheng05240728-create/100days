@@ -77,6 +77,8 @@ const scenes = CHAPTERS.map((c, k) => {
   } else if (c.type === 'words') {
     const note = el('div', 'note'); note.append(el('p', 'when', c.when), el('h2', '', c.title));
     s.append(note, Words.pair(id => Words.open(id)), el('p', 'hint', '點一下信封，打開來看'));
+  } else if (c.type === 'recap') {
+    s.append(Recap.build(c));
   } else if (c.type === 'film') {
     const head = el('div', 'note'); head.append(el('p', 'when', c.when), el('h2', '', c.title));
     const reel = el('div', 'reel'), pool = [...new Set([...WALL_PICS.filter(n => n < 43 || n > 57), ...INTRO_PICS])].sort(() => Math.random() - .5);
@@ -172,6 +174,7 @@ function enter(i) {
   if (!quiet) scenes[i].classList.add('on');
   if (i === LAST && started && !quiet) unlockHome(true);
   if (started) { Music.play(c.song || 'love'); dropCake(!!c.cake); }
+  Recap.go(started && c.type === 'recap');
   Closet.collect(c.wear); firePlan = started && !calm && c.fire ? Fireworks.plan(c.fire) : null; fronts = 0;
   const game = $('#play'); game.hidden = !c.game || !started; if (c.game) game.lastElementChild.textContent = GAMES[c.game][0];
   $('#where').textContent = c.title;
@@ -250,7 +253,7 @@ function setAuto(on) {
   $('#auto').setAttribute('aria-pressed', on);
   $('#auto span').textContent = on ? '暫停' : '自動播放';
 }
-const dwell = c => c.stay || (c.type === 'letter' ? 83 : c.type === 'wall' ? 12 : c.type === 'film' ? 14 : 3.2 + (c.text || '').length / 12 + (c.pics?.length || 0) * .35);
+const dwell = c => c.stay || (c.type === 'recap' ? Recap.stay : c.type === 'letter' ? 83 : c.type === 'wall' ? 12 : c.type === 'film' ? 14 : 3.2 + (c.text || '').length / 12 + (c.pics?.length || 0) * .35);
 
 let sticky = 0;
 function autoStep(dt) {

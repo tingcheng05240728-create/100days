@@ -39,11 +39,12 @@ const TripMap = (() => {
   }
 
   const PLANE = ['....WW.......', 'II...WW......', 'IWI..IWW.....', 'IWWIIIWWWIII.', 'IRRRRRRRRRBBI', '.IWWWWWWWWWWI', '..IIIWWWIIII.', '....WWW......', '...WW........'], CLR = { W: '#fffaf0', I: '#3b2838', R: '#d95f50', B: '#8fcfe6' };
+  const plane = (c, x, y, back) => PLANE.forEach((r, j) => [...r].forEach((k, i) => { if (CLR[k]) { c.fillStyle = CLR[k]; c.fillRect(x + (back ? 12 - i : i), y + j, 1, 1); } }));   // back：機頭朝左
   function build() {
     const box = document.createElement('div'); box.className = 'trip';
-    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', '台灣台中到馬來西亞古晉的地圖'); draw(cv);
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', '台灣到馬來西亞的地圖'); draw(cv);
     if (!Props.ready) Props.sheet.addEventListener('load', () => draw(cv));
-    const jet = document.createElement('canvas'), j = jet.getContext('2d'); jet.className = 'jet'; jet.width = 13; jet.height = 9; PLANE.forEach((r, y) => [...r].forEach((k, x) => { if (CLR[k]) { j.fillStyle = CLR[k]; j.fillRect(x, y, 1, 1); } }));
+    const jet = document.createElement('canvas'); jet.className = 'jet'; jet.width = 13; jet.height = 9; plane(jet.getContext('2d'), 0, 0);
     const far = document.createElement('span'); far.className = 'far'; far.textContent = '2,750 公里';
     const card = document.createElement('button'); card.type = 'button'; card.className = 'mapcard'; card.hidden = true; let now = null;
     const pins = PLACES.map(p => {
@@ -59,5 +60,5 @@ const TripMap = (() => {
     card.onclick = () => show(null);
     box.append(cv, far, jet, ...pins, card); return box;
   }
-  return { build, way, W, H };
+  return { build, way, W, H, jet: plane };
 })();

@@ -28,6 +28,7 @@ const DECO = {
   xmas:    { sky: ['bulbs', 'sleigh', 'forest'], ground: 'xtree@.04 gift@.09 snowman@.2 lamp@.31 xtree@.42 gift2@.47 gift@.6 snowman@.68 xtree@.95 gift2@.91' },
   hundred: { sky: ['bunting', 'balloons', 'confetti'], ground: 'gift@.04 sakura@.16 cake@.34 gift2@.5 sakura@.66 gift@.78 cake@.97' },
   film:    { sky: ['spots', 'shoot'], ground: 'lamp@.04 flower@.2 lamp@.36 flower@.52 lamp@.7' },
+  tally:   { sky: ['spots', 'shoot'], ground: 'lamp@.03 flower@.16 flower@.3 flower@.52 flower@.9 lamp@.98' },   // 數字回顧：中間放矮的，才不會擋到卡片
   last:    { sky: ['shoot', 'hearts'], ground: 'house@.05 pine@.15 lamp@.28 flower@.4 lamp@.52 flower@.64 pine@.78' },
 };
 

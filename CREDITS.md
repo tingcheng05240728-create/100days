@@ -8,6 +8,7 @@
 | `props.png` 的正面柴犬、望遠鏡、鞦韆架、野餐墊、花拱門、「100」、粽子、兔子燈、砂拉越州議會大廈、湖心亭、柳樹荷花 | 家裡和回憶頁 | 用 [PixelLab](https://www.pixellab.ai/) 依文字描述生成 | 鞦韆架、野餐墊、花拱門接長；柳樹修邊、加湖水 |
 | `home.png` 的家具、地板、壁紙 | 家裡的室內 | [Cosy Cabin Tileset](https://marie-pepo.itch.io/cosy-cabin)，Marie Pepo（可免費使用和修改，需標示作者，不可轉賣） | 改色、裁切、重新組合 |
 | `home.png` 的房子 | 房子外觀 | [Pixel art house](https://ipixl.itch.io/pixel-art-house)，iPixl，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | 改色 |
+| `notebook/` 的線圈、緞帶、郵票，和手帳的配色 | 100 天數字回顧 | [UI assets pack 2](https://dogobongocat.itch.io/ui-assets-pack-2)，Dogobongocat，CC0 | 裁切、放大；小照片由 `recap.js` 畫 |
 | `props.png` 的草地、步道、池塘、柵欄、信箱、花、灌木、石頭、營火、綠樹、楓樹、房子 | 院子和回憶頁 | [Serene Village – revamped](https://limezu.itch.io/serenevillagerevamped)，LimeZu，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | 改色、裁切、放大、重新組合 |
 | `props.png` 的櫻花樹、長椅、路牌 | 院子和回憶頁 | [Autumn Forest Tileset](https://marie-pepo.itch.io/autumn-forest)，Marie Pepo（可免費使用和修改，需標示作者，不可轉賣） | 改色、裁切 |
 | `props.png` 的椰子樹 | 回憶頁 | [Pixel Tree Pack](https://devkidd.itch.io/pixel-tree-asset-pack)，Devkidd（可免費使用，不可整包轉放） | 縮小、改色、重描外框 |
