@@ -8,7 +8,11 @@
 | `props.png` 的正面柴犬、望遠鏡、鞦韆架、野餐墊、花拱門、「100」、粽子、兔子燈、砂拉越州議會大廈、湖心亭、柳樹荷花 | 家裡和回憶頁 | 用 [PixelLab](https://www.pixellab.ai/) 依文字描述生成 | 鞦韆架、野餐墊、花拱門接長；柳樹修邊、加湖水 |
 | `home.png` 的家具、地板、壁紙 | 家裡的室內 | [Cosy Cabin Tileset](https://marie-pepo.itch.io/cosy-cabin)，Marie Pepo（可免費使用和修改，需標示作者，不可轉賣） | 改色、裁切、重新組合 |
 | `home.png` 的房子 | 房子外觀 | [Pixel art house](https://ipixl.itch.io/pixel-art-house)，iPixl，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | 改色 |
-| `notebook/` 的線圈、緞帶、郵票、紙卡、時間和天氣圖框，和手帳的配色 | 100 天數字回顧、回憶頁的紙卡、家裡的時鐘 | [UI assets pack 2](https://dogobongocat.itch.io/ui-assets-pack-2)，Dogobongocat，CC0 | 裁切、放大，紙卡調亮；小照片由 `recap.js` 畫，圖框裡的雪、風、彩虹、會動的雨和星星由 `sky-box.js` 畫 |
+| `notebook/` 的線圈、緞帶、郵票、紙卡，和手帳的配色 | 100 天數字回顧、回憶頁的紙卡 | [UI assets pack 2](https://dogobongocat.itch.io/ui-assets-pack-2)，Dogobongocat，CC0 | 裁切、放大，紙卡調亮；小照片由 `recap.js` 畫 |
+| `home-wall.png` 的天空、拱窗天空鐘 | 家裡上面的時鐘和窗外的風景 | [Free Day & Night Clock HUD](https://antahonist.itch.io/free-day-night-clock-hud-pixel-art)，Antahonist（可免費使用和修改，不用標示作者，不可單獨轉放素材；作者註明有 AI 輔助） | 重新拼圖；雲、雨、雪、風、彩虹由 `sky-box.js` 畫 |
+| `home-wall.png` 的落地鐘 | 家裡的客廳 | [[LPC] Clock Animation](https://opengameart.org/content/lpc-clock-animation)，William.Thompsonj，原圖作者 Lanea Zimmerman（Sharm），[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | 縮短鐘身；指針和鐘擺由 `home.js` 重畫 |
+| `home-wall.png` 的掛畫 | 家裡 | [Pixel Paintings Pack](https://biruk-okami.itch.io/pixel-paintings-pack-framed-art-for-cozy-interiors)，Biruk Okami（可免費使用） | 雪山裁成橫的 |
+| `home-wall.png` 的紅色窗簾 | 家裡 | [Pixel Lands – Interiors](https://trislin.itch.io/pixel-lands-interiors) 免費試用版，Trislin（可免費使用，不用標示作者，不可轉放或轉賣素材） | 加長、加寬 |
 | `props.png` 的草地、步道、池塘、柵欄、信箱、花、灌木、石頭、營火、綠樹、楓樹、房子 | 院子和回憶頁 | [Serene Village – revamped](https://limezu.itch.io/serenevillagerevamped)，LimeZu，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | 改色、裁切、放大、重新組合 |
 | `dialog/` 的紙框、名牌、下一句箭頭 | 家裡的大對話框 | [Pixel Dialogue Kit](https://sparrowbit.itch.io/pixel-dialogue-kit) 免費試用版，Sparrowbit（可免費使用和修改，不用標示作者，不可單獨轉放素材；作者註明有 AI 輔助） | 改色 |
 | `dialog/` 的小對話框（`say-`、`tail-`） | 路上、手帳和家裡的小對話 | [Chat Balloons/Bubbles](https://megacrash.itch.io/chat-bubbles)，MegaCrash，CC0 | 裁切成可以伸縮的框，尖角分開；框上的老虎和小羊來自 `pets.png` |
@@ -19,7 +23,7 @@
 | `props.png` 的蛋糕 | 生日頁的大蛋糕、路邊的小蛋糕 | [9+1 Pixel Cake Variants](https://pentixel.itch.io/cake-assets)，Pentixel（作者在留言區回覆可以隨意使用；頁面註明有 AI 輔助） | 五層蛋糕改成巧克力色、縮小，燭火由 `deco.js` 畫 |
 | `props.png` 的音響 | 回憶頁 | [Hifi System](https://opengameart.org/node/171902)，knekko，CC0 | 縮小、改色、加燈 |
 | `props.png` 的招財貓 | 回憶頁 | [Pixel Statue Pack](https://biruk-okami.itch.io/pixel-statue-pack-tiny-sculptures-for-cozy-2d-games)，Biruk Okami（可免費使用，不用標示作者） | 改成白貓、加項圈和金幣、做揮手 |
-| `props.png` 的時鐘、窗戶、風景畫 | 家裡 | [Pixel Interior – Living Room & Kitchen](https://bitglow.itch.io/pixelinterior-livingroomkitchen)，Bitglow（可免費使用和修改，不可轉賣或單獨轉放素材） | 改色、裁切；時鐘指針和窗外天氣由 `home.js` 畫 |
+| `props.png` 的窗框 | 家裡 | [Pixel Interior – Living Room & Kitchen](https://bitglow.itch.io/pixelinterior-livingroomkitchen)，Bitglow（可免費使用和修改，不可轉賣或單獨轉放素材） | 改色、裁切 |
 | `props.png` 的浴缸 | 家裡 | [Pixel Interior – Bathroom](https://bitglow.itch.io/pixelinterior-bathroom)，Bitglow（同上） | 改色、裁切；泡泡和小鴨由 `home.js` 畫 |
 | `props.png` 的向日葵 | 回憶頁 | [Farming Crops 16x16](https://opengameart.org/node/87885)，josehzz，CC0 | 照原圖重畫成小朵、改色 |
 | `props.png` 的咖啡廳、咖啡桌 | 回憶頁 | 用上面 Serene Village 的房子和 Cosy Cabin 的餐桌改的 | 屋頂改棕色，加遮雨棚、招牌和杯子 |
