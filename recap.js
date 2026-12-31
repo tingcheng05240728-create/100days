@@ -50,7 +50,7 @@ const Recap = (() => {
   }
 
   function build(c) {
-    const box = el('div', 'tally'), strong = el('strong', '', c.title); duo = el('div', 'busts'); chat = el('div', 'talkbox'); chat.setAttribute('aria-hidden', 'true'); book = el('button', 'note'); book.type = 'button';
+    const box = el('div', 'tally'), strong = el('strong', '', c.title); duo = el('div', 'busts'); chat = el('div', 'talkbox'); chat.append(el('span')); chat.setAttribute('aria-hidden', 'true'); book = el('button', 'note'); book.type = 'button';
     // 兩個人的表情跟著數字換；先疊好每一種，換的時候才不會閃
     faces = [['he', 0], ['she', 1]].map(([who, k]) => { const s = el('span', who), m = {}; for (const f of new Set([...list.map(q => q.mood[k]), 'love'])) { const i = el('img'); i.src = `photos/we/hundred/${who}-${f}.webp`; i.alt = ''; i.draggable = false; s.append(i); m[f] = i; } duo.append(s); return m; });
     pages = [...list, null].map((q, i) => {
@@ -86,7 +86,7 @@ const Recap = (() => {
   /* ── 對話：一頁兩句，一人一句 ── */
   function talk(lines) {
     clearTimeout(talkT); chat.className = 'talkbox';
-    const line = k => { const [who, text] = lines[k]; chat.textContent = text; chat.className = 'talkbox'; void chat.offsetWidth; chat.className = `talkbox ${who} show`; [...duo.children].forEach(s => s.classList.toggle('talk', s.classList.contains(who))); talkT = setTimeout(() => k + 1 < lines.length ? line(k + 1) : hush(), 2100); };
+    const line = k => { const [who, text] = lines[k]; chat.firstChild.textContent = text; chat.className = 'talkbox'; void chat.offsetWidth; chat.className = `talkbox ${who} show`; [...duo.children].forEach(s => s.classList.toggle('talk', s.classList.contains(who))); talkT = setTimeout(() => k + 1 < lines.length ? line(k + 1) : hush(), 2100); };
     talkT = setTimeout(line, 350, 0);
   }
   function hush() { clearTimeout(talkT); chat.classList.remove('show'); [...duo.children].forEach(s => s.classList.remove('talk')); }

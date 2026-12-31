@@ -10,6 +10,8 @@
 | `home.png` 的房子 | 房子外觀 | [Pixel art house](https://ipixl.itch.io/pixel-art-house)，iPixl，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | 改色 |
 | `notebook/` 的線圈、緞帶、郵票，和手帳的配色 | 100 天數字回顧 | [UI assets pack 2](https://dogobongocat.itch.io/ui-assets-pack-2)，Dogobongocat，CC0 | 裁切、放大；小照片由 `recap.js` 畫 |
 | `props.png` 的草地、步道、池塘、柵欄、信箱、花、灌木、石頭、營火、綠樹、楓樹、房子 | 院子和回憶頁 | [Serene Village – revamped](https://limezu.itch.io/serenevillagerevamped)，LimeZu，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | 改色、裁切、放大、重新組合 |
+| `dialog/` 的紙框、名牌、下一句箭頭 | 家裡的大對話框 | [Pixel Dialogue Kit](https://sparrowbit.itch.io/pixel-dialogue-kit) 免費試用版，Sparrowbit（可免費使用和修改，不用標示作者，不可單獨轉放素材；作者註明有 AI 輔助） | 改色 |
+| `dialog/` 的小對話框（`say-`、`tail-`） | 路上、手帳和家裡的小對話 | [Chat Balloons/Bubbles](https://megacrash.itch.io/chat-bubbles)，MegaCrash，CC0 | 裁切成可以伸縮的框，尖角分開；框上的老虎和小羊來自 `pets.png` |
 | `props.png` 的櫻花樹、長椅、路牌 | 院子和回憶頁 | [Autumn Forest Tileset](https://marie-pepo.itch.io/autumn-forest)，Marie Pepo（可免費使用和修改，需標示作者，不可轉賣） | 改色、裁切 |
 | `props.png` 的椰子樹 | 回憶頁 | [Pixel Tree Pack](https://devkidd.itch.io/pixel-tree-asset-pack)，Devkidd（可免費使用，不可整包轉放） | 縮小、改色、重描外框 |
 | `props.png` 的聖誕樹、雪人、路燈、禮物 | 家裡和回憶頁 | [Christmas Village Asset Pack](https://murphysdad.itch.io/christmas-village-asset-pack)，MurphysDad，CC0 | 改色、放大、加燈 |

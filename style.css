@@ -201,9 +201,17 @@ h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 
 #bubble.show:not(.wait) { opacity: 1; visibility: visible; }
 #bubble { margin-bottom: 11px; } #bubble.hat { margin-bottom: 32px; } #bubble.over { margin-bottom: 72px; } #bubble.santa { margin-bottom: 44px; }
 @media (min-width: 761px) and (min-height: 621px) { #bubble { margin-bottom: 22px; } #bubble.hat { margin-bottom: 46px; } #bubble.over { margin-bottom: 94px; } #bubble.santa { margin-bottom: 70px; } }
-#bubble span { display: block; font-family: var(--pixel); font-size: 19px; line-height: 1.4; background: #fff; padding: 9px 15px; white-space: nowrap; box-shadow: 0 -3px 0 var(--ink), 0 3px 0 var(--ink), -3px 0 0 var(--ink), 3px 0 0 var(--ink); }
+#bubble span { font-size: 19px; white-space: nowrap; }
 #bubble.show:not(.wait) span { animation: pop .35s steps(4) both; }
-#bubble::after { content: ""; position: absolute; left: var(--tail, 50%); top: 100%; width: 9px; height: 9px; margin-left: -5px; background: #fff; box-shadow: -3px 0 0 var(--ink), 3px 0 0 var(--ink), 0 3px 0 var(--ink); }
+/* 小對話框（路上、手帳、家裡共用）：果凍框切成九塊跟著文字伸縮，尖角另外貼，框上趴著小老虎或小羊。--z 是一格幾 px */
+:is(#bubble, #homeSay, .talkbox) { --z: 2px; }
+@media (min-width: 761px) and (min-height: 621px) { :is(#bubble, #homeSay, .talkbox) { --z: 3px; } }
+:is(#bubble, #homeSay, .talkbox) span { display: block; position: relative; isolation: isolate; font-family: var(--pixel); line-height: 1.4; color: var(--ink); padding: calc(var(--z) * 2.5) calc(var(--z) * 8) calc(var(--z) * 4); }
+:is(#bubble, #homeSay, .talkbox) span::before { content: ""; position: absolute; z-index: -1; inset: 0; border: solid #0000; border-width: calc(var(--z) * 7) calc(var(--z) * 10) calc(var(--z) * 8); border-image: url(dialog/say-he.png) 7 10 8 fill; background: linear-gradient(var(--fill, #faffff) 0 0) 50% / calc(100% - var(--z) * 8) calc(100% - var(--z) * 8) no-repeat border-box; image-rendering: pixelated; }
+:is(#bubble, #homeSay, .talkbox) span::after { content: ""; position: absolute; left: calc(var(--z) * 3); right: calc(var(--z) * 3); bottom: calc(100% - var(--z)); height: calc(var(--z) * 12); background: url(dialog/tiger.png) 0 100% / auto 100% no-repeat; image-rendering: pixelated; pointer-events: none; }
+:is(#bubble, #homeSay, .talkbox)::after { content: ""; position: absolute; left: var(--tail, 50%); top: calc(100% - var(--z) * 3); width: calc(var(--z) * 9); height: calc(var(--z) * 8); margin-left: calc(var(--z) * -5.5); background: url(dialog/tail-he.png) 0 0 / 100% 100%; image-rendering: pixelated; }
+#bubble span::after { background: url(dialog/tiger.png) 0 100% / auto 100% no-repeat, url(dialog/lamb.png) 100% 100% / auto 100% no-repeat; }
+:is(#homeSay, .talkbox).she { --fill: #ffcf8e; } :is(#homeSay, .talkbox).she span::before { border-image-source: url(dialog/say-she.png); } :is(#homeSay, .talkbox).she span::after { background: url(dialog/lamb.png) 100% 100% / auto 100% no-repeat; } :is(#homeSay, .talkbox).she::after { background-image: url(dialog/tail-she.png); }
 @keyframes pop { from { transform: translateY(10px) scale(.7); } to { transform: none; } }
 
 /* ── 大蛋糕 ── */
@@ -277,15 +285,18 @@ h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 
 #homeHand[aria-pressed="true"] { background: #ffb9ad; }
 #homeHint { position: absolute; left: 0; right: 0; bottom: calc(84px + env(safe-area-inset-bottom)); text-align: center; font-family: var(--pixel); font-size: 19px; line-height: 1.5; color: #fff6e2; text-shadow: 0 2px 0 #33232f, 0 -2px 0 #33232f, 2px 0 0 #33232f, -2px 0 0 #33232f; padding: 0 20px; pointer-events: none; opacity: 0; } #homeHint.in { animation: tell 6s both; }
 #homeSay { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; }
-#homeSay span { display: block; width: max-content; max-width: min(270px, 100vw - 40px); font-family: var(--pixel); font-size: 18px; line-height: 1.4; padding: 7px 13px; background: #e4ecff; box-shadow: 0 -3px 0 var(--ink), 0 3px 0 var(--ink), -3px 0 0 var(--ink), 3px 0 0 var(--ink); animation: fade .18s both; } #homeSay.she span { background: #ffe1e8; }
+#homeSay span { width: max-content; max-width: min(290px, 100vw - 40px); font-size: 18px; animation: pop .3s steps(4) both; }
 @keyframes fade { from { opacity: 0; } }
-#homeSay::after { content: ""; position: absolute; left: var(--tail, 50%); top: 100%; width: 9px; height: 9px; margin-left: -5px; background: #e4ecff; box-shadow: -3px 0 0 var(--ink), 3px 0 0 var(--ink), 0 3px 0 var(--ink); } #homeSay.she::after { background: #ffe1e8; }
 /* 大對話框和半身照 */
 #homeScene { position: absolute; inset: 0; z-index: 2; cursor: pointer; --h: min(300px, 46svh); --pad: 26px; } #homeScene[hidden] { display: none; } #home.scene :is(#homeBar, #homeHint, #homeN, #homeTag) { visibility: hidden; } #homeTop { z-index: 3; }
-#homeTalk { position: absolute; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); width: min(860px, 100% - 2 * var(--pad)); min-height: 122px; transform: translateX(-50%); padding: 26px 26px 22px; font-family: var(--pixel); font-size: 23px; line-height: 1.5; background: var(--paper); box-shadow: 0 -4px 0 var(--ink), 0 4px 0 var(--ink), -4px 0 0 var(--ink), 4px 0 0 var(--ink), inset 0 0 0 4px #ead6b8; animation: fade .18s both; }
-#homeTalk strong { position: absolute; top: -20px; left: 22px; padding: 3px 16px 4px; font-weight: 400; font-size: 20px; line-height: 1.4; background: #cddcff; box-shadow: 0 -3px 0 var(--ink), 0 3px 0 var(--ink), -3px 0 0 var(--ink), 3px 0 0 var(--ink); } #homeTalk.she strong { left: auto; right: 22px; background: #ffd3dc; }
+#homeTalk { position: absolute; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); width: min(860px, 100% - 2 * var(--pad)); min-height: 122px; transform: translateX(-50%); padding: 26px 26px 22px; font-family: var(--pixel); font-size: 23px; line-height: 1.5; animation: fade .18s both; }
+/* 紙框和名牌：誠深藍、婷橘紅，一格 3px */
+#homeTalk::before, #homeTalk strong::before { content: ""; position: absolute; z-index: -1; inset: -4px; border: 24px solid #0000; border-image: url(dialog/box-he.png) 8 fill; background: linear-gradient(var(--paper) 0 0) 50% / calc(100% - 20px) calc(100% - 20px) no-repeat border-box; image-rendering: pixelated; } #homeTalk.she::before { border-image-source: url(dialog/box-she.png); }
+#homeTalk strong { position: absolute; isolation: isolate; top: -26px; left: 22px; padding: 5px 20px 6px; font-weight: 400; font-size: 20px; line-height: 1.4; color: var(--paper); } #homeTalk strong::before { inset: 0; border-width: 15px; border-image: url(dialog/name-he.png) 5 fill; }
+#homeTalk strong::after { content: ""; position: absolute; left: calc(100% + 6px); bottom: 11px; width: 44px; height: 30px; background: url(dialog/tiger.png) 0 0 / 100% 100%; image-rendering: pixelated; } #homeTalk.she strong::after { left: auto; right: calc(100% + 6px); background-image: url(dialog/lamb.png); }
+#homeTalk.she strong { left: auto; right: 22px; } #homeTalk.she strong::before { border-image-source: url(dialog/name-she.png); }
 #homeTalk i { visibility: hidden; font-style: normal; } #homeTalk .full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-#homeTalk em { position: absolute; right: 20px; bottom: 16px; width: 14px; height: 4px; background: var(--coral); visibility: hidden; } #homeTalk em::before, #homeTalk em::after { content: ""; position: absolute; background: inherit; height: 4px; } #homeTalk em::before { left: 2px; width: 10px; top: 4px; } #homeTalk em::after { left: 5px; width: 4px; top: 8px; } #homeTalk.done em { visibility: visible; animation: weHop .5s infinite alternate steps(2); }
+#homeTalk em { position: absolute; right: 18px; bottom: 12px; width: 24px; height: 24px; background: url(dialog/next.png) 0 0 / 48px 24px; image-rendering: pixelated; visibility: hidden; } #homeTalk.done em { visibility: visible; animation: talkNext .8s infinite steps(2); } @keyframes talkNext { to { background-position-x: -48px; } }
 #homeWe { position: absolute; left: 50%; bottom: calc(142px + env(safe-area-inset-bottom)); width: min(860px, 100% - 12px); height: var(--h); transform: translateX(-50%); }
 #homeWe span { position: absolute; bottom: 0; height: var(--h); transition: filter .25s; filter: brightness(.82) saturate(.9); } #homeWe .he { left: 0; width: calc(var(--h) * 1.075); } #homeWe .she { right: 0; width: calc(var(--h) * 1.003); } #homeWe .on { filter: none; z-index: 1; }
 :is(#albumWho, #homeWe) img.dress { position: absolute; left: -15%; bottom: 0; width: 130%; height: 130%; max-width: none; }   /* 換裝的圖四周多留了 15% 給帽子 */
@@ -415,12 +426,10 @@ h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 
   background: repeating-linear-gradient(transparent 0 21px, #f9e6c8 21px 24px) 0 14px / 100% 100% no-repeat, #fff3dc; box-shadow: inset 0 0 0 3px #303843, 3px 3px #f0d3a6, 3px 6px #303843; }
 .tally .page + .page { position: absolute; left: 12px; right: 9px; top: 6px; bottom: 12px; }
 .tally .page.now { visibility: visible; transition: transform .38s cubic-bezier(.2, .6, .4, 1); } .tally .page.gone { transform: rotateY(-96deg); transition: transform .5s cubic-bezier(.5, 0, .8, .6), visibility 0s .5s; }
-.tally .talkbox { position: absolute; z-index: 4; bottom: calc(100% - 8px); padding: 5px 12px; font-family: var(--pixel); font-size: 18px; line-height: 1.4; color: var(--ink); background: #fff; white-space: nowrap; box-shadow: 0 -3px var(--ink), 0 3px var(--ink), -3px 0 var(--ink), 3px 0 var(--ink); visibility: hidden; pointer-events: none; }
-.tally .talkbox::after { content: ''; position: absolute; top: 100%; left: 50%; width: 9px; height: 9px; margin-left: -5px; background: #fff; box-shadow: -3px 0 var(--ink), 3px 0 var(--ink), 0 3px var(--ink); }
+.tally .talkbox { position: absolute; z-index: 4; bottom: calc(100% - 8px); font-size: 18px; white-space: nowrap; visibility: hidden; pointer-events: none; }
 .tally .talkbox.show { visibility: visible; animation: pop .3s steps(4) both; } .tally .talkbox { translate: -50% 0; } .tally .talkbox.he { left: calc(50% - var(--b) * .5); } .tally .talkbox.she { left: calc(50% + var(--b) * .5); }
 .busts span.talk { animation: nod .4s steps(4) 2; } @keyframes nod { 50% { transform: translateY(-5px); } }
-@media (min-width: 761px) and (min-height: 521px) { .tally .talkbox { bottom: auto; top: calc(var(--b) * .28); translate: none; } .tally .talkbox.he { left: auto; right: calc(50% + var(--b) * 1.08); } .tally .talkbox.she { right: auto; left: calc(50% + var(--b) * 1.08); }
-  .tally .talkbox::after { top: 50%; margin: -5px 0 0; box-shadow: 0 -3px var(--ink), 0 3px var(--ink), 3px 0 var(--ink); } .tally .talkbox.he::after { left: 100%; } .tally .talkbox.she::after { left: -9px; box-shadow: 0 -3px var(--ink), 0 3px var(--ink), -3px 0 var(--ink); } }
+@media (min-width: 761px) and (min-height: 521px) { .tally .talkbox { bottom: auto; top: calc(var(--b) * .28); translate: none; } .tally .talkbox.he { left: auto; right: calc(50% + var(--b) * 1.08); } .tally .talkbox.she { right: auto; left: calc(50% + var(--b) * 1.08); } .tally .talkbox.he { --tail: calc(100% - 36px); } .tally .talkbox.she { --tail: 36px; } .tally .talkbox.she::after { transform: scaleX(-1); } }
 .tally .coil { position: absolute; z-index: 20; left: -6px; top: 6px; bottom: 9px; width: 27px; background: url(notebook/coil.png) 0 0 repeat-y; pointer-events: none; }
 .tally .mark { position: absolute; z-index: 0; right: 34px; bottom: -22px; width: 18px; height: 40px; background: linear-gradient(90deg, #303843 3px, #fdcb72 3px 6px, #d95f50 6px 12px, #fdcb72 12px 15px, #303843 15px); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 9px), 0 100%); }
 .tally strong { position: absolute; z-index: 3; left: 50%; top: calc(var(--b) * .9 - 14px); min-width: calc(var(--b) * 1.72); text-align: center; pointer-events: none; translate: -50% 0; box-sizing: border-box; height: 48px; padding: 0 9px; border: solid transparent; border-width: 15px; border-image: url(notebook/ribbon.png) 15 fill; font-family: var(--pixel); font-weight: 400; font-size: 24px; line-height: 18px; color: #fffaf0; white-space: nowrap; }
@@ -559,7 +568,7 @@ h1 { font-family: var(--pixel); font-weight: 400; font-size: clamp(44px, 10vw, 1
 /* 矮的手機：對話框縮小一點，帽子和照片才都放得下 */
 @media (max-width: 760px) and (max-height: 720px) {
   :root { --hat: 68px; --santa: 82px; }
-  #bubble span { font-size: 16px; padding: 5px 12px; } #bubble.hat { margin-bottom: 29px; } #bubble.over { margin-bottom: 50px; } #bubble.santa { margin-bottom: 42px; }
+  #bubble span { font-size: 16px; } #bubble.hat { margin-bottom: 29px; } #bubble.over { margin-bottom: 50px; } #bubble.santa { margin-bottom: 42px; }
 }
 @media (max-height: 740px) { #closetView { width: 168px; height: 140px; margin-top: -14px; } }
 @media (max-height: 620px) and (min-width: 761px) { :root { --people: 62px; --pad: 80px; } }

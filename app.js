@@ -245,7 +245,7 @@ let tween = null;
 function goTo(y, ms = 1400) {
   y = clamp(y, 0, maxY());
   if (calm) { scrollTo(0, y); tween = null; return; }
-  tween = { a: scrollY, b: y, t: 0, d: ms / 1000 };
+  tween = { a: scrollY, b: y, to: placeOf(y), t: 0, d: ms / 1000 };
 }
 function setAuto(on) {
   if (on && cur === LAST) goTo(0, 2400);
@@ -320,6 +320,15 @@ const skyC = $('#sky'), walkC = $('#walk'), hero = $('#hero');
 const walker = { p: 0, flip: false, walking: false, jump: 0 };
 const HEAD = 76;   // 走路畫布比人物框多出的高度，雨傘和跳起來的頭才不會被切掉（要小於 #world 上方多留的 170px）
 let VW = innerWidth, S = 3, fine = 3, zoom = 1, walkW = 0, walkH = 0, pad = 104, groundPx = 96, hearts = [];
+/* 手機轉向、改視窗大小時每一頁的高度會變，所以每一格都記住看到哪裡，重排後捲回同一個地方。
+   i 是第幾頁；比螢幕長的頁面用 r 記捲了幾成；o 是超出這一頁多少（捲到一半的時候） */
+let place = { i: 0, r: 0, o: 0 }, laid = '';   // laid：上次排版的寬和一頁的高，手機網址列收起來時不會變
+const yAt = p => tops[p.i] + p.r * slackOf(p.i) + p.o * vh;
+const slackOf = i => i < LAST ? Math.max(0, tops[i + 1] - tops[i] - vh) : 0;
+function placeOf(y, i) {
+  if (i == null) { i = 0; while (i < LAST && tops[i + 1] <= y + 2) i++; }
+  const s = slackOf(i), off = y - tops[i], k = clamp(off, 0, s); return { i, r: s ? k / s : 0, o: (off - k) / vh };
+}
 function resize() {
   const q = innerWidth < 760 ? 3 : 4;
   skyC.width = Math.ceil(innerWidth / q); skyC.height = Math.ceil(skyC.clientHeight / q);
@@ -337,6 +346,12 @@ function resize() {
   if (show) sizeStage();
   Reel.resize();
   fit(); measure();
+  const key = VW + '/' + Math.min(...scenes.map(s => s.offsetHeight)), same = key === laid; laid = key;
+  // 大小沒變就不動，免得打斷正在滑的手指；但轉向途中瀏覽器可能把位置擠到最後一頁，跳超過半頁就要拉回來
+  if (started && (!same || !tween && Math.abs(scrollY - yAt(place)) > vh / 2)) {
+    if (tween) { place = tween.to; tween = null; auto.t = 0; }   // 正在滑過去：直接到要去的那一頁
+    scrollTo(0, yAt(place));
+  }
 }
 const xOf = p => pad + p / LAST * (VW - 2 * pad);
 function burst(n) {
@@ -446,8 +461,9 @@ let shiftAt = 0, flying = false, last = 0, lastDraw = 0, T = 0;
 function frame(now) {
   if (Games.on || Home.on) { last = shiftAt = now; requestAnimationFrame(frame); return; }   // 玩小遊戲時故事先停住
   const dt = Math.min(.3, (now - last) / 1000 || 0); last = now; T += dt;
+  if (started && document.documentElement.clientWidth !== VW) resize();   // 有的手機轉向後比較晚才通知
   if (tween) {
-    tween.t = Math.min(1, tween.t + dt / tween.d);
+    tween.t = Math.min(1, tween.t + dt / tween.d); tween.b = clamp(yAt(tween.to), 0, maxY());   // 途中頁面高度可能會變
     const e = tween.t < .5 ? 2 * tween.t ** 2 : 1 - (-2 * tween.t + 2) ** 2 / 2;
     scrollTo(0, tween.a + (tween.b - tween.a) * e);
     if (tween.t >= 1) { tween = null; auto.t = 0; }
@@ -457,7 +473,7 @@ function frame(now) {
   if (started) {
     let i = 0; while (i < LAST && tops[i + 1] <= y + vh * .45) i++;
     if (y >= maxY() - 2) i = LAST;
-    enter(i); autoStep(dt);
+    place = placeOf(y, i); enter(i); autoStep(dt);
     // 自動播放停留時，兩人仍繼續慢慢往下一站走
     let goal = p;
     if (auto.on && !tween && cur < LAST) goal = Math.max(p, Math.min(cur + .8, cur + auto.t / dwell(CHAPTERS[cur]) * .8));
@@ -469,7 +485,7 @@ function frame(now) {
     if (document.activeElement !== track || auto.on || tween) track.value = p;
     const x = xOf(walker.p), bw = bubble.offsetWidth, bx = clamp(x - bw / 2, 12, VW - bw - 12);
     $('#couple').style.transform = `translateX(${x}px)`;
-    bubble.style.transform = `translateX(${bx}px)`; bubble.style.setProperty('--tail', clamp(x - bx, 14, bw - 14) + 'px');
+    bubble.style.transform = `translateX(${bx}px)`; bubble.style.setProperty('--tail', clamp(x - bx, 32, bw - 32) + 'px');
     if (bubbleT > 0) {
       bubble.classList.toggle('wait', bubbleBlocked());
       if (!tween && (bubbleT -= dt) <= 0) bubble.classList.remove('show');
@@ -756,7 +772,7 @@ async function begin(isAuto) {
 function openStory(isAuto) {
   scrollTo(0, 0); document.body.classList.remove('locked');
   story.inert = false; $('#world').inert = false; started = true;
-  resize(); cur = -1; walker.p = 0;
+  place = { i: 0, r: 0, o: 0 }; resize(); cur = -1; walker.p = 0;
   intro.classList.add('bye'); setTimeout(() => { intro.hidden = true; $('#pile').replaceChildren(); tossed.length = 0; }, 950);
   setAuto(isAuto);
 }
