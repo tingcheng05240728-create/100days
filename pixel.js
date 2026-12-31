@@ -15,7 +15,8 @@ const Pixel = (() => {
   /* 謝幕用：who 0 是他、1 是她；f 是走路第幾格；bow 是鞠躬深度 0–5 */
   function actor(c, who, f, x, y, bow) { People.draw(c, 'hundred', who, f ? 'r' : 'd', f, x + HIP[who], y + CH, { pose: bow, flip: f && who }); }
   const petAt = (c, who, f, x, y) => fit(c, f && who && pets[who][f + 6] || pets[who][f], Math.round(x) - 1 + (who ? G() : -G()), y - 4, 36, 32);
-  const shiba = (c, x, g, t, run) => fit(c, run ? Sprites.shiba.walk[Math.floor(t * 14) % 6] : Sprites.shiba.idle[Math.floor(t * 4) % 2], x - 10, g - 16, 42, 34);
+  /* 柴犬：站著是正面，run 是往右跑 */
+  const shiba = (c, x, g, t, run) => fit(c, run ? Sprites.shiba.walk[Math.floor(t * 14) % 6] : Sprites.shiba.front[Math.floor(t * 1.6) % 2], x - 10, g - 16, 42, 34);
   const face = (c, i, x, y) => draw(c, faces[i], Math.round(x - faces[i].width / 4), Math.round(y - faces[i].height / 4));
 
   /* 以 (cx, 地面y) 為中心畫出：老虎 — 情侶 — 小羊。rain：0–1，傘撐開多少，他握著傘，兩個人靠近一點 */
