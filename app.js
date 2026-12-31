@@ -55,7 +55,7 @@ const Words = (() => {
 
 let reelPics = [];   // 底片四條，各 18 張照片的編號
 const scenes = CHAPTERS.map((c, k) => {
-  const s = el('section', `scene ${c.type || ''}${c.cake ? 'cakey' : c.flight ? 'flighty' : ''}${HATS.includes(c.wear) ? ' hatty' : ''}${c.wear === 'xmas' ? ' santa' : ''}${c.lap ? ' lap' : ''}`);
+  const s = el('section', `scene ${c.type || ''}${c.cake ? 'cakey' : c.flight ? 'flighty' : ''}${HATS.includes(c.wear) ? ' hatty' : ''}${c.wear === 'xmas' ? ' santa' : ''}${c.type ? '' : ' lap'}`);
   if (c.type === 'end') {
     const p = el('p');
     c.lines.forEach((l, i) => { const t = el('span', '', l); t.style.setProperty('--i', i); p.append(t); });
@@ -87,7 +87,7 @@ const scenes = CHAPTERS.map((c, k) => {
     s.append(head, reel);
   } else {
     const note = el('div', 'note');
-    note.append(el('p', 'when', c.when), el('h2', '', c.title));
+    note.append(el('p', 'when', c.when), el('h2', '', c.title.replace(/[，的又]|飛去/g, '$&\u200b')));   // 標題太長時只在這些地方換行，不會把詞切開
     if (c.type === 'map') {
       note.append(el('p', '', c.text)); s.append(TripMap.build(), note);
     } else if (c.type === 'wall') {
