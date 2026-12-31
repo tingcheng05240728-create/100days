@@ -47,6 +47,7 @@ const Words = (() => {
   $('#wordsX').onclick = () => box ? shelf() : dlg.close();
   $('#wordsOther').onclick = () => { show(WORDS.find(w => w.id !== now).id); $('#wordsX').focus({ preventScroll: true }); };
   $('#wordsWrite').hidden = !MAIL_ENDPOINT; $('#wordsWrite').onclick = () => { last = null; openMail(); dlg.close(); };
+  $('#wordsGifts').onclick = () => { last = null; Coupons.open(); dlg.close(); };
   pick.querySelector('[data-close]').onclick = () => dlg.close();
   dlg.addEventListener('keydown', e => e.stopPropagation());
   dlg.addEventListener('close', () => clearTimeout(t));
@@ -77,6 +78,9 @@ const scenes = CHAPTERS.map((c, k) => {
   } else if (c.type === 'words') {
     const note = el('div', 'note'); note.append(el('p', 'when', c.when), el('h2', '', c.title));
     s.append(note, Words.pair(id => Words.open(id)), el('p', 'hint', '點一下信封，打開來看'));
+  } else if (c.type === 'gifts') {
+    const note = el('div', 'note'); note.append(el('p', 'when', c.when), el('h2', '', c.title));
+    s.append(note, Coupons.grid(id => Coupons.open(id)), el('p', 'hint', '點一張來看看'));
   } else if (c.type === 'film') {
     const head = el('div', 'note'); head.append(el('p', 'when', c.when), el('h2', '', c.title));
     const reel = el('div', 'reel'), pool = [...new Set([...WALL_PICS.filter(n => n < 43 || n > 57), ...INTRO_PICS])].sort(() => Math.random() - .5);
@@ -86,7 +90,9 @@ const scenes = CHAPTERS.map((c, k) => {
   } else {
     const note = el('div', 'note');
     note.append(el('p', 'when', c.when), el('h2', '', c.title));
-    if (c.type === 'wall') {
+    if (c.type === 'map') {
+      note.append(el('p', '', c.text)); s.append(TripMap.build(), note);
+    } else if (c.type === 'wall') {
       const row = el('div', 'btns');
       row.innerHTML = '<button id="stick1" class="px main" type="button">貼一張</button><button id="stick8" class="px" type="button">一次貼 8 張</button><button id="unstick" class="px" type="button" disabled>收起來</button>';
       note.append(row);
@@ -110,7 +116,7 @@ const scenes = CHAPTERS.map((c, k) => {
   }
   s.setAttribute('aria-label', c.title);
   // 前兩章先載入，其他接近時才載入
-  if (k > 1) s.querySelectorAll('img').forEach(i => { i.dataset.src = i.getAttribute('src'); i.removeAttribute('src'); });
+  if (k > 1) s.querySelectorAll('img[src]').forEach(i => { i.dataset.src = i.getAttribute('src'); i.removeAttribute('src'); });
   story.append(s); return s;
 });
 const FILM = CHAPTERS.findIndex(c => c.type === 'film');
@@ -254,7 +260,7 @@ let sticky = 0;
 function autoStep(dt) {
   if (!auto.on || tween || show) return;
   if (cur === LAST) { setAuto(false); return; }
-  if ($('#box').open || Words.on) return;
+  if ($('#box').open || Words.on || Coupons.on || scenes[cur].querySelector('.mapcard:not([hidden])')) return;
   const c = CHAPTERS[cur], total = dwell(c); auto.t += dt;
   if (c.type === 'letter' && auto.t > 2.2) openEnvelope(scenes[cur]);
   // 比螢幕長的章節（聖誕卡片）會慢慢往下捲
@@ -620,21 +626,25 @@ $('#mailWrite').onsubmit = e => {
 $('#mailEdit').onclick = () => { mailStep('mailWrite'); mailText.focus(); };
 async function deliver() {
   if ($('#mailTrap').value) return;                                                     // 機器人才會填這一格
+  await postMail({ name: mailName.value.trim(), text: mailText.value.trim() });
+}
+/* 寄到誠的信箱，留言和兌換券共用；沒寄成功會丟出錯誤 */
+async function postMail(data) {
   const stop = new AbortController(), t = setTimeout(() => stop.abort(), 25000);
   try {
     // text/plain 才不會觸發跨網域預檢，Google Apps Script 不支援預檢
-    const r = await fetch(MAIL_ENDPOINT, { method: 'POST', signal: stop.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ name: mailName.value.trim(), text: mailText.value.trim() }) });
+    const r = await fetch(MAIL_ENDPOINT, { method: 'POST', signal: stop.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) });
     const j = await r.json().catch(() => ({}));
     if (j.ok !== true) throw new Error(j.error || r.status);
   } finally { clearTimeout(t); }
 }
 /* 一群愛心從信封噴出來 */
-function heartRain(n, from, far) {
+function heartRain(n, from, far, into = mail) {
   if (calm) return;
   const r = from.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
   for (let i = 0; i < n; i++) {
     const h = el('i', 'heart spark'), a = Math.random() * Math.PI * 2, d = far * (.35 + Math.random() * .65), s = .7 + Math.random() * 1.5;
-    h.style.cssText = `left:${x}px;top:${y}px;background:${['#ec7f6c', '#f7b6b0', '#ffd58a', '#fff6e6', '#8fb4ff'][i % 5]}`; mail.append(h);
+    h.style.cssText = `left:${x}px;top:${y}px;background:${['#ec7f6c', '#f7b6b0', '#ffd58a', '#fff6e6', '#8fb4ff'][i % 5]}`; into.append(h);
     h.animate([{ transform: 'translate(-50%,-50%) scale(0)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d}px)) scale(${s})`, opacity: 1, offset: .45, easing: 'ease-in' }, { transform: `translate(calc(-50% + ${Math.cos(a) * d * 1.15}px), calc(-50% + ${Math.sin(a) * d + 220}px)) scale(${s * .8}) rotate(${Math.random() * 90 - 45}deg)`, opacity: 0 }], { duration: 1900 + Math.random() * 1300, easing: 'cubic-bezier(.1,.8,.3,1)' }).onfinish = () => h.remove();
   }
 }

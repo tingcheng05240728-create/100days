@@ -387,6 +387,41 @@ h2 { font-family: var(--pixel); font-weight: 400; font-size: clamp(25px, 2.6vw, 
 
 @media (max-height: 520px) { .scene.scene.words { justify-content: flex-start; gap: 10px; padding-top: 16px; } .words .note { padding: 5px 22px 8px; } .words .note h2 { margin: 0; font-size: 24px; } .words .hint { display: none; } .words .pair .envbox { --e: 32svh; } .words .pair .name { margin-top: 8px; font-size: 17px; } .words .pair .date { display: none; } #wordsPick { padding: 12px 0; } #wordsPick h2, #wordsPick .btns { margin: 10px 0; } #wordsPick .hint { margin-top: 8px; } #wordsPick .envbox { --e: 36svh; } }
 
+/* ── 戀愛兌換券 ── 票券是 80×60 的像素圖，--k 是放大幾倍 */
+.scene.gifts { flex-direction: column; gap: 24px; } .gifts .note { width: auto; padding: 14px 28px 18px; text-align: center; } .gifts .note h2 { margin-bottom: 0; } .gifts .hint { margin: 0; }
+.coupons { display: grid; grid-template-columns: repeat(4, auto); justify-content: center; gap: 18px; --k: 3; }
+.coupon { position: relative; display: block; width: calc(80px * var(--k)); height: calc(60px * var(--k)); padding: 0; border: 0; background: none; color: var(--ink); touch-action: manipulation; filter: drop-shadow(0 5px 0 rgba(20, 16, 44, .35)); }
+.coupon canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.coupon img { position: absolute; left: 5%; top: 6.67%; width: 90%; height: 60%; object-fit: cover; }
+.coupon b { position: absolute; left: 0; right: 0; top: 72%; height: 23%; display: grid; place-items: center; font-family: var(--pixel); font-weight: 400; font-size: calc(9.5px * var(--k)); line-height: 1; }
+button.coupon { transition: translate .15s; } button.coupon:hover { translate: 0 -4px; } button.coupon:active { translate: 0 2px; }
+.coupon .used { display: none; position: absolute; left: 50%; top: 36%; translate: -50% -50%; rotate: -12deg; padding: calc(2px * var(--k)) calc(4px * var(--k)); font-family: var(--pixel); font-style: normal; font-size: calc(11px * var(--k)); line-height: 1.1; white-space: nowrap; color: #b8352c; background: #fffaf0; border: calc(1px * var(--k)) solid #b8352c; }
+.coupon.spent .used { display: block; } .coupon.spent :is(canvas, img) { filter: grayscale(.75) brightness(.9); } .coupon.press .used { animation: press .45s both cubic-bezier(.3, 1.6, .5, 1); }
+#coupons { border: 0; padding: 24px 14px; background: none; margin: auto; width: min(700px, 100vw); max-width: none; max-height: 100dvh; overflow: hidden auto; color: var(--ink); text-align: center; }
+#coupons::backdrop { background: rgba(24, 20, 56, .94); } #coupons h2 { color: #fff6e2; margin-bottom: 22px; } #coupons .coupons { grid-template-columns: auto auto; } #coupons .btns { margin-top: 26px; } #coupons .px { min-height: 44px; }
+#couponArt { --k: 4; display: grid; justify-content: center; } #couponText { margin-top: 24px; font-size: 21px; white-space: pre-line; color: #fff6e2; } #couponMsg { margin-top: 10px; font-family: var(--pixel); font-size: 17px; line-height: 1.5; color: #ffd58a; }
+@media (max-width: 1160px) { .coupons { --k: 2; gap: 14px; } }
+@media (max-width: 760px) and (min-height: 521px) { .coupons { grid-template-columns: auto auto; } .gifts .note { padding: 10px 24px 12px; } }
+@media (max-width: 360px) { .coupons { --k: 1.75; } }
+@media (max-height: 520px) { .scene.scene.gifts { gap: 10px; padding-top: 16px; justify-content: flex-start; } .gifts .note { padding: 5px 22px 8px; } .gifts .hint { display: none; } .scene .coupons { --k: 1.5; } #coupons { padding: 10px 14px; } #coupons .coupons { grid-template-columns: repeat(4, auto); --k: 1.75; } #couponArt { --k: 2; } #couponText { margin-top: 10px; font-size: 18px; line-height: 1.5; } #couponMsg { margin-top: 4px; } #coupons .btns { margin-top: 12px; } }
+
+/* ── 台中到古晉的地圖 ── 172×200 的像素圖，--m 是一格多大 */
+.trip { --m: calc(min(400px, 100svh - 330px) / 200); position: relative; flex: none; width: calc(172 * var(--m)); height: calc(200 * var(--m)); border: 6px solid #fffaf0; box-sizing: content-box; box-shadow: 0 0 0 3px var(--ink), 0 14px 26px -8px rgba(40, 20, 40, .45); }
+.trip > canvas:first-child { width: 100%; height: 100%; }
+.trip .jet { position: absolute; width: calc(13 * var(--m)); height: calc(9 * var(--m)); margin: calc(-5 * var(--m)) 0 0 calc(-6.5 * var(--m)); left: 68.7%; top: 25.8%; scale: -1 1; } .scene.on .trip .jet { animation: trip 16s linear infinite; }
+@keyframes trip { 0.00% { left: 68.7%; top: 25.8%; scale: -1 1; } 96.00% { left: 68.7%; top: 25.8%; scale: 1 1; } 5.75% { left: 64.9%; top: 31.7%; scale: -1 1; } 90.25% { left: 64.9%; top: 31.7%; scale: 1 1; } 11.50% { left: 61.2%; top: 37.6%; scale: -1 1; } 84.50% { left: 61.2%; top: 37.6%; scale: 1 1; } 17.25% { left: 57.8%; top: 43.5%; scale: -1 1; } 78.75% { left: 57.8%; top: 43.5%; scale: 1 1; } 23.00% { left: 54.5%; top: 49.5%; scale: -1 1; } 73.00% { left: 54.5%; top: 49.5%; scale: 1 1; } 28.75% { left: 51.4%; top: 55.5%; scale: -1 1; } 67.25% { left: 51.4%; top: 55.5%; scale: 1 1; } 34.50% { left: 48.5%; top: 61.6%; scale: -1 1; } 61.50% { left: 48.5%; top: 61.6%; scale: 1 1; } 40.25% { left: 45.7%; top: 67.7%; scale: -1 1; } 55.75% { left: 45.7%; top: 67.7%; scale: 1 1; } 46.00% { left: 43.1%; top: 73.8%; scale: -1 1; } 50.00% { left: 43.1%; top: 73.8%; scale: 1 1; } 100% { left: 68.7%; top: 25.8%; scale: 1 1; } }
+.trip .far { position: absolute; left: 61%; top: 47%; padding: 2px 7px; font-family: var(--pixel); font-size: 15px; line-height: 1.3; white-space: nowrap; color: var(--ink); background: #fffaf0; box-shadow: 0 0 0 2px var(--ink); }
+.pin { position: absolute; width: calc(36 * var(--m)); padding: 0; border: 0; background: none; color: var(--ink); touch-action: manipulation; } .pin.he { left: 78%; top: 9%; } .pin.she { left: 13%; top: 67%; }
+.pin i { display: block; position: relative; height: calc(34 * var(--m)); overflow: hidden; background: #ffe2b0; border: 3px solid #fffaf0; box-shadow: 0 0 0 3px var(--ink); } .pin.she i { background: #ffd3c2; }
+.pin img { position: absolute; left: 50%; bottom: -2%; width: 145%; translate: -50% 0; }
+.pin b { display: block; width: max-content; margin: calc(-3 * var(--m)) auto 0; position: relative; padding: 2px 7px; font-family: var(--pixel); font-weight: 400; font-size: 16px; line-height: 1.2; background: var(--honey); box-shadow: 0 0 0 3px var(--ink); }
+.pin:hover i, .pin[aria-expanded=true] i { filter: brightness(1.06); translate: 0 -2px; }
+.mapcard { position: absolute; z-index: 2; left: 5%; right: 5%; padding: 12px 14px 10px; border: 0; text-align: left; font: inherit; color: var(--ink); background: var(--paper); box-shadow: 0 0 0 3px var(--ink), 0 8px 0 -2px rgba(30, 20, 50, .35); animation: rise .25s both; } .mapcard.he { top: 33%; } .mapcard.she { bottom: 36%; }
+.mapcard strong { display: block; font-family: var(--pixel); font-weight: 400; font-size: 20px; line-height: 1.4; color: #a8453a; } .mapcard span { display: block; white-space: pre-line; font-size: 17px; line-height: 1.6; } .mapcard small { display: block; text-align: right; font-family: var(--pixel); font-size: 14px; line-height: 1.4; color: var(--soft); }
+@media (max-width: 760px) { .trip { --m: calc(min(400px, 100svh - 442px, (100vw - 48px) / .86) / 200); } .scene.scene.map { padding-top: 20px; gap: 18px; flex-direction: column-reverse; } .map .note { width: auto; padding: 8px 20px 10px; text-align: center; line-height: 1.5; } .map .note h2 { margin: 0; } .mapcard { left: 50%; right: auto; width: min(312px, 84vw); margin-left: calc(min(312px, 84vw) / -2); } }
+@media (max-width: 760px) and (max-height: 740px) { .trip { --m: calc(min(400px, 100svh - 372px) / 200); } .map .note p:not(.when) { display: none; } }
+@media (max-height: 520px) { .scene.scene.map { flex-direction: row; padding-top: 14px; padding-bottom: calc(var(--ground) + 8px); align-items: flex-start; } .trip { --m: calc((100svh - var(--ground) - 34px) / 200); } .map .note { padding: 8px 16px; width: 230px; } .map .note h2 { font-size: 22px; margin: 0; } .trip .far { font-size: 12px; } .pin b { font-size: 13px; padding: 1px 4px; } .mapcard { left: 8px; right: auto; width: 290px; margin: 0; top: 8px !important; bottom: auto !important; } }
+
 /* ── 謝幕 ── */
 #stage { position: fixed; inset: 0; z-index: 25; overflow: hidden; touch-action: none; }
 #stage canvas { position: absolute; left: 0; top: 0; }

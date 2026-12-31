@@ -79,6 +79,10 @@ const CHAPTERS = [
     text: '妳抱著小老虎，我抱著小羊。\n還好我們沒有時差，妳說早安的時候，我這裡也是早上。',
     bubble: '距離很遠，心很近' },
 
+  { type: 'map', when: '遠距離', title: '台中到古晉', sky: 'day', deco: 'strait', wear: 'apart', stay: 9,
+    text: '中間隔著一片南海。\n是有點遠，不過總有一天會飛過去。',
+    bubble: '點台中或古晉看看' },
+
   { when: '遠距離', title: '每一次想妳', sky: 'rain', deco: 'home', wear: 'home', pics: [129, 128], plane: true,
     text: '妳那邊下雨了嗎？吃飯了沒？\n問的都是小事，其實每一句都是我想妳。',
     bubble: '好想現在就飛過去' },
@@ -118,6 +122,9 @@ const CHAPTERS = [
     text: '相簿裡寫著 Coming Soon 的那一格，\n今天終於可以貼上我們了。',
     bubble: '100 天，我們走到了！' },
 
+  { type: 'gifts', when: '送給妳的小禮物', title: '戀愛兌換券', sky: 'party', deco: 'party', wear: 'party', stay: 9,
+    bubble: '想用哪一張？隨時都有效' },
+
   { type: 'words', when: '一直收著的兩封信', title: '我們交給彼此的話', sky: 'dusk', deco: 'miss', wear: 'dusk', stay: 9,
     bubble: '點一下信封，慢慢看' },
 
@@ -145,6 +152,20 @@ const LETTER = [
   '相信我們會越來越好 也會一直分享著彼此的生活 想彼此參與到自己的生活中 有哭泣的時候 依靠著彼此都會變得安靜 有開心的事情 也能更開心🥰🥰',
   '這段話持續的都想跟妳說「慢慢的」「因為有妳」就是因為慢慢地相處就是我們 我們一直都在',
   '聖誕快樂 北鼻 我的女孩 我愛妳\n相信能一直走下去 過無數個有我們的回憶的節日🥰',
+];
+
+/* 地圖上的兩個地方，點頭像會跳出來。畫在 map.js */
+const PLACES = [
+  { id: 'he', name: '台中', title: '台中，我在這裡', text: '等妳來，先帶妳去逛夜市，\n再去高美濕地看夕陽。' },
+  { id: 'she', name: '古晉', title: '古晉，妳在這裡', text: '聽說這裡叫貓城。\n等我過去，換妳帶我到處走走。' },
+];
+
+/* 戀愛兌換券：每張可以用一次。id 決定票券上的圖，畫在 coupons.js */
+const COUPONS = [
+  { id: 'kiss', name: '親親券', text: '憑這張券，親一下。\n隔著螢幕也算，見面再補一個。' },
+  { id: 'hug', name: '抱抱券', text: '憑這張券，抱緊處理。\n抱到妳說可以了，才放開。' },
+  { id: 'call', name: '不掛電話睡', text: '憑這張券，整晚都不掛電話。\n妳先睡，我陪著妳。' },
+  { id: 'gift', name: '挑禮物券', text: '憑這張券，挑一個喜歡的禮物。\n妳負責挑，我負責送。' },
 ];
 
 /* 我們交給彼此的話：故事頁和家裡的信箱都看得到，一段一個字串 */

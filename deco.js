@@ -20,6 +20,7 @@ const DECO = {
   forest:  { sky: ['leaves'], ground: 'maple@.03 pine@.14 maple@.28 pine@.62 maple@.74 pine@.86 maple@.97' },
   rain:    { sky: [], ground: 'hydrangea@.04 hydrangea@.1 lamp@.24 hydrangea@.36 hydrangea@.66 lamp@.8 hydrangea@.95' },
   apart:   { sky: ['sea'], ground: 'signTW@.05 house@.16 palm@.3 palm@.76 signMY@.94 house@.84' },
+  strait:  { sky: ['sea'], ground: 'signTW@.05 flower@.13 flower@.3 flower@.76 flower@.86 signMY@.94' },   // 地圖那頁：矮的東西才不會擋到地圖
   bedtime: { sky: ['shoot'], ground: 'house@.06 pine@.17 lamp@.3 hydrangea@.44 house@.76 pine@.88 lamp@.97' },
   shiba:   { sky: ['bones'], ground: 'shiba@.06 fence@.2 flower@.32 shiba@.42 flower@.84 shiba@.95' },
   meadow:  { sky: ['rainbow'], ground: 'fence@.05 flower@.14 tree@.28 flower@.42 fence@.56 flower@.88 tree@.96' },

@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&text=%F0%9F%AB%82&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=60">
+<link rel="stylesheet" href="style.css?v=62">
 </head>
 <body class="locked">
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -151,9 +151,15 @@
 
 <dialog id="words" aria-label="我們交給彼此的話">
   <div id="wordsPick"><h2>我們的信箱</h2><div class="pair"></div><p class="hint">點一下信封，打開來看</p>
-    <div class="btns"><button id="wordsWrite" class="px main" type="button">寫信給誠</button><button class="px" type="button" data-close>關閉</button></div></div>
+    <div class="btns"><button id="wordsWrite" class="px main" type="button">寫信給誠</button><button id="wordsGifts" class="px" type="button">兌換券</button><button class="px" type="button" data-close>關閉</button></div></div>
   <div id="wordsRead" hidden><button id="wordsX" class="px" type="button">收起來</button><div id="wordsRoll" tabindex="-1"><div class="envbox"></div>
     <div class="sheet"><div></div></div><div class="btns"><button id="wordsOther" class="px main" type="button"></button></div></div></div>
+</dialog>
+
+<dialog id="coupons" aria-label="戀愛兌換券">
+  <div id="couponPick"><h2>戀愛兌換券</h2><div class="btns"><button class="px" type="button" data-close>關閉</button></div></div>
+  <div id="couponOne" hidden><div id="couponArt"></div><p id="couponText"></p><p id="couponMsg" role="status"></p>
+    <div class="btns"><button id="couponBack" class="px" type="button">先留著</button><button id="couponUse" class="px main" type="button">使用這張</button></div></div>
 </dialog>
 
 <dialog id="closet" aria-labelledby="closetTitle"><div>
@@ -167,14 +173,14 @@
 <dialog id="box" aria-label="放大照片"><img alt=""><button class="px" type="button">關閉</button></dialog>
 
 <noscript>這個頁面需要開啟 JavaScript 才能播放回憶。</noscript>
-<script src="data.js?v=47"></script>
+<script src="data.js?v=49"></script>
 <script src="people.js?v=57"></script>
 <script src="sprites.js?v=58"></script>
 <script src="pixel.js?v=60"></script>
 <script src="backdrop.js?v=45"></script>
 <script src="props.js?v=57"></script>
 <script src="room.js?v=45"></script>
-<script src="deco.js?v=53"></script>
+<script src="deco.js?v=54"></script>
 <script src="stage.js?v=45"></script>
 <script src="music.js?v=46"></script>
 <script src="fireworks.js?v=1"></script>
@@ -182,7 +188,9 @@
 <script src="home-talk.js?v=60"></script>
 <script src="home-days.js?v=53"></script>
 <script src="home-album.js?v=66"></script>
-<script src="home.js?v=62"></script>
-<script src="app.js?v=59"></script>
+<script src="home.js?v=63"></script>
+<script src="map.js?v=1"></script>
+<script src="coupons.js?v=2"></script>
+<script src="app.js?v=61"></script>
 </body>
 </html>
