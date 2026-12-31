@@ -55,7 +55,7 @@ const Words = (() => {
 
 let reelPics = [];   // 底片四條，各 18 張照片的編號
 const scenes = CHAPTERS.map((c, k) => {
-  const s = el('section', `scene ${c.type || ''}${c.cake ? 'cakey' : c.flight ? 'flighty' : ''}${HATS.includes(c.wear) ? ' hatty' : ''}${c.wear === 'xmas' ? ' santa' : ''}`);
+  const s = el('section', `scene ${c.type || ''}${c.cake ? 'cakey' : c.flight ? 'flighty' : ''}${HATS.includes(c.wear) ? ' hatty' : ''}${c.wear === 'xmas' ? ' santa' : ''}${c.lap ? ' lap' : ''}`);
   if (c.type === 'end') {
     const p = el('p');
     c.lines.forEach((l, i) => { const t = el('span', '', l); t.style.setProperty('--i', i); p.append(t); });
