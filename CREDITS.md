@@ -39,3 +39,4 @@
 | `sfx/boom.wav`、`sfx/crackle.wav` | 煙火的聲音 | [25 CC0 bang / firework SFX](https://opengameart.org/node/92774)，rubberduck，CC0 | 剪短、改成單聲道、轉成 wav |
 | `album/` 的書皮、紙張、封面名牌、愛心、虛線 | 家裡的相簿 | [Complete UI Book Styles Pack – Travel Book Lite](https://crusenho.itch.io/complete-ui-book-styles-pack)，Crusenho（可免費使用和修改，需標示作者，不可轉賣） | 裁切、放大；書背、書籤和翻頁由程式畫 |
 | `album/stickers.png` | 相簿的貼紙 | [Pixel Art Cute Pastel Stickers](https://zeeenaab.itch.io/24-pixel-art-pastel-stickers-tileset-16x16)，zeeenaab（可免費使用，需標示作者） | 挑出 18 種重新排列 |
+| `buttons/` | 按鈕、音量鍵、小房子和手把圖示 | [Sprout Lands UI Pack](https://cupnooble.itch.io/sprout-lands-ui-pack) 免費基本版，Cup Nooble（只限非商業使用，可修改，不可轉放或轉賣素材） | 只放用到的幾張；外框加深，另做蜂蜜黃和粉紅色，音量格挖空由 CSS 上色 |
