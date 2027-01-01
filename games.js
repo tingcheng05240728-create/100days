@@ -182,7 +182,7 @@ const Games = (() => {
     Deco.ground(c, W, G, g.id === 'shiba' ? [['meadow', 1]] : deco, g.t, 2);
     G1.draw(pal);
     for (const f of g.fx) { c.globalAlpha = clamp(f.l * 1.6, 0, 1); if (f.big) heart(f.x, f.y, f.c); else Pixel.heart(c, Math.round(f.x), Math.round(f.y), f.c); } c.globalAlpha = 1;
-    $('#gameBar i').style.width = Math.round(g.p * 100) + '%';
+    { const b = $('#gameBar'), n = Math.max(1, Math.round((b.clientWidth - 24) / 10)); b.style.setProperty('--p', Math.floor(g.p * n + .001) / n * 100 + '%'); }   // 一格一格亮
   }
   function finish() {
     $('#gameEnd h2').textContent = g.text; $('#gameEnd p').textContent = PLAY[g.id].done(g.n);

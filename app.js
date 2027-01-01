@@ -414,24 +414,19 @@ function sceneAt(i, at) {
 }
 const mergeDeco = list => { const m = {}; for (const [k, a] of list) m[k] = (m[k] || 0) + a; return Object.entries(m); };
 
-let worn, wornAt = -9;
+let worn, wornAt = -9; const pip = new Image(); pip.src = 'buttons/pip.png';
 function drawWalk(t, pal, deco) {
   const c = walkC.getContext('2d'), W = walkW, H = walkH, gy = H - Math.round(groundPx / S);
   c.setTransform(fine, 0, 0, fine, 0, 0); c.clearRect(0, 0, W, H);
   Backdrop.soil(c, W, gy, H, pal);
   Deco.ground(c, W, gy, deco, t, zoom);
-  // 小路與每一站的愛心
+  // 進度：小格子走到哪亮到哪，愛心是重要的日子
   const a = Math.round(pad / S), b = Math.round((VW - pad) / S), py = gy + 6;
-  c.fillStyle = Pixel.css(Pixel.mix(pal.k, [60, 40, 56], .25)); for (let x = a; x < b; x += 4) c.fillRect(x, py, 2, 1);
-  const px = xOf(walker.p) / S;
-  c.fillStyle = '#d95f50'; if (px > a) c.fillRect(a, py, Math.round(px - a), 1);
-  const todo = CHAPTERS[Math.max(0, cur)].sky === 'xmas' ? '#a3a9cc' : '#fff6e6';
-  const small = (b - a) / LAST < 11;
+  const px = xOf(walker.p) / S, n = Math.floor((b - a + 1) / 5), x0 = a + Math.round((b - a + 1 - n * 5) / 2);
+  if (pip.complete) for (let i = 0; i < n; i++) c.drawImage(pip, x0 + i * 5 + 2 < px ? 0 : 5, 0, 4, 6, x0 + i * 5, py - 3, 4, 6);
   for (let i = 0; i <= LAST; i++) {
-    const x = Math.round(xOf(i) / S), done = i <= walker.p + .05, key = ['我們在一起了', '第 100 天'].includes(CHAPTERS[i].title) || CHAPTERS[i].type === 'letter';
-    if (small && !key) { c.fillStyle = done ? '#d95f50' : todo; c.fillRect(x - 1, py - 1, 3, 3); continue; }
-    if (key && !small) { for (const [q, w] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) Pixel.heart(c, x - 3 + q, py - 3 + w, '#33232f'); Pixel.heart(c, x - 3, py - 3, done ? '#d95f50' : '#ffd58a'); }
-    else Pixel.heart(c, x - 2, py - 2, done ? '#d95f50' : todo, true);
+    if (!(['我們在一起了', '第 100 天'].includes(CHAPTERS[i].title) || CHAPTERS[i].type === 'letter')) continue;
+    const x = Math.round(xOf(i) / S); for (const [q, w] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) Pixel.heart(c, x - 3 + q, py - 3 + w, '#33232f'); Pixel.heart(c, x - 3, py - 3, i <= walker.p + .05 ? '#d95f50' : '#ffd58a');
   }
   const now = CHAPTERS[Math.max(0, cur)];
   if (now.sing) for (let i = 0; i < 8; i++) {

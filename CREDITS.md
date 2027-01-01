@@ -8,7 +8,7 @@
 | `props.png` 的正面柴犬、望遠鏡、鞦韆架、野餐墊、花拱門、「100」、粽子、兔子燈、砂拉越州議會大廈、湖心亭、柳樹荷花 | 家裡和回憶頁 | 用 [PixelLab](https://www.pixellab.ai/) 依文字描述生成 | 鞦韆架、野餐墊、花拱門接長；柳樹修邊、加湖水 |
 | `home.png` 的家具、地板、壁紙 | 家裡的室內 | [Cosy Cabin Tileset](https://marie-pepo.itch.io/cosy-cabin)，Marie Pepo（可免費使用和修改，需標示作者，不可轉賣） | 改色、裁切、重新組合 |
 | `home.png` 的房子 | 房子外觀 | [Pixel art house](https://ipixl.itch.io/pixel-art-house)，iPixl，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | 改色 |
-| `notebook/` 的線圈、緞帶、郵票、紙卡，和手帳的配色 | 100 天數字回顧、回憶頁的紙卡 | [UI assets pack 2](https://dogobongocat.itch.io/ui-assets-pack-2)，Dogobongocat，CC0 | 裁切、放大，紙卡調亮；小照片由 `recap.js` 畫 |
+| `notebook/` 的線圈、緞帶、郵票、紙卡、標籤（`label.png`），`mail/` 的信封、信紙、蠟封，和手帳的配色 | 100 天數字回顧、回憶頁的紙卡、遊戲結束框、日曆、衣櫃、地點標籤、卡片和信件 | [UI assets pack 2](https://dogobongocat.itch.io/ui-assets-pack-2)，Dogobongocat，CC0 | 裁切、放大，紙卡調亮，信封和信紙改成紅、粉紅、藍三色；小照片由 `recap.js` 畫 |
 | `home-wall.png` 的天空、拱窗天空鐘 | 家裡上面的時鐘和窗外的風景 | [Free Day & Night Clock HUD](https://antahonist.itch.io/free-day-night-clock-hud-pixel-art)，Antahonist（可免費使用和修改，不用標示作者，不可單獨轉放素材；作者註明有 AI 輔助） | 重新拼圖；雲、雨、雪、風、彩虹由 `sky-box.js` 畫 |
 | `home-wall.png` 的落地鐘 | 家裡的客廳 | [[LPC] Clock Animation](https://opengameart.org/content/lpc-clock-animation)，William.Thompsonj，原圖作者 Lanea Zimmerman（Sharm），[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | 縮短鐘身；指針和鐘擺由 `home.js` 重畫 |
 | `home-wall.png` 的掛畫 | 家裡 | [Pixel Paintings Pack](https://biruk-okami.itch.io/pixel-paintings-pack-framed-art-for-cozy-interiors)，Biruk Okami（可免費使用） | 雪山裁成橫的 |
@@ -39,4 +39,4 @@
 | `sfx/boom.wav`、`sfx/crackle.wav` | 煙火的聲音 | [25 CC0 bang / firework SFX](https://opengameart.org/node/92774)，rubberduck，CC0 | 剪短、改成單聲道、轉成 wav |
 | `album/` 的書皮、紙張、封面名牌、愛心、虛線 | 家裡的相簿 | [Complete UI Book Styles Pack – Travel Book Lite](https://crusenho.itch.io/complete-ui-book-styles-pack)，Crusenho（可免費使用和修改，需標示作者，不可轉賣） | 裁切、放大；書背、書籤和翻頁由程式畫 |
 | `album/stickers.png` | 相簿的貼紙 | [Pixel Art Cute Pastel Stickers](https://zeeenaab.itch.io/24-pixel-art-pastel-stickers-tileset-16x16)，zeeenaab（可免費使用，需標示作者） | 挑出 18 種重新排列 |
-| `buttons/` | 按鈕、音量鍵、小房子和手把圖示 | [Sprout Lands UI Pack](https://cupnooble.itch.io/sprout-lands-ui-pack) 免費基本版，Cup Nooble（只限非商業使用，可修改，不可轉放或轉賣素材） | 只放用到的幾張；外框加深，另做蜂蜜黃和粉紅色，音量格挖空由 CSS 上色 |
+| `buttons/`（含 `pip.png`） | 按鈕、音量鍵、進度條、小房子和手把圖示 | [Sprout Lands UI Pack](https://cupnooble.itch.io/sprout-lands-ui-pack) 免費基本版，Cup Nooble（只限非商業使用，可修改，不可轉放或轉賣素材） | 只放用到的幾張；外框加深，另做蜂蜜黃和粉紅色，音量格挖空由 CSS 上色 |
