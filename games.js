@@ -13,7 +13,9 @@ const Games = (() => {
 
   /* ── 共用的小東西 ── */
   const spark = (x, y, n = 6) => { for (let i = 0; i < n; i++) g.fx.push({ x: x + rand(-8, 8), y: y + rand(-6, 6), vx: rand(-22, 22), vy: rand(-46, -14), l: rand(.6, 1.2), c: HEART[i % 3] }); };
-  const heart = (x, y, col, k = 2) => { c.save(); c.translate(Math.round(x), Math.round(y)); c.scale(k, k); Pixel.heart(c, -3, -3, col); c.restore(); };
+  const art = new Image(); art.src = 'game.png?v=1';   // 烏雲兩種表情、星星、三色愛心
+  const put = (sx, sy, w, h, x, y, k = 2) => c.drawImage(art, sx, sy, w, h, Math.round(x - w * k / 2), Math.round(y - h * k / 2), w * k, h * k);
+  const heart = (x, y, col = HEART[0]) => put(20 + HEART.indexOf(col) * 16, 32, 9, 7, x, y);
   const couple = (x, o) => { c.save(); c.translate(Math.round(x), G + 1); c.scale(2, 2); Pixel.party(c, 0, 0, { alone: true, t: g.t, wear: g.wear, by: g.by, ...o }); c.restore(); };
   const hop = () => Math.abs(Math.sin(g.won * 5)) * 4;
   const hint = text => { const h = $('#gameHint'); if (h.textContent === text) return; h.textContent = text; h.classList.remove('in'); void h.offsetWidth; if (text) h.classList.add('in'); };
@@ -50,7 +52,7 @@ const Games = (() => {
         const k = Math.min(1, dt * (g.p < 1 ? 11 : 2.6)); g.vy = (g.ty - g.y) * k; g.x += (g.tx - g.x) * k; g.y += g.vy;
       },
       draw() {
-        for (const o of g.list) if (o.k === 'heart') heart(o.x, o.y + Math.sin(g.t * 5 + o.x * .05) * 1.5, '#ec7f6c'); else cloud(Math.round(o.x), Math.round(o.y), o.bump);
+        for (const o of g.list) if (o.k === 'heart') heart(o.x, o.y + Math.sin(g.t * 5 + o.x * .05) * 1.5); else put(o.bump ? 50 : 0, 0, 47, 26, o.x, o.y, 1);   // 被撞到會嚇一跳
         const a = clamp((g.p - .92) / .08, 0, 1);
         if (g.won) couple(W / 2, { jump: hop() }); else if (a > 0) couple(W / 2 + (1 - a) * (W / 2 + 40), { look: 3 });
         if (!g.won && !(g.hit > 0 && Math.floor(g.t * 14) % 2)) {
@@ -86,8 +88,8 @@ const Games = (() => {
         couple(g.x, { walking: g.walk && !g.won, flip: g.flip, jump: g.won ? hop() : Math.sin(g.jump * Math.PI) * 3 });
         for (const o of g.list) {
           c.globalAlpha = o.rest ? clamp(o.rest * 2, 0, 1) : 1; const x = Math.round(o.x), y = Math.round(o.y);
-          if (o.k === 'heart') heart(x, y - 7, '#ec7f6c');
-          else if (o.k === 'star') { c.fillStyle = '#ffd76a'; [[-1, -16, 2, 4], [-3, -12, 6, 2], [-9, -10, 18, 4], [-6, -6, 12, 3], [-7, -3, 5, 3], [2, -3, 5, 3]].forEach(r => c.fillRect(x + r[0], y + r[1], r[2], r[3])); c.fillStyle = '#fff6d8'; c.fillRect(x - 3, y - 10, 2, 2); }
+          if (o.k === 'heart') heart(x, y - 7);
+          else if (o.k === 'star') put(3, 32, 10, 8, x, y - 8);
           else { c.save(); c.translate(x, y); Deco.item(o.k, c, 0, 0, g.t); c.restore(); }
           c.globalAlpha = 1;
         }
@@ -149,14 +151,6 @@ const Games = (() => {
     },
   };
 
-  /* 烏雲：被撞到會嚇一跳 */
-  function cloud(x, y, bump) {
-    const R = (q, a, b, w, h) => { c.fillStyle = q; c.fillRect(x + a, y + b, w, h); };
-    R('#4c4a68', -26, -4, 52, 14); R('#4c4a68', -18, -12, 34, 24); R('#4c4a68', -8, -16, 18, 8);
-    R('#7d7b9c', -24, -2, 48, 10); R('#7d7b9c', -16, -10, 30, 18); R('#7d7b9c', -6, -14, 14, 8); R('#a19fbd', -14, -10, 10, 2); R('#a19fbd', -4, -14, 8, 2);
-    if (bump) { R('#2b2838', -10, -4, 4, 4); R('#2b2838', 6, -4, 4, 4); R('#2b2838', -2, 2, 4, 4); }
-    else { R('#2b2838', -10, -4, 4, 2); R('#2b2838', -8, -2, 4, 4); R('#2b2838', 6, -4, 4, 2); R('#2b2838', 4, -2, 4, 4); R('#2b2838', -4, 5, 8, 2); }
-  }
   /* ── 迴圈 ── */
   function size() {
     const w = dlg.clientWidth, h = dlg.clientHeight; P = w < 760 ? 2 : 3; const ow = W, oh = H;
