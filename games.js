@@ -6,7 +6,7 @@ const SUITS = {
 };
 
 const Games = (() => {
-  const $ = s => document.querySelector(s), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rand = (a, b) => a + Math.random() * (b - a);
+  const $ = s => document.querySelector(s), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), num = (a, b, t) => a + (b - a) * t, rand = (a, b) => a + Math.random() * (b - a);
   const HEART = ['#ec7f6c', '#f7b6b0', '#ffd58a'];
   const dlg = $('#game'), cv = $('#gameC'), skyCv = $('#gameSky'), c = cv.getContext('2d');
   let g = null, W = 0, H = 0, G = 0, P = 2, last = 0, drawn = 0, raf = 0;
@@ -25,21 +25,24 @@ const Games = (() => {
     /* 拖飛機：避開烏雲、收集愛心，飛到她身邊 */
     plane: {
       how: '拖著飛機飛，避開烏雲、收集愛心', done: n => `一路收集了 ${n} 顆愛心`,
-      start() { Object.assign(g, { x: W * .25, y: H * .45, tx: W * .25, ty: H * .45, list: [], next: .8, hit: 0, land: 0, scroll: 0 }); },
+      start() { Object.assign(g, { x: W * .25, y: G - 26, tx: W * .25, ty: H * .45, list: [], next: 1.8, said: 0, hit: 0, land: 0, scroll: 0 }); },
       drag(dx, dy) { g.tx = clamp(g.tx + dx, 33, W - 33); g.ty = clamp(g.ty + dy, 48, G - 28); },
       step(dt) {
         g.hit = Math.max(0, g.hit - dt);
+        const say = [[.19, '台灣越來越遠了'], [.6, '看到馬來西亞了！'], [.9, '準備降落，咖啡廳就在前面']][g.said]; if (say && g.p > say[0]) { g.said++; hint(say[1]); }
         if (g.p < 1) {
           const slow = g.hit > 0 ? .4 : 1; g.p = Math.min(1, g.p + dt / 22 * slow); g.scroll += dt * 9 * slow;
           this.drag(((g.keys.ArrowRight || 0) - (g.keys.ArrowLeft || 0)) * 130 * dt, ((g.keys.ArrowDown || 0) - (g.keys.ArrowUp || 0)) * 130 * dt);
           if ((g.next -= dt) < 0 && g.p < .86) {
             g.next = rand(1.15, 1.5) * (W > 300 ? .7 : 1);
-            const y = rand(56, G - 34), h = y > (G + 40) / 2 ? rand(54, y - 48) : rand(y + 48, G - 30);   // 愛心永遠離雲夠遠
+            const low = G < 140, up = Math.random() < .5;   // 手機橫拿：畫面矮，雲靠一邊，愛心在另一邊
+            const y = low ? (up ? rand(36, 40) : rand(G - 20, G - 15)) : rand(56, G - 34);
+            const h = low ? (up ? rand(G - 30, G - 26) : rand(52, 56)) : y > (G + 40) / 2 ? rand(54, y - 48) : rand(y + 48, G - 30);   // 愛心永遠離雲夠遠
             g.list.push({ k: 'cloud', x: W + 34, y, s: rand(0, 6) });
-            for (let i = 0; i < 3; i++) g.list.push({ k: 'heart', x: W + 14 + i * 20, y: clamp(h - Math.sin(i * Math.PI / 2) * 9, 50, G - 26) });
+            for (let i = 0; i < 3; i++) g.list.push({ k: 'heart', x: W + 14 + i * 20, y: clamp(h - Math.sin(i * Math.PI / 2) * (low ? 5 : 9), 50, G - 26) });
           }
           for (const o of g.list) {
-            o.x -= dt * (W > 300 ? 105 : 74) * slow; if (o.k === 'cloud') o.y += Math.sin(g.t * 1.6 + o.s) * dt * 7;
+            o.x -= dt * (W > 300 ? 105 : 74) * slow; if (o.k === 'cloud') o.y += Math.sin(g.t * 1.6 + o.s) * dt * (G < 140 ? 3 : 7);
             const dx = Math.abs(o.x - g.x), dy = Math.abs(o.y - g.y);
             if (o.k === 'heart' && dx < 28 && dy < 21) { o.gone = true; g.n++; spark(o.x, o.y, 4); Music.blip(['C5', 'D5', 'E5', 'G5', 'A5'][g.n % 5]); }
             if (o.k === 'cloud' && !o.bump && dx < 32 && dy < 17) { o.bump = true; g.hit = 1; Music.blip('G3', .2); hint('好晃！沒關係，繼續飛'); }
@@ -49,11 +52,12 @@ const Games = (() => {
           g.list = []; g.land += dt; g.tx = W / 2 - 60; g.ty = G - 26;
           if (g.land > 2.2) win('終於見到妳了！');
         }
-        const k = Math.min(1, dt * (g.p < 1 ? 11 : 2.6)); g.vy = (g.ty - g.y) * k; g.x += (g.tx - g.x) * k; g.y += g.vy;
+        const k = Math.min(1, dt * (g.p < 1 ? num(1.6, 11, clamp((g.t - .6) / 1.6, 0, 1)) : 2.6));   // 剛起飛時慢慢爬升
+        g.vy = (g.ty - g.y) * k; g.x += (g.tx - g.x) * k; g.y += g.vy;
       },
       draw() {
         for (const o of g.list) if (o.k === 'heart') heart(o.x, o.y + Math.sin(g.t * 5 + o.x * .05) * 1.5); else put(o.bump ? 50 : 0, 0, 47, 26, o.x, o.y, 1);   // 被撞到會嚇一跳
-        const a = clamp((g.p - .92) / .08, 0, 1);
+        const a = clamp((g.land - .2) / 1, 0, 1);
         if (g.won) couple(W / 2, { jump: hop() }); else if (a > 0) couple(W / 2 + (1 - a) * (W / 2 + 40), { look: 3 });
         if (!g.won && !(g.hit > 0 && Math.floor(g.t * 14) % 2)) {
           const s = Sprites.plane, tilt = clamp(g.vy * .12, -.3, .3), sh = g.hit > 0 ? Math.round(Math.sin(g.t * 50) * 2) : 0;
@@ -170,10 +174,13 @@ const Games = (() => {
     while (rest > 0) { const dt = Math.min(.034, rest); rest -= dt; tick(G1, dt); }   // 慢的手機分幾小步補上，遊戲不會變慢
     if (now - drawn < 30) return; drawn = now;
     const [pal, deco] = sceneAt(g.i, g.shift ? g.p : 1); pal.plane = 0;
-    Pixel.sky(skyCv, pal, g.t, g.i * 3 + (g.scroll || 0), deco);
+    const trip = g.id === 'plane', down = trip ? Voyage.lift(g.p) * (H - G + 110) : 0; pal.lift = down * P / (P + 1);
+    Pixel.sky(skyCv, pal, g.t, g.i * 3 + (g.scroll || 0), deco); if (trip) Voyage.draw(skyCv, pal, g.t, g.p);
     c.setTransform(P, 0, 0, P, 0, 0); c.clearRect(0, 0, W, H); c.imageSmoothingEnabled = false;
+    c.translate(0, Math.round(down));
     Backdrop.soil(c, W, G, H, pal, 14, 'game');
     Deco.ground(c, W, G, g.id === 'shiba' ? [['meadow', 1]] : deco, g.t, 2);
+    c.translate(0, -Math.round(down));
     G1.draw(pal);
     for (const f of g.fx) { c.globalAlpha = clamp(f.l * 1.6, 0, 1); if (f.big) heart(f.x, f.y, f.c); else Pixel.heart(c, Math.round(f.x), Math.round(f.y), f.c); } c.globalAlpha = 1;
     { const b = $('#gameBar'), n = Math.max(1, Math.round((b.clientWidth - 24) / 10)); b.style.setProperty('--p', Math.floor(g.p * n + .001) / n * 100 + '%'); }   // 一格一格亮
