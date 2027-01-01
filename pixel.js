@@ -159,9 +159,10 @@ const Pixel = (() => {
       c.globalAlpha = 1;
     }
     pal.fire?.(c, W, H, hz);   // 煙火在雲的前面、城市的後面
-    Backdrop.city(c, W, hz, pal, scroll, t);
-    Backdrop.hills(c, W, H, hz, pal, scroll);
-    if (deco) Deco.sky(cv, deco, t, hz);
+    const gz = hz + Math.round(pal.lift || 0);   // 飛高時地面往下退
+    Backdrop.city(c, W, gz, pal, scroll, t);
+    Backdrop.hills(c, W, H, gz, pal, scroll);
+    if (deco) Deco.sky(cv, deco, t, gz);
     const fall = (al, n, fn) => { if (al > .03) { c.globalAlpha = al; for (let i = 0; i < n; i++) fn(...DROPS[i], i); c.globalAlpha = 1; } };
     fall(pal.w.snow, 70, (x, y, p) => { c.fillStyle = '#fff'; const s = p > .7 ? 2 : 1; c.fillRect(Math.floor((x * W + Math.sin(t * .6 + p * 9) * 5) % W), Math.floor((y * H + t * (7 + p * 8)) % H), s, s); });
     fall(pal.w.rain, 70, (x, y, p) => { c.fillStyle = 'rgba(225,238,245,.5)'; c.fillRect(Math.floor(x * W), Math.floor((y * H + t * (95 + p * 50)) % H), 1, 4); });
