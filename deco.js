@@ -84,6 +84,7 @@ const Deco = (() => {
 
   /* 天空裡的東西：W×H 是低解析度畫布，hz 是地平線 */
   const garland = (W, H, y0, fn) => { const span = 56, n = Math.ceil(W / span) + 1; for (let s = 0; s < n; s++) for (let k = 0; k < 8; k++) { const u = k / 8; fn(Math.floor((s + u) * span), Math.floor(y0 + Math.sin(u * Math.PI) * 9), s * 8 + k); } };
+  const SLEIGH = new Image(); SLEIGH.src = 'sleigh.png?v=1';
   const SKYITEM = {
     clouds(c, W, H, hz, t) { for (let i = 0; i < 9; i++) { const sp = 16 + i * 7 % 22; Backdrop.cloud(c, W < 200 ? [1, 2, 4][i % 3] : i, W + 60 - (t * sp + i * 97) % (W + 140), (.06 + i * .37 % .82) * hz); } },
     bunting(c, W, H) { garland(W, H, 3, (x, y, i) => { R(c, '#7a5a5a', x, y, 7, 1); for (let j = 0; j < 5; j++) R(c, COL[i % 5], x + 1 + Math.ceil(j / 2), y + 1 + j, 5 - Math.ceil(j / 2) * 2 || 1, 1); }); },
@@ -109,10 +110,9 @@ const Deco = (() => {
     rainbow(c, W, H, hz) { const r0 = Math.min(W * .46, hz * .9), cs = ['#ec7f6c', '#f3b04f', '#ffe08a', '#9bd09a', '#8fb4ff', '#b9a1e8']; cs.forEach((q, i) => { c.fillStyle = q + '99'; for (let y = 0; y < r0; y += 2) for (const s of [-1, 1]) { const o = r0 - i * 3, n = o - 3; if (y > o) continue; const a = Math.sqrt(o * o - y * y), b = y < n ? Math.sqrt(n * n - y * y) : 0; c.fillRect(Math.floor(W / 2 + (s < 0 ? -a : b)), Math.floor(hz - y), Math.ceil(a - b), 2); } }); },
     forest(c, W, H, hz, t) { [[.02, 34], [.075, 44], [.135, 30], [.87, 32], [.93, 46], [.985, 34]].forEach(([x, h], i) => { if (W > 200 || i % 3 === 1) xtree(c, Math.floor(x * W), hz + 12 + i % 2 * 3, t + i, W > 200 ? h : 28); }); },
     sleigh(c, W, H, hz, t) {
-      const u = (t * .05) % 1, X = Math.floor(u * (W + 100)) - 55, Y = Math.floor(H * .17 + Math.sin(u * 14) * 4);
+      const u = (t * .05) % 1, X = Math.floor(u * (W + 125)) - 70, Y = Math.floor(H * .17 + Math.sin(u * 14) * 4);
       for (let i = 0; i < 12; i++) R(c, `rgba(255,226,140,${.8 - i * .06})`, X - 4 - i * 4, Y + 4 + Math.sin(i + t * 4) * 3, 1, 1);
-      R(c, '#c8393f', X, Y + 2, 12, 5); R(c, '#c8393f', X, Y - 1, 3, 3); R(c, '#ffd76a', X - 1, Y + 8, 15, 1); R(c, '#3f7a5a', X + 2, Y - 1, 4, 3); R(c, '#c8393f', X + 7, Y - 3, 4, 5); R(c, '#fff', X + 7, Y - 4, 4, 1); R(c, '#c8393f', X + 8, Y - 6, 2, 2); R(c, '#fbdcc4', X + 9, Y - 3, 2, 1);
-      for (let k = 0; k < 2; k++) { const x = X + 20 + k * 13, y = Y + (Math.floor(t * 6 + k) % 2); R(c, '#ffd76a', x - 8, y + 3, 8, 1); R(c, '#9a6a48', x, y + 1, 8, 4); R(c, '#9a6a48', x + 7, y - 2, 4, 4); R(c, '#5a3a30', x + 8, y - 5, 1, 3); R(c, '#5a3a30', x + 10, y - 5, 1, 3); R(c, '#5a3a30', x + 1, y + 5, 1, 3); R(c, '#5a3a30', x + 6, y + 5, 1, 3); R(c, k ? '#ff4a3f' : '#33232f', x + 11, y - 1, 1, 1); }
+      if (SLEIGH.naturalWidth) { c.imageSmoothingEnabled = false; c.drawImage(SLEIGH, 0, Math.floor(t * 10) % 8 * 20, 66, 20, X, Y - 9, 66, 20); }   // 八格跑步動畫
     },
   };
 
