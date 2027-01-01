@@ -496,9 +496,9 @@ const Home = (() => {
     c.restore();
   }
   /* 上面的時鐘和天氣圖示 */
-  const skyI = $('#homeSkyI');
+  const skyI = $('#homeSkyI'); let told = '';
   function face() {
-    const m = Math.floor(clock * 60), t = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; $('#homeTime').textContent = t;
+    const m = Math.floor(clock * 60), t = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; if (t !== told) $('#homeTime').textContent = told = t;
     SkyBox.draw(skyI, clock, wx, T);
     const k = sky + hour(); if (k === shown) return; shown = k; $('#homeDate').textContent = fest.name ? `${date.getMonth() + 1}/${date.getDate()} ${fest.name}` : HomeDate.text(date); $('#homeSky').setAttribute('aria-label', `現在天氣：${SKIES[sky]}，按一下換天氣`);
   }
@@ -666,7 +666,7 @@ const Home = (() => {
   });
   dlg.addEventListener('keyup', e => { keys[KEY[e.key.toLowerCase()] || e.key] = 0; });
   const release = () => { for (const k in keys) keys[k] = 0; }; addEventListener('blur', release); document.addEventListener('visibilitychange', release);
-  dlg.querySelectorAll('[data-act]').forEach(b => { b.onclick = () => { act(b.dataset.act); cv.focus({ preventScroll: true }); }; }); big.onclick = more;
+  dlg.querySelectorAll('[data-act]').forEach(b => { b.onclick = () => { Music.blip('E5', .07); act(b.dataset.act); cv.focus({ preventScroll: true }); }; }); big.onclick = more;
   $('#homeHand').onclick = () => { together = !together; $('#homeHand').setAttribute('aria-pressed', together); if (together) { Album.warm(); start(talk([me ? '他（愛）：牽好，去哪都跟著妳' : '她（愛）：牽好，去哪都跟著你']), [...P], true, true); cv.focus({ preventScroll: true }); } };
   const label = () => { $('#homeWho').textContent = `我是${me ? '婷' : '誠'}`; $('#homeWho').setAttribute('aria-label', `現在操控${me ? '婷' : '誠'}，按一下換人`); };
   $('#homeWho').onclick = () => { me = 1 - me; label(); P[me].hold = 3; };

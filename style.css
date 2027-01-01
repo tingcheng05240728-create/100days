@@ -42,7 +42,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .px.main { background: var(--honey); box-shadow: 0 -3px 0 var(--ink), 0 3px 0 var(--ink), -3px 0 0 var(--ink), 3px 0 0 var(--ink), inset 0 -4px 0 #d18a2e; }
 a.px { text-decoration: none; display: inline-flex; align-items: center; }
 .px:hover { filter: brightness(1.05); }
-.px:active { transform: translateY(2px); }
+.px:active, .px.press { transform: translateY(2px); } .press { filter: brightness(.92); }
 .px:disabled { opacity: .45; cursor: default; }
 .px svg { width: 14px; height: 14px; display: block; fill: currentColor; shape-rendering: crispEdges; }
 .btns { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; align-items: center; }

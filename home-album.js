@@ -132,12 +132,12 @@ const Album = (() => {
   }
   book.addEventListener('pointerdown', e => {
     swiped = false; if (!e.isPrimary || e.button || drag || !cover.hidden || e.target.closest('#albumClose')) return;
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, at: e.clientX, t: e.timeStamp, v: 0, on: false };
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, at: e.clientX, t: e.timeStamp, v: 0, on: false, min: e.target.closest('#albumPrev, #albumNext, #albumWho') ? 20 : 12 };
   });
   addEventListener('pointermove', e => {
     if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y, w = leaf.clientWidth, h = leaf.clientHeight;
     if (!drag.on) {
-      if (Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(dy)) return;
+      if (Math.abs(dx) < drag.min || Math.abs(dx) < Math.abs(dy)) return;
       finish(); const d = dx < 0 ? 1 : -1; swiped = true; if (page + d < 0 || page + d >= pages || calm.matches) { if (calm.matches) turn(d); drag = null; return; }
       cancelAnimationFrame(raf); drag.on = true; drag.d = d; drag.w = wide ? w * 1.5 : d > 0 ? Math.max(drag.x - leaf.getBoundingClientRect().left, w * .6) : w * .85;
       if (d < 0 && !wide) { drag.pan = true; drag.q = 0; pan(); } else if (d < 0) { stack(page - 1); p = 1; l = 0; } raf = requestAnimationFrame(follow);
