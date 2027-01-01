@@ -42,3 +42,4 @@
 | `buttons/`（含 `pip.png`） | 按鈕、音量鍵、進度條、小房子和手把圖示 | [Sprout Lands UI Pack](https://cupnooble.itch.io/sprout-lands-ui-pack) 免費基本版，Cup Nooble（只限非商業使用，可修改，不可轉放或轉賣素材） | 只放用到的幾張；外框加深，另做蜂蜜黃和粉紅色，音量格挖空由 CSS 上色 |
 | `game.png` 的烏雲 | 開飛機小遊戲 | [Pixel Art Clouds](https://dustdfg.itch.io/pixel-art-clouds)，dustdfg，CC0；表情取自上面 Sprout Lands 的表情圖示 | 白雲改成灰紫色、加寬、加外框，貼上生氣和嚇一跳的表情 |
 | `game.png` 的星星、愛心 | 小遊戲 | 上面的 Sprout Lands UI Pack | 改色，愛心做成三種顏色 |
+| `sleigh.png` | 聖誕頁天上的雪橇和麋鹿 | [Holiday Expansion Set](https://opengameart.org/content/holiday-expansion-set)，ZomBCool，CC0 | 改色，多放一隻麋鹿；後面的金色亮點由 `deco.js` 畫 |
